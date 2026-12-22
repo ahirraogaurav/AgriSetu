@@ -1,0 +1,168 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+{{ listing.crop_name }} | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/marketplace.css' %}">
+<link rel="stylesheet" href="{% static 'css/reviews.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="market-page">
+
+    <div class="market-header">
+
+        <h1>Crop Details</h1>
+
+        <a href="{% url 'marketplace:catalogue' %}" class="market-btn market-outline">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to Marketplace
+
+        </a>
+
+    </div>
+
+    <div class="market-card market-detail-grid">
+
+        <div>
+
+            {% if listing.image %}
+
+            <img src="{{ listing.image.url }}" class="market-detail-image" alt="{{ listing.crop_name }}">
+
+            {% else %}
+
+            <div class="market-placeholder market-detail-image">
+
+                <i class="bi bi-flower1"></i>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        <div>
+
+            <span class="market-status active">
+
+                Available
+
+            </span>
+
+            <h2 class="market-detail-title">
+
+                {{ listing.crop_name }}
+
+            </h2>
+
+            <p>{{ listing.get_category_display }}</p>
+
+            <h2 class="market-detail-price">
+
+                ₹{{ listing.price_per_kg|floatformat:2 }}/kg
+
+            </h2>
+
+            <div class="market-info-row">
+
+                <span>Available Stock</span>
+
+                <strong>{{ listing.quantity_kg }} kg</strong>
+
+            </div>
+
+            <div class="market-info-row">
+
+                <span>Variety</span>
+
+                <strong>{{ listing.variety|default:"Not specified" }}</strong>
+
+            </div>
+
+            <div class="market-info-row">
+
+                <span>Harvest Date</span>
+
+                <strong>
+
+                    {{ listing.harvest_date|date:"d M Y"|default:"Not specified" }}
+
+                </strong>
+
+            </div>
+
+            <div class="market-info-row">
+
+                <span>State</span>
+
+                <strong>{{ listing.state }}</strong>
+
+            </div>
+
+            <div class="market-info-row">
+
+                <span>District</span>
+
+                <strong>{{ listing.district }}</strong>
+
+            </div>
+
+            <div class="market-info-row">
+
+                <span>Village</span>
+
+                <strong>{{ listing.village }}</strong>
+
+            </div>
+
+            <div class="market-info-row">
+
+                <span>Listed On</span>
+
+                <strong>{{ listing.created_at|date:"d M Y" }}</strong>
+
+            </div>
+            {% include "components/provider_rating.html" with rating_title="Farmer Crop Rating"
+            rating_description="Based on verified crop purchase reviews." %}
+
+            {% if is_buyer %}
+
+            <a href="{% url 'marketplace:submit_crop_request' listing.pk %}"
+                class="market-btn market-primary market-full">
+
+                <i class="bi bi-send"></i>
+
+                Request Purchase
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+        <div class="market-card mt-4">
+
+        <h2>Crop Description</h2>
+
+        <p>
+
+            {{ listing.description|default:"No additional description provided."|linebreaksbr }}
+
+        </p>
+
+    </div>
+
+    {% include "components/marketplace_reviews.html" %}
+
+</div>
+
+{% endblock %}

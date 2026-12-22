@@ -1,0 +1,490 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Feedback & Suggestions | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+{{ block.super }}
+
+<link rel="stylesheet" href="{% static 'css/feedback.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+
+        <h2 class="fw-bold">
+
+            <i class="bi bi-chat-square-heart me-2"></i>
+
+            Feedback & Suggestions
+
+        </h2>
+
+        <p class="text-muted">
+
+            Share your experience and help us improve AgriSetu.
+
+        </p>
+
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+
+            <div class="card rounded-4 p-3 h-100">
+
+                <i class="bi bi-chat-square-text text-success fs-3"></i>
+
+                <p class="text-muted mt-3 mb-1">
+
+                    Total Feedback
+
+                </p>
+
+                <h3 class="fw-bold mb-0">
+
+                    {{ total_feedback }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="card rounded-4 p-3 h-100">
+
+                <i class="bi bi-clock-history text-warning fs-3"></i>
+
+                <p class="text-muted mt-3 mb-1">
+
+                    Awaiting Review
+
+                </p>
+
+                <h3 class="fw-bold mb-0">
+
+                    {{ pending_feedback }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="card rounded-4 p-3 h-100">
+
+                <i class="bi bi-check-circle text-success fs-3"></i>
+
+                <p class="text-muted mt-3 mb-1">
+
+                    Reviewed
+
+                </p>
+
+                <h3 class="fw-bold mb-0">
+
+                    {{ reviewed_feedback }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-xl-6">
+
+            <div class="card rounded-4 p-4">
+
+                <h5 class="mb-4">
+
+                    Share Your Feedback
+
+                </h5>
+
+                {% if rate_limited %}
+
+                <div class="alert alert-warning">
+
+                    You have reached your feedback submission limit.
+
+                </div>
+
+                {% endif %}
+
+                {% if form.non_field_errors %}
+
+                <div class="alert alert-danger">
+
+                    {{ form.non_field_errors }}
+
+                </div>
+
+                {% endif %}
+
+                <form method="POST">
+
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+
+                        <label for="{{ form.feedback_type.id_for_label }}" class="form-label fw-semibold">
+
+                            Feedback Type
+
+                        </label>
+
+                        {{ form.feedback_type }}
+
+                        <div class="text-danger small">
+
+                            {{ form.feedback_type.errors }}
+
+                        </div>
+
+                    </div>
+
+                    <div class="mb-4">
+
+                        <label for="{{ form.category.id_for_label }}" class="form-label fw-semibold">
+
+                            Category
+
+                        </label>
+
+                        {{ form.category }}
+
+                        <div class="text-danger small">
+
+                            {{ form.category.errors }}
+
+                        </div>
+
+                    </div>
+
+                    <fieldset class="feedback-rating-panel mb-4" data-feedback-rating>
+
+                        <legend>
+
+                            How would you rate your experience?
+
+                        </legend>
+
+                        <div class="feedback-rating-options">
+
+                            {% for choice in form.rating %}
+
+                            {% if choice.data.value %}
+
+                            <label class="feedback-rating-option" data-rating-value="{{ choice.data.value }}">
+
+                                {{ choice.tag }}
+
+                                <span class="feedback-star">
+
+                                    <i class="bi bi-star" aria-hidden="true"></i>
+
+                                    <span class="visually-hidden">
+
+                                        {{ choice.data.value }} stars:
+                                        {{ choice.choice_label }}
+
+                                    </span>
+
+                                </span>
+
+                            </label>
+
+                            {% else %}
+
+                            <label class="feedback-no-rating">
+
+                                {{ choice.tag }}
+
+                                No rating
+
+                            </label>
+
+                            {% endif %}
+
+                            {% endfor %}
+
+                        </div>
+
+                        <p class="feedback-rating-description" data-rating-description aria-live="polite">
+
+                            Select your rating
+
+                        </p>
+
+                        <small class="text-muted">
+
+                            Rating is optional for feature suggestions.
+
+                        </small>
+
+                        <div class="text-danger small">
+
+                            {{ form.rating.errors }}
+
+                        </div>
+
+                    </fieldset>
+
+                    <div class="mb-3">
+
+                        <label for="{{ form.subject.id_for_label }}" class="form-label fw-semibold">
+
+                            Subject
+
+                        </label>
+
+                        {{ form.subject }}
+
+                        <div class="text-danger small">
+
+                            {{ form.subject.errors }}
+
+                        </div>
+
+                    </div>
+
+                    <div class="mb-4">
+
+                        <label for="{{ form.message.id_for_label }}" class="form-label fw-semibold">
+
+                            Your Feedback or Suggestion
+
+                        </label>
+
+                        {{ form.message }}
+
+                        <div class="text-danger small">
+
+                            {{ form.message.errors }}
+
+                        </div>
+
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100" {% if rate_limited %}disabled{% endif %}>
+
+                        <i class="bi bi-send me-2"></i>
+
+                        Submit Feedback
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-6">
+
+            <div class="card rounded-4 p-4">
+
+                <h5 class="mb-4">
+
+                    <i class="bi bi-clock-history me-2"></i>
+
+                    My Feedback History
+
+                </h5>
+
+                {% for item in page_obj %}
+
+                <div class="feedback-history-item">
+
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+
+                        <small class="text-muted">
+
+                            {{ item.feedback_number }}
+
+                        </small>
+
+                        {% if item.status == "reviewed" %}
+
+                        <span class="badge bg-success">
+
+                            Reviewed
+
+                        </span>
+
+                        {% else %}
+
+                        <span class="badge bg-warning text-dark">
+
+                            Submitted
+
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <h6 class="fw-semibold text-break mt-3">
+
+                        {{ item.subject }}
+
+                    </h6>
+
+                    <small class="text-muted">
+
+                        {{ item.get_category_display }}
+
+                        ·
+
+                        {{ item.get_feedback_type_display }}
+
+                    </small>
+
+                    {% if item.rating %}
+
+                    <div class="feedback-history-stars mt-3" aria-label="{{ item.rating }} out of 5 stars">
+
+                        {% for star in "12345" %}
+
+                        {% if forloop.counter <= item.rating %} <i class="bi bi-star-fill" aria-hidden="true"></i>
+
+                            {% else %}
+
+                            <i class="bi bi-star" aria-hidden="true"></i>
+
+                            {% endif %}
+
+                            {% endfor %}
+
+                            <small class="text-muted ms-2">
+
+                                {{ item.rating }}/5
+
+                            </small>
+
+                    </div>
+
+                    {% endif %}
+
+                    <details class="mt-3">
+
+                        <summary class="text-success">
+
+                            View Feedback
+
+                        </summary>
+
+                        <div class="text-break mt-3">
+
+                            {{ item.message|linebreaksbr }}
+
+                        </div>
+
+                    </details>
+
+                    <div class="small text-muted mt-3">
+
+                        <i class="bi bi-calendar3 me-1"></i>
+
+                        Submitted {{ item.created_at|date:"d M Y" }}
+
+                    </div>
+
+                    {% if item.reviewed_at %}
+
+                    <div class="small text-success mt-1">
+
+                        <i class="bi bi-check-circle me-1"></i>
+
+                        Reviewed {{ item.reviewed_at|date:"d M Y" }}
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+                {% empty %}
+
+                <div class="text-center py-5">
+
+                    <i class="bi bi-chat-square-text text-success" style="font-size: 48px;"></i>
+
+                    <h5 class="mt-3">
+
+                        No Feedback Yet
+
+                    </h5>
+
+                    <p class="text-muted">
+
+                        Your submitted feedback will appear here.
+
+                    </p>
+
+                </div>
+
+                {% endfor %}
+
+                {% if page_obj.has_other_pages %}
+
+                <div class="d-flex justify-content-center align-items-center flex-wrap gap-3 mt-4">
+
+                    {% if page_obj.has_previous %}
+
+                    <a href="?page={{ page_obj.previous_page_number }}" data-partial-link="true"
+                        class="btn btn-sm btn-outline-success">
+
+                        Previous
+
+                    </a>
+
+                    {% endif %}
+
+                    <small class="text-muted">
+
+                        Page {{ page_obj.number }} of
+                        {{ page_obj.paginator.num_pages }}
+
+                    </small>
+
+                    {% if page_obj.has_next %}
+
+                    <a href="?page={{ page_obj.next_page_number }}" data-partial-link="true"
+                        class="btn btn-sm btn-outline-success">
+
+                        Next
+
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends "intelligence/nutrient_base.html" %}
+
+{% load l10n %}
+
+{% block nutrient_content %}
+
+<div class="quality-header">
+    {% include "components/ai_disclaimer_notice.html" %}
+    <div>
+
+        <h1>Nutrient Classification Result</h1>
+
+        <p>Experimental assessment of the uploaded maize leaf.</p>
+
+    </div>
+
+    <a href="{% url 'intelligence:nutrient_upload' %}" class="quality-btn quality-btn-primary">
+
+        <i class="bi bi-camera"></i>
+        New Scan
+
+    </a>
+
+</div>
+
+
+<div class="quality-layout">
+
+    <section class="quality-card quality-result-card">
+
+        {% if scan.accepted %}
+
+        <div class="quality-result-icon semi">
+
+            <i class="bi bi-flower1"></i>
+
+        </div>
+
+        <span class="quality-badge semi">
+
+            Experimental Prediction
+
+        </span>
+
+        <h2>
+            {{ result.prediction_name }}
+        </h2>
+
+        {% else %}
+
+        <div class="quality-result-icon semi">
+
+            <i class="bi bi-question-circle"></i>
+
+        </div>
+
+        <h2>Uncertain Prediction</h2>
+
+        <p>The model confidence did not meet the threshold.</p>
+
+        {% endif %}
+
+
+        <div class="quality-confidence">
+
+            <div class="quality-confidence-label">
+
+                <span>Model Confidence</span>
+
+                <strong>
+
+                    {{ scan.confidence_percent|floatformat:2 }}%
+
+                </strong>
+
+            </div>
+
+            <progress class="quality-progress" max="100" value="{{ scan.confidence_percent|unlocalize }}">
+
+            </progress>
+
+        </div>
+
+
+        <div class="quality-actions">
+
+            <a href="{% url 'intelligence:nutrient_upload' %}" class="quality-btn quality-btn-primary">
+
+                Analyze Another Image
+
+            </a>
+
+            <a href="{% url 'intelligence:nutrient_history' %}" class="quality-btn quality-btn-outline">
+
+                View History
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <section class="quality-card">
+
+        <h2>Scan Information</h2>
+
+        <div class="quality-detail">
+
+            <span>Crop</span>
+
+            <strong>Maize</strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Model</span>
+
+            <strong>MobileNetV2</strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Confidence Threshold</span>
+
+            <strong>50%</strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Scan Date</span>
+
+            <strong>
+                {{ scan.created_at|date:"d M Y, h:i A" }}
+            </strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Model Status</span>
+
+            <strong>Research Prototype</strong>
+
+        </div>
+
+
+        {% if scan.accepted %}
+
+        <h3 class="nutrient-subheading">
+
+            Top Three Model Predictions
+
+        </h3>
+
+        {% for prediction in result.top_predictions %}
+
+        <div class="quality-detail">
+
+            <span>{{ prediction.display_name }}</span>
+
+            <strong>
+
+                {{ prediction.confidence_percent }}%
+
+            </strong>
+
+        </div>
+
+        {% endfor %}
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+
+<div class="quality-notice">
+
+    <i class="bi bi-exclamation-triangle"></i>
+
+    <div>
+
+        <strong>Important</strong>
+
+        <p>{{ result.warning }}</p>
+
+        <p>
+            Do not apply fertilizer or change nutrient dosage
+            based solely on this prediction.
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

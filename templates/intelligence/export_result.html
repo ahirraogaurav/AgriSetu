@@ -1,0 +1,373 @@
+{% extends "intelligence/export_base.html" %}
+
+{% block title %}Export Forecast Result | AgriSetu{% endblock %}
+
+{% block content %}
+
+<div class="price-page export-page">
+    {% include "components/ai_disclaimer_notice.html" %}
+    <div class="price-banner">
+
+        <div>
+
+            <h1>Export Forecast Result</h1>
+
+            <p>
+
+                {{ forecast.commodity_name }} · India ·
+
+                {{ forecast.forecast_year }}
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'intelligence:export_forecasting' %}" class="price-btn-light">
+
+            <i class="bi bi-arrow-left"></i>
+            New Forecast
+
+        </a>
+
+    </div>
+
+    <section class="price-card">
+
+        <span class="price-status">
+            Research Prototype
+        </span>
+
+        <h3 class="mt-3">
+
+            {{ forecast.commodity_name }} Export Estimate
+
+        </h3>
+
+        <p class="price-muted">
+            Commodity definition: {{ forecast.commodity }}
+        </p>
+
+        <div class="price-metrics export-metrics">
+
+            <div class="price-metric">
+
+                <span>
+                    Observed Exports ({{ forecast.latest_observed_year }})
+                </span>
+
+                <strong>
+
+                    {{ forecast.last_observed_exports_tonnes|floatformat:2 }}
+
+                </strong>
+
+                <small>Tonnes</small>
+
+            </div>
+
+            <div class="price-metric">
+
+                <span>
+                    Estimated Exports ({{ forecast.forecast_year }})
+                </span>
+
+                <strong class="price-green">
+
+                    {{ forecast.predicted_exports_tonnes|floatformat:2 }}
+
+                </strong>
+
+                <small>Tonnes</small>
+
+            </div>
+
+            <div class="price-metric">
+
+                <span>Baseline Comparison</span>
+
+                <strong>
+
+                    {{ forecast.baseline_exports_tonnes|floatformat:2 }}
+
+                </strong>
+
+                <small>Tonnes</small>
+
+            </div>
+
+            <div class="price-metric">
+
+                <span>Estimated Change from Observed Year</span>
+
+                <strong>
+
+                    {{ forecast.expected_change_percent|floatformat:2 }}%
+
+                </strong>
+
+            </div>
+
+        </div>
+
+        <div class="price-warning-box">
+
+            {{ forecast.warning }}
+
+        </div>
+
+    </section>
+
+    <section class="price-card">
+
+        <div class="export-chart-header">
+
+            <div>
+
+                <h3>Historical Export Trend</h3>
+
+                <p class="price-muted">
+
+                    Observed annual exports · {{ forecast.source }}
+
+                </p>
+
+            </div>
+
+            {% if historical_data %}
+
+            <label class="price-field">
+
+                <span>Chart Period</span>
+
+                <select id="exportChartPeriod" class="form-select">
+
+                    <option value="10">
+                        Last 10 observed years
+                    </option>
+
+                    <option value="20">
+                        Last 20 observed years
+                    </option>
+
+                    <option value="all">
+                        All historical years
+                    </option>
+
+                </select>
+
+            </label>
+
+            {% endif %}
+
+        </div>
+
+        {% if historical_data %}
+
+        <div class="price-chart-container">
+
+            <canvas id="exportHistoryChart" role="img" aria-label="Observed annual export quantities in tonnes">
+
+            </canvas>
+
+        </div>
+
+        {{ historical_data|json_script:"export-history-data" }}
+
+        <p class="price-muted mt-3">
+
+            {{ history_count }} historical annual observations.
+
+            Experimental forecasts are not displayed as actual exports.
+
+        </p>
+
+        <details class="price-details">
+
+            <summary>View recent historical records</summary>
+
+            <div class="table-responsive mt-3">
+
+                <table class="price-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Year</th>
+
+                            <th>Observed Exports (tonnes)</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in recent_history %}
+
+                        <tr>
+
+                            <td>{{ row.year }}</td>
+
+                            <td>
+
+                                {{ row.export_quantity_tonnes|floatformat:2 }}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </details>
+
+        {% else %}
+
+        <p class="price-muted">
+            No historical data available.
+        </p>
+
+        {% endif %}
+
+    </section>
+
+    <div class="price-layout">
+
+        <section class="price-card">
+
+            <h3>Forecast Details</h3>
+
+            <div class="price-info-row">
+
+                <span>Country</span>
+
+                <strong>{{ forecast.country }}</strong>
+
+            </div>
+
+            <div class="price-info-row">
+
+                <span>Data source</span>
+
+                <strong>{{ forecast.source }}</strong>
+
+            </div>
+
+            <div class="price-info-row">
+
+                <span>Latest observed year</span>
+
+                <strong>{{ forecast.latest_observed_year }}</strong>
+
+            </div>
+
+            <div class="price-info-row">
+
+                <span>Forecast year</span>
+
+                <strong>{{ forecast.forecast_year }}</strong>
+
+            </div>
+
+            <div class="price-info-row">
+
+                <span>Forecast horizon</span>
+
+                <strong>{{ forecast.horizon_years }} year(s)</strong>
+
+            </div>
+
+            <div class="price-info-row">
+
+                <span>Selected method</span>
+
+                <strong>{{ forecast.method_name }}</strong>
+
+            </div>
+
+            <div class="price-info-row">
+
+                <span>Forecast source</span>
+
+                <strong>{{ forecast.forecast_source }}</strong>
+
+            </div>
+
+        </section>
+
+        <section class="price-card">
+
+            <h3>Model Evaluation</h3>
+
+            <p class="price-muted">
+
+                {{ performance.horizon_label }} horizon.
+
+                Combined metrics across the evaluated commodities,
+                not individual crop accuracy.
+
+            </p>
+
+            {% if performance %}
+
+            <div class="price-info-row">
+
+                <span>MAE (tonnes)</span>
+
+                <strong>{{ performance.MAE|floatformat:2 }}</strong>
+
+            </div>
+
+            <div class="price-info-row">
+
+                <span>RMSE (tonnes)</span>
+
+                <strong>{{ performance.RMSE|floatformat:2 }}</strong>
+
+            </div>
+
+            <div class="price-info-row">
+
+                <span>R² Score</span>
+
+                <strong>{{ performance.R2|floatformat:4 }}</strong>
+
+            </div>
+
+            {% else %}
+
+            <p class="price-muted">
+                Evaluation metrics unavailable.
+            </p>
+
+            {% endif %}
+
+            <div class="price-warning-box mt-3">
+
+                No actual export observation for the forecast
+                year is available in the saved historical dataset.
+
+                The estimates have limited reliability.
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <a href="{% url 'intelligence:export_history' %}" class="price-btn-primary">
+
+        <i class="bi bi-clock-history"></i>
+        View Forecast History
+
+    </a>
+
+</div>
+
+{% endblock %}

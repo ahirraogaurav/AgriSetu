@@ -1,0 +1,286 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+My Product Orders | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/seller_product_orders.css' %}">
+
+<link rel="stylesheet"
+      href="{% static 'css/customer_product_orders.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="seller-orders-page">
+
+    <div class="orders-detail-header">
+
+        <div>
+
+            <h2>My Product Orders</h2>
+
+            <p>
+
+                Track and manage your agricultural product purchases.
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'marketplace:product_catalogue' %}"
+           class="btn seller-order-primary">
+
+            <i class="bi bi-shop"></i>
+
+            Continue Shopping
+
+        </a>
+
+    </div>
+
+    <div class="customer-order-stats">
+
+        <div class="seller-order-card">
+
+            <i class="bi bi-bag"></i>
+
+            <p>Total Orders</p>
+
+            <h2>{{ stats.total }}</h2>
+
+        </div>
+
+        <div class="seller-order-card">
+
+            <i class="bi bi-clock"></i>
+
+            <p>Active Orders</p>
+
+            <h2>{{ stats.active }}</h2>
+
+        </div>
+
+        <div class="seller-order-card">
+
+            <i class="bi bi-check-circle"></i>
+
+            <p>Completed</p>
+
+            <h2>{{ stats.completed }}</h2>
+
+        </div>
+
+        <div class="seller-order-card">
+
+            <i class="bi bi-x-circle"></i>
+
+            <p>Cancelled</p>
+
+            <h2>{{ stats.cancelled }}</h2>
+
+        </div>
+
+    </div>
+
+    <div class="seller-order-card">
+
+        <form data-partial-form="true" method="GET" class="order-filter">
+
+            <label for="status">Order Status</label>
+
+            <select name="status"
+                    id="status"
+                    class="form-select">
+
+                <option value="">All Orders</option>
+
+                {% for option in status_options %}
+
+                <option value="{{ option.value }}"
+                        {% if option.selected %}selected{% endif %}>
+
+                    {{ option.label }}
+
+                </option>
+
+                {% endfor %}
+
+            </select>
+
+            <button type="submit"
+                    class="btn seller-order-primary">
+
+                Apply Filter
+
+            </button>
+
+        </form>
+
+        <div class="table-responsive">
+
+            <table class="table seller-orders-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Order Number</th>
+
+                        <th>Seller</th>
+
+                        <th>Collection Method</th>
+
+                        <th>Amount</th>
+
+                        <th>Order Date</th>
+
+                        <th>Status</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for order in page_obj %}
+
+                    <tr>
+
+                        <td>
+
+                            <strong>
+
+                                {{ order.order_number }}
+
+                            </strong>
+
+                        </td>
+
+                        <td>
+
+                            {{ order.seller_business_name }}
+
+                        </td>
+
+                        <td>
+
+                            {{ order.checkout.get_fulfillment_method_display }}
+
+                        </td>
+
+                        <td>
+
+                            ₹{{ order.total_amount|floatformat:2 }}
+
+                        </td>
+
+                        <td>
+
+                            {{ order.created_at|date:"d M Y" }}
+
+                        </td>
+
+                        <td>
+
+                            <span class="order-badge order-{{ order.status }}">
+
+                                {{ order.get_status_display }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'marketplace:customer_product_order_detail' order.pk %}"
+                               class="btn btn-outline-success btn-sm">
+
+                                Track Order
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="7"
+                            class="text-center py-5">
+
+                            <i class="bi bi-bag fs-1 text-success"></i>
+
+                            <h5 class="mt-3">
+
+                                No product orders found
+
+                            </h5>
+
+                            <a href="{% url 'marketplace:product_catalogue' %}"
+                               class="btn btn-outline-success mt-3">
+
+                                Browse Products
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <div class="order-pagination">
+
+        {% if page_obj.has_previous %}
+
+        <a data-partial-link="true" href="?status={{ selected_status|urlencode }}&page={{ page_obj.previous_page_number }}"
+           class="btn btn-outline-success">
+
+            Previous
+
+        </a>
+
+        {% endif %}
+
+        <span>
+
+            Page {{ page_obj.number }}
+
+            of {{ page_obj.paginator.num_pages }}
+
+        </span>
+
+        {% if page_obj.has_next %}
+
+        <a data-partial-link="true" href="?status={{ selected_status|urlencode }}&page={{ page_obj.next_page_number }}"
+           class="btn btn-outline-success">
+
+            Next
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

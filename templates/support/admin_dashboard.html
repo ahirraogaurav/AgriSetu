@@ -1,0 +1,424 @@
+{% extends "administration/base.html" %}
+
+{% block title %}
+Support Management | AgriSetu
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+
+        <h2 class="fw-bold">
+
+            <i class="bi bi-headset me-2"></i>
+
+            Support Management
+
+        </h2>
+
+        <p class="text-muted">
+
+            Monitor and manage customer support requests.
+
+        </p>
+
+    </div>
+
+    <div class="row row-cols-2 row-cols-lg-3 row-cols-xxl-6 g-3 mb-4">
+
+        <div class="col">
+
+            <div class="card rounded-4 p-3 h-100">
+
+                <i class="bi bi-inbox text-success fs-3"></i>
+
+                <p class="text-muted mt-3 mb-1">Total Tickets</p>
+
+                <h3 class="fw-bold mb-0">{{ total_tickets }}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="col">
+
+            <div class="card rounded-4 p-3 h-100">
+
+                <i class="bi bi-exclamation-circle text-warning fs-3"></i>
+
+                <p class="text-muted mt-3 mb-1">Open</p>
+
+                <h3 class="fw-bold mb-0">{{ open_tickets }}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="col">
+
+            <div class="card rounded-4 p-3 h-100">
+
+                <i class="bi bi-clock-history text-info fs-3"></i>
+
+                <p class="text-muted mt-3 mb-1">In Progress</p>
+
+                <h3 class="fw-bold mb-0">{{ in_progress_tickets }}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="col">
+
+            <div class="card rounded-4 p-3 h-100">
+
+                <i class="bi bi-check-circle text-success fs-3"></i>
+
+                <p class="text-muted mt-3 mb-1">Resolved</p>
+
+                <h3 class="fw-bold mb-0">{{ resolved_tickets }}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="col">
+
+            <div class="card rounded-4 p-3 h-100">
+
+                <i class="bi bi-archive text-secondary fs-3"></i>
+
+                <p class="text-muted mt-3 mb-1">Closed</p>
+
+                <h3 class="fw-bold mb-0">{{ closed_tickets }}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="col">
+
+            <div class="card rounded-4 p-3 h-100">
+
+                <i class="bi bi-people text-success fs-3"></i>
+
+                <p class="text-muted mt-3 mb-1">Guest Inquiries</p>
+
+                <h3 class="fw-bold mb-0">{{ guest_tickets }}</h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card rounded-4 p-4">
+
+        <h5 class="mb-4">
+
+            Support Tickets
+
+        </h5>
+
+        <form data-partial-form="true" method="GET" class="row g-3 mb-4">
+
+            <div class="col-12 col-lg-3">
+
+                <label class="form-label" for="support-search">
+
+                    Search
+
+                </label>
+
+                <input type="search"
+                       id="support-search"
+                       name="q"
+                       value="{{ search }}"
+                       class="form-control"
+                       placeholder="Name, email or ticket number">
+
+            </div>
+
+            <div class="col-6 col-lg-2">
+
+                <label class="form-label" for="support-status">
+
+                    Status
+
+                </label>
+
+                <select name="status"
+                        id="support-status"
+                        class="form-select">
+
+                    <option value="all">All Statuses</option>
+
+                    {% for value, label in status_choices %}
+
+                    <option value="{{ value }}"
+                        {% if selected_status == value %}selected{% endif %}>
+
+                        {{ label }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="col-6 col-lg-3">
+
+                <label class="form-label" for="support-category">
+
+                    Category
+
+                </label>
+
+                <select name="category"
+                        id="support-category"
+                        class="form-select">
+
+                    <option value="all">All Categories</option>
+
+                    {% for value, label in category_choices %}
+
+                    <option value="{{ value }}"
+                        {% if selected_category == value %}selected{% endif %}>
+
+                        {{ label }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="col-12 col-lg-2">
+
+                <label class="form-label" for="support-source">
+
+                    Source
+
+                </label>
+
+                <select name="source"
+                        id="support-source"
+                        class="form-select">
+
+                    <option value="all">All Users</option>
+
+                    <option value="registered"
+                        {% if selected_source == "registered" %}selected{% endif %}>
+
+                        Registered
+
+                    </option>
+
+                    <option value="guest"
+                        {% if selected_source == "guest" %}selected{% endif %}>
+
+                        Guest
+
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="col-12 col-lg-2 d-flex align-items-end gap-2">
+
+                <button type="submit"
+                        class="btn btn-success flex-grow-1">
+
+                    <i class="bi bi-search"></i>
+
+                    Filter
+
+                </button>
+
+                <a href="{% url 'support:admin_dashboard' %}"
+                   class="btn btn-outline-secondary"
+                   aria-label="Clear filters"
+                   title="Clear filters">
+
+                    <i class="bi bi-arrow-counterclockwise"></i>
+
+                </a>
+
+            </div>
+
+        </form>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead class="table-light">
+
+                    <tr>
+
+                        <th>Ticket Number</th>
+
+                        <th>Customer</th>
+
+                        <th>Subject</th>
+
+                        <th>Category</th>
+
+                        <th>Status</th>
+
+                        <th>Date</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for ticket in page_obj %}
+
+                    <tr>
+
+                        <td class="fw-semibold text-nowrap">
+
+                            {{ ticket.ticket_number }}
+
+                        </td>
+
+                        <td>
+
+                            <strong>
+
+                                {{ ticket.contact_name }}
+
+                            </strong>
+
+                            <div class="small text-muted">
+
+                                {% if ticket.is_guest_ticket %}
+
+                                Guest
+
+                                {% else %}
+
+                                {{ ticket.user.get_role_display }}
+
+                                {% endif %}
+
+                            </div>
+
+                        </td>
+
+                        <td class="text-break">
+
+                            {{ ticket.subject }}
+
+                        </td>
+
+                        <td>
+
+                            {{ ticket.get_category_display }}
+
+                        </td>
+
+                        <td>
+
+                            {% include "support/status_badge.html" %}
+
+                        </td>
+
+                        <td class="text-nowrap">
+
+                            {{ ticket.created_at|date:"d M Y" }}
+
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'support:admin_ticket_detail' ticket.reference %}"
+                               class="btn btn-sm btn-outline-success">
+
+                                View Ticket
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="7" class="text-center py-5">
+
+                            <i class="bi bi-inbox text-muted fs-1"></i>
+
+                            <p class="text-muted mt-3">
+
+                                No support tickets found.
+
+                            </p>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% if page_obj.has_other_pages %}
+
+        <div class="d-flex justify-content-center align-items-center gap-3 mt-3">
+
+            {% if page_obj.has_previous %}
+
+            <a data-partial-link="true" class="btn btn-sm btn-outline-success"
+               href="?q={{ search|urlencode }}&amp;status={{ selected_status|urlencode }}&amp;category={{ selected_category|urlencode }}&amp;source={{ selected_source|urlencode }}&amp;page={{ page_obj.previous_page_number }}">
+
+                Previous
+
+            </a>
+
+            {% endif %}
+
+            <span class="text-muted small">
+
+                Page {{ page_obj.number }} of
+                {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+            <a data-partial-link="true" class="btn btn-sm btn-outline-success"
+               href="?q={{ search|urlencode }}&amp;status={{ selected_status|urlencode }}&amp;category={{ selected_category|urlencode }}&amp;source={{ selected_source|urlencode }}&amp;page={{ page_obj.next_page_number }}">
+
+                Next
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,255 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+{{ product.product_name }} | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/product_marketplace.css' %}">
+<link rel="stylesheet" href="{% static 'css/reviews.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="agri-products-page">
+
+    <div class="d-flex justify-content-between
+                align-items-center flex-wrap gap-3 mb-4">
+
+        <h1>Product Details</h1>
+
+        <a href="{% url 'marketplace:product_catalogue' %}" class="btn btn-outline-success">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Products
+
+        </a>
+
+    </div>
+
+    <div class="agri-product-panel mb-4">
+
+        <div class="row g-4">
+
+            <div class="col-lg-5">
+
+                {% if product.image %}
+
+                <img src="{{ product.image.url }}" class="agri-detail-image" alt="{{ product.product_name }}">
+
+                {% else %}
+
+                <div class="agri-product-placeholder">
+
+                    <i class="bi bi-box-seam"></i>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+            <div class="col-lg-7">
+
+                <span class="badge text-bg-success mb-3">
+
+                    In Stock
+
+                </span>
+
+                <h2>{{ product.product_name }}</h2>
+
+                <p class="text-muted">
+
+                    {{ product.get_category_display }}
+
+                </p>
+
+                <div class="agri-product-price">
+
+                    ₹{{ product.price_per_unit|floatformat:2 }}
+
+                </div>
+
+                <small class="text-muted">
+
+                    Per package
+
+                </small>
+
+                <hr>
+
+                <div class="d-flex justify-content-between mb-3">
+
+                    <span>Brand</span>
+
+                    <strong>
+
+                        {{ product.brand|default:"Not specified" }}
+
+                    </strong>
+
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+
+                    <span>Package Size</span>
+
+                    <strong>{{ product.package_size }}</strong>
+
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+
+                    <span>Available Stock</span>
+
+                    <strong>{{ product.stock_quantity }} packages</strong>
+
+                </div>
+
+                <div class="d-flex justify-content-between mb-3">
+
+                    <span>Product SKU</span>
+
+                    <strong>{{ product.sku }}</strong>
+
+                </div>
+                <form method="POST" action="{% url 'marketplace:add_product_to_cart' product.pk %}" class="mt-4">
+
+                    {% csrf_token %}
+
+                    <label class="form-label">
+
+                        Number of Packages
+
+                    </label>
+
+                    <input type="number" name="quantity" class="form-control mb-3" min="1"
+                        max="{{ product.stock_quantity }}" value="1" required>
+
+                    <button type="submit" class="btn agri-primary w-100">
+
+                        <i class="bi bi-cart-plus me-2"></i>
+
+                        Add to Cart
+
+                    </button>
+
+                </form>
+
+                <a href="{% url 'marketplace:product_cart' %}" class="btn btn-outline-success w-100 mt-2">
+
+                    <i class="bi bi-cart3 me-2"></i>
+
+                    View Shopping Cart
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- PRODUCT DESCRIPTION -->
+
+    <div class="agri-product-panel mb-4">
+
+        <h4>Product Description</h4>
+
+        <p class="mb-0">
+
+            {{ product.description|default:"No additional description provided."|linebreaksbr }}
+
+        </p>
+
+    </div>
+
+
+    <!-- SELLER INFORMATION -->
+
+    <div class="agri-product-panel">
+
+        <h4 class="mb-4">
+
+            <i class="bi bi-shop text-success"></i>
+
+            Seller Information
+
+        </h4>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+
+                <small class="text-muted">Business Name</small>
+
+                <p class="fw-semibold">
+
+                    {{ business.business_name }}
+
+                </p>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <small class="text-muted">Business Type</small>
+
+                <p class="fw-semibold">
+
+                    {{ business.get_business_type_display }}
+
+                </p>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <small class="text-muted">State</small>
+
+                <p class="fw-semibold">
+
+                    {{ business.state }}
+
+                </p>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <small class="text-muted">District</small>
+
+                <p class="fw-semibold">
+
+                    {{ business.district }}
+
+                </p>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <small class="text-muted">Village / City</small>
+
+                <p class="fw-semibold">
+
+                    {{ business.village }}
+
+                </p>
+
+            </div>
+
+        </div>
+        {% include "components/provider_rating.html" with rating_title="Seller Product Rating" rating_description="Based
+        on verified product purchase reviews." %}
+
+    </div>
+    {% include "components/marketplace_reviews.html" %}
+</div>
+
+{% endblock %}

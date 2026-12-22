@@ -1,0 +1,318 @@
+{% extends "administration/base.html" %}
+
+{% block title %}
+Review Report #{{ report.pk }} | AgriSetu
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+
+            <h2 class="fw-bold text-success">
+
+                Review Report #{{ report.pk }}
+
+            </h2>
+
+            <p class="text-muted">
+
+                {{ subject_name }} | {{ report.review_type|title }} Review
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'administration:review_reports' %}" class="btn btn-outline-success" data-partial-link="true">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Reports
+
+        </a>
+
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-xl-7">
+
+            <div class="card rounded-4 p-4 mb-4">
+
+                <h4>Reported Review</h4>
+
+                <hr>
+
+                <h5>{{ subject_name }}</h5>
+
+                <p>
+
+                    Review Author:
+
+                    <strong>{{ review.reviewer.username }}</strong>
+
+                </p>
+
+                <p class="text-warning fs-4">
+
+                    <i class="bi bi-star-fill"></i>
+
+                    {{ review.rating }}/5
+
+                </p>
+
+                {% if review.is_hidden %}
+
+                <span class="badge text-bg-danger align-self-start">
+
+                    Hidden
+
+                </span>
+
+                {% else %}
+
+                <span class="badge text-bg-success align-self-start">
+
+                    Visible
+
+                </span>
+
+                {% endif %}
+
+                <div class="bg-light rounded p-3 mt-3">
+
+                    {{ review.comment|default:"No written comment."|linebreaksbr }}
+
+                </div>
+
+            </div>
+
+            <div class="card rounded-4 p-4">
+
+                <h4>Moderation History</h4>
+
+                <hr>
+
+                {% for log in moderation_logs %}
+
+                <div class="border-bottom py-3">
+
+                    <strong>
+
+                        {{ log.get_action_display }}
+
+                    </strong>
+
+                    <p class="mb-1">
+
+                        {{ log.reason|linebreaksbr }}
+
+                    </p>
+
+                    <small class="text-muted">
+
+                        {{ log.moderator.username|default:"Former administrator" }}
+
+                        |
+
+                        {{ log.created_at|date:"d M Y, h:i A" }}
+
+                    </small>
+
+                </div>
+
+                {% empty %}
+
+                <p class="text-muted mb-0">
+
+                    No moderation actions recorded.
+
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-5">
+
+            <div class="card rounded-4 p-4 mb-4">
+
+                <h4>Report Information</h4>
+
+                <hr>
+
+                <p>
+
+                    Reported By:
+
+                    <strong>{{ report.reporter.username }}</strong>
+
+                </p>
+
+                <p>
+
+                    Reason:
+
+                    <strong>{{ report.get_reason_display }}</strong>
+
+                </p>
+
+                <p>
+
+                    Status:
+
+                    <strong>{{ report.get_status_display }}</strong>
+
+                </p>
+
+                <p class="text-muted small">
+
+                    {{ report.created_at|date:"d M Y, h:i A" }}
+
+                </p>
+
+                <div class="bg-light rounded p-3">
+
+                    {{ report.details|default:"No additional details."|linebreaksbr }}
+
+                </div>
+
+                {% if report.reviewed_at %}
+
+                <hr>
+
+                <p>
+
+                    Reviewed By:
+
+                    <strong>{{ report.reviewed_by.username|default:"Former administrator" }}</strong>
+
+                </p>
+
+                <p>{{ report.resolution_note|linebreaksbr }}</p>
+
+                <small class="text-muted">
+
+                    {{ report.reviewed_at|date:"d M Y, h:i A" }}
+
+                </small>
+
+                {% endif %}
+
+            </div>
+
+            <div class="card rounded-4 p-4">
+
+                <h4 class="mb-4">
+
+                    <i class="bi bi-shield-check text-success me-2"></i>
+
+                    Moderation Actions
+
+                </h4>
+
+                <form method="post" action="{% url 'administration:review_report_action' report.pk %}">
+
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+
+                        <label class="form-label" for="moderationAction">
+
+                            Select Action
+
+                        </label>
+
+                        <select name="action" id="moderationAction" class="form-select" required>
+
+                            <option value="">
+
+                                Choose moderation action
+
+                            </option>
+
+                            {% if not review.is_hidden %}
+
+                            <option value="hide">
+
+                                Hide Review
+
+                            </option>
+
+                            {% else %}
+
+                            <option value="restore">
+
+                                Restore Review
+
+                            </option>
+
+                            {% endif %}
+
+                            {% if report.status == "pending" %}
+
+                            <option value="dismiss">
+
+                                Dismiss This Report
+
+                            </option>
+
+                            {% endif %}
+
+                        </select>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label" for="moderationReason">
+
+                            Moderation Reason
+
+                        </label>
+
+                        <textarea name="reason" id="moderationReason" class="form-control" rows="4" maxlength="500"
+                            placeholder="Explain the reason for your decision..." required></textarea>
+
+                        <small class="text-muted">
+
+                            Maximum 500 characters.
+
+                        </small>
+
+                    </div>
+
+                    <div class="alert alert-warning small">
+
+                        <i class="bi bi-info-circle"></i>
+
+                        Hiding a review removes it from public
+                        review sections and rating calculations.
+                        Your moderation decision will be recorded.
+
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">
+
+                        <i class="bi bi-check-circle me-2"></i>
+
+                        Apply Decision
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

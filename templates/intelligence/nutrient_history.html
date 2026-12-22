@@ -1,0 +1,199 @@
+{% extends "intelligence/nutrient_base.html" %}
+
+{% load static %}
+
+{% block nutrient_content %}
+
+<div class="quality-header">
+
+    <div>
+
+        <h1>Nutrient Scan History</h1>
+
+        <p>Review your previous experimental maize leaf scans.</p>
+
+    </div>
+
+    <a href="{% url 'intelligence:nutrient_upload' %}"
+       class="quality-btn quality-btn-primary">
+
+        <i class="bi bi-plus-circle"></i>
+        New Scan
+
+    </a>
+
+</div>
+
+
+<div class="quality-stats quality-stats-three">
+
+    <div class="quality-stat">
+
+        <h2>{{ total_scans }}</h2>
+
+        <p>Total Scans</p>
+
+    </div>
+
+    <div class="quality-stat">
+
+        <h2>{{ accepted_scans }}</h2>
+
+        <p>Experimental Predictions</p>
+
+    </div>
+
+    <div class="quality-stat">
+
+        <h2>{{ uncertain_scans }}</h2>
+
+        <p>Uncertain Predictions</p>
+
+    </div>
+
+</div>
+
+
+<section class="quality-card">
+
+    <div class="quality-table-wrapper">
+
+        <table class="quality-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Crop</th>
+                    <th>Prediction</th>
+                    <th>Confidence</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for scan in scans %}
+
+                <tr>
+
+                    <td>Maize</td>
+
+                    <td>
+                        {{ scan.result_data.prediction_name }}
+                    </td>
+
+                    <td>
+                        {{ scan.confidence_percent|floatformat:2 }}%
+                    </td>
+
+                    <td>
+                        {{ scan.created_at|date:"d M Y" }}
+                    </td>
+
+                    <td>
+
+                        <div class="quality-table-actions">
+
+                            <a href="{% url 'intelligence:nutrient_result' scan.pk %}"
+                               class="quality-icon-btn"
+                               aria-label="View result">
+
+                                <i class="bi bi-eye"></i>
+
+                            </a>
+
+                            <form method="POST"
+                                  class="quality-delete-form"
+                                  action="{% url 'intelligence:delete_nutrient_scan' scan.pk %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="quality-icon-btn quality-delete"
+                                        aria-label="Delete scan">
+
+                                    <i class="bi bi-trash"></i>
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="5">
+
+                        <div class="quality-empty">
+
+                            <i class="bi bi-images"></i>
+
+                            <h3>No Nutrient Scans Yet</h3>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    {% if page_obj.paginator.num_pages > 1 %}
+
+        <div class="quality-pagination">
+
+            {% if page_obj.has_previous %}
+
+                <a data-partial-link="true" class="quality-btn quality-btn-outline"
+                   href="?page={{ page_obj.previous_page_number }}">
+
+                    Previous
+
+                </a>
+
+            {% endif %}
+
+            <span>
+
+                Page {{ page_obj.number }}
+                of {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+                <a data-partial-link="true" class="quality-btn quality-btn-outline"
+                   href="?page={{ page_obj.next_page_number }}">
+
+                    Next
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+
+
+{% endblock %}

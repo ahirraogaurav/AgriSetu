@@ -1,0 +1,62 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}
+Message Received | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/support.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<section class="support-contact-section">
+
+    <div class="container">
+
+        <div class="support-success-card">
+
+            <i class="bi bi-check-circle-fill"></i>
+
+            <h2>Message Received</h2>
+
+            <p>
+
+                Your support request has been submitted successfully.
+
+            </p>
+
+            <div class="support-reference">
+
+                <small>Support Ticket Number</small>
+
+                <h4>{{ ticket_number }}</h4>
+
+            </div>
+
+            <p class="text-muted">
+
+                Please keep this ticket number for future reference.
+
+            </p>
+
+            <a href="{% url 'core:home' %}"
+               class="btn support-submit-btn">
+
+                <i class="bi bi-house me-2"></i>
+
+                Back to Home
+
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

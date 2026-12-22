@@ -1,0 +1,377 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static %}
+{% block partial_navigation %}true{% endblock %}
+{% block title %}
+Farm Diary | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/farm_diary.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="diary-page">
+
+    <div class="diary-banner">
+
+        <div>
+
+            <h2>
+                <i class="bi bi-journal-bookmark me-2"></i>
+                Farm Diary
+            </h2>
+
+            <p>
+                Record and manage your daily farming activities.
+            </p>
+
+        </div>
+
+        <a href="{% url 'farmers:diary_create' %}" class="btn btn-light">
+
+            <i class="bi bi-plus-lg me-1"></i>
+            Add Entry
+
+        </a>
+
+    </div>
+
+
+    <!-- Statistics -->
+
+    <div class="diary-statistics">
+
+        <div class="diary-stat">
+            <i class="bi bi-journal-text"></i>
+            <span>Total Entries</span>
+            <strong>{{ statistics.total_entries }}</strong>
+        </div>
+
+        <div class="diary-stat">
+            <i class="bi bi-calendar-month"></i>
+            <span>This Month</span>
+            <strong>{{ statistics.month_entries }}</strong>
+        </div>
+
+        <div class="diary-stat">
+            <i class="bi bi-droplet-half"></i>
+            <span>Irrigation Records</span>
+            <strong>{{ statistics.irrigation_entries }}</strong>
+        </div>
+
+        <div class="diary-stat">
+            <i class="bi bi-flower1"></i>
+            <span>Harvest Records</span>
+            <strong>{{ statistics.harvest_entries }}</strong>
+        </div>
+
+    </div>
+
+
+    <!-- Search and filters -->
+
+    <div class="diary-panel">
+
+        <h5>
+
+            <i class="bi bi-funnel me-2"></i>
+
+            Filter Diary Entries
+
+        </h5>
+
+        <form data-partial-form="true" method="GET">
+
+            {{ filter_form.non_field_errors }}
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-xl-4 col-md-6">
+
+                    <label for="{{ filter_form.q.id_for_label }}">
+                        Search
+                    </label>
+
+                    {{ filter_form.q }}
+                    {{ filter_form.q.errors }}
+
+                </div>
+
+                <div class="col-xl-2 col-md-6">
+
+                    <label for="{{ filter_form.activity_type.id_for_label }}">
+                        Activity
+                    </label>
+
+                    {{ filter_form.activity_type }}
+                    {{ filter_form.activity_type.errors }}
+
+                </div>
+
+                <div class="col-xl-2 col-md-6">
+
+                    <label for="{{ filter_form.date_from.id_for_label }}">
+                        From
+                    </label>
+
+                    {{ filter_form.date_from }}
+                    {{ filter_form.date_from.errors }}
+
+                </div>
+
+                <div class="col-xl-2 col-md-6">
+
+                    <label for="{{ filter_form.date_to.id_for_label }}">
+                        To
+                    </label>
+
+                    {{ filter_form.date_to }}
+                    {{ filter_form.date_to.errors }}
+
+                </div>
+
+                <div class="col-xl-2">
+
+                    <div class="d-flex gap-2">
+
+                        <button type="submit" class="btn btn-success flex-grow-1">
+
+                            Search
+
+                        </button>
+
+                        <a href="{% url 'farmers:diary_home' %}" class="btn btn-outline-success">
+
+                            Reset
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- Diary entries -->
+
+    <div class="diary-list-heading">
+
+        <h4>Diary Entries</h4>
+
+        <span class="text-muted">
+            {{ filtered_count }} record{{ filtered_count|pluralize }}
+        </span>
+
+    </div>
+
+    <div class="diary-entries">
+
+        {% for entry in page_obj %}
+
+        <article class="diary-entry">
+
+            <div class="diary-entry-header">
+
+                <div class="diary-entry-icon">
+
+                    {% if entry.activity_type == "irrigation" %}
+
+                    <i class="bi bi-droplet-half"></i>
+
+                    {% elif entry.activity_type == "sowing" %}
+
+                    <i class="bi bi-flower1"></i>
+
+                    {% elif entry.activity_type == "harvesting" %}
+
+                    <i class="bi bi-basket"></i>
+
+                    {% elif entry.activity_type == "fertilizer" %}
+
+                    <i class="bi bi-moisture"></i>
+
+                    {% else %}
+
+                    <i class="bi bi-journal-text"></i>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="diary-entry-title">
+
+                    <h5>{{ entry.title }}</h5>
+
+                    <span class="diary-type">
+
+                        {{ entry.get_activity_type_display }}
+
+                    </span>
+
+                </div>
+
+                <div class="diary-entry-date">
+
+                    <i class="bi bi-calendar3"></i>
+
+                    {{ entry.activity_date|date:"d M Y" }}
+
+                </div>
+
+            </div>
+
+
+            <div class="diary-entry-info">
+                {% if entry.crop_season and entry.crop_season.farmer_id == request.user.pk %}
+
+                <span>
+
+                    <i class="bi bi-calendar3"></i>
+
+                    {{ entry.crop_season.crop_name }}
+
+                    ({{ entry.crop_season.get_season_type_display }})
+
+                </span>
+
+                {% endif %}
+
+                {% if entry.crop_name %}
+
+                <span>
+                    <i class="bi bi-flower1"></i>
+                    {{ entry.crop_name }}
+                </span>
+
+                {% endif %}
+
+                {% if entry.field_name %}
+
+                <span>
+                    <i class="bi bi-geo-alt"></i>
+                    {{ entry.field_name }}
+                </span>
+
+                {% endif %}
+
+            </div>
+
+
+            {% if entry.notes %}
+
+            <div class="diary-entry-notes">
+
+                {{ entry.notes|linebreaksbr }}
+
+            </div>
+
+            {% endif %}
+
+
+            <div class="diary-entry-actions">
+
+                <a href="{% url 'farmers:diary_edit' entry.pk %}" class="btn btn-sm btn-outline-success">
+
+                    <i class="bi bi-pencil-square"></i>
+
+                    Edit
+
+                </a>
+
+                <a href="{% url 'farmers:diary_delete' entry.pk %}" class="btn btn-sm btn-outline-danger">
+
+                    <i class="bi bi-trash"></i>
+
+                    Delete
+
+                </a>
+
+            </div>
+
+        </article>
+
+        {% empty %}
+
+        <div class="diary-panel diary-empty">
+
+            <i class="bi bi-journal-bookmark"></i>
+
+            <h4>No diary entries found</h4>
+
+            {% if statistics.total_entries %}
+
+            <p>Try changing your search or filters.</p>
+
+            <a href="{% url 'farmers:diary_home' %}" class="btn btn-outline-success">
+                Clear Filters
+            </a>
+
+            {% else %}
+
+            <p>Start recording your first farming activity.</p>
+
+            <a href="{% url 'farmers:diary_create' %}" class="btn btn-success">
+
+                <i class="bi bi-plus-lg"></i>
+                Add First Entry
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- Pagination -->
+
+    {% if page_obj.has_other_pages %}
+
+    <div class="diary-pagination">
+
+        {% if page_obj.has_previous %}
+
+        <a data-partial-link="true" class="btn btn-outline-success"
+            href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">
+
+            Previous
+
+        </a>
+
+        {% endif %}
+
+        <span>
+
+            Page {{ page_obj.number }}
+            of {{ page_obj.paginator.num_pages }}
+
+        </span>
+
+        {% if page_obj.has_next %}
+
+        <a data-partial-link="true" class="btn btn-outline-success"
+            href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">
+
+            Next
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

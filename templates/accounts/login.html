@@ -1,0 +1,138 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block title %}
+Login | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="auth-section">
+
+    <div class="auth-card">
+
+        <div class="text-center mb-4">
+
+            <i class="bi bi-flower1 auth-logo"></i>
+
+            <h2 class="auth-heading">Welcome Back</h2>
+
+            <p class="auth-description">
+                Login to your AgriSetu account.
+            </p>
+
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+            <div class="alert alert-danger">
+                {{ form.non_field_errors }}
+            </div>
+            {% endif %}
+
+            <!-- USERNAME -->
+
+            <div class="mb-3">
+
+                <div class="auth-field-heading">
+
+                    <label for="{{ form.username.id_for_label }}">
+                        Username
+                    </label>
+
+                    <a href="{% url 'accounts:forgot_username' %}" class="auth-recovery-link">
+                        Forgot Username?
+                    </a>
+
+                </div>
+
+                {{ form.username }}
+                {{ form.username.errors }}
+
+            </div>
+
+            <!-- PASSWORD -->
+
+            <div class="mb-3">
+
+                <div class="auth-field-heading">
+
+                    <label for="{{ form.password.id_for_label }}">
+                        Password
+                    </label>
+
+                    <a href="{% url 'accounts:forgot_password' %}" class="auth-recovery-link">
+                        Forgot Password?
+                    </a>
+
+                </div>
+
+                <div class="auth-password-field">
+
+                    {{ form.password }}
+
+                    <button type="button" class="auth-password-toggle" aria-label="Show password"
+                        aria-controls="{{ form.password.id_for_label }}" title="Show password" hidden>
+
+                        <i class="bi bi-eye" aria-hidden="true"></i>
+
+                    </button>
+
+                </div>
+
+                {{ form.password.errors }}
+
+            </div>
+
+            {% if next %}
+            <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
+            <button type="submit" class="btn btn-primary w-100 mt-3">
+
+                <i class="bi bi-box-arrow-in-right me-2"></i>
+                Login
+
+            </button>
+
+        </form>
+
+        <div class="auth-bottom">
+
+            Don't have an account?
+
+            <a href="{% url 'accounts:register' %}">
+                Register
+            </a>
+
+        </div>
+        <div class="text-center mt-3">
+
+            <small class="text-muted">
+
+                Need help?
+
+                <a href="{% url 'support:contact' %}">
+
+                    Contact Support
+
+                </a>
+
+            </small>
+
+        </div>
+
+    </div>
+
+</section>
+
+<script src="{% static 'js/password_visibility.js' %}" defer></script>
+
+{% endblock %}

@@ -1,0 +1,236 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static %}
+
+{% block title %}
+Fertilizer History | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/fertilizer.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="fertilizer-page">
+
+    <section class="fertilizer-banner">
+
+        <div>
+
+            <h2>Fertilizer Recommendation History</h2>
+
+            <p>
+                Review and manage your previous fertilizer analyses.
+            </p>
+
+            <a href="{% url 'intelligence:fertilizer_recommendation' %}"
+               class="btn btn-light">
+
+                <i class="bi bi-plus-circle"></i>
+                New Recommendation
+
+            </a>
+
+        </div>
+
+        <i class="bi bi-clock-history fertilizer-banner-icon"></i>
+
+    </section>
+
+    <section class="fertilizer-panel">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap mb-4">
+
+            <h4 class="mb-0">Previous Recommendations</h4>
+
+            <span class="text-muted">
+
+                Total: {{ total_predictions }}
+
+            </span>
+
+        </div>
+
+        {% if page_obj.object_list %}
+
+        <div class="table-responsive">
+
+            <table class="table fertilizer-table align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Crop</th>
+                        <th>Soil Type</th>
+                        <th>Predicted Fertilizer</th>
+                        <th>Model Score</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for prediction in page_obj %}
+
+                    <tr>
+
+                        <td>{{ prediction.crop_type }}</td>
+
+                        <td>{{ prediction.soil_type }}</td>
+
+                        <td>
+
+                            <span class="fertilizer-badge">
+
+                                {{ prediction.recommended_fertilizer }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {{ prediction.confidence_percent }}%
+
+                        </td>
+
+                        <td>
+
+                            {{ prediction.created_at|date:"d M Y" }}
+
+                        </td>
+
+                        <td>
+
+                            <div class="d-flex gap-2">
+
+                                <a href="{% url 'intelligence:fertilizer_result' prediction.pk %}"
+                                   class="btn btn-sm btn-outline-success"
+                                   aria-label="View result"
+                                   title="View result">
+
+                                    <i class="bi bi-eye"></i>
+
+                                </a>
+
+                                <form method="POST"
+                                      action="{% url 'intelligence:delete_fertilizer_prediction' prediction.pk %}"
+                                      onsubmit="return confirm('Delete this prediction?');">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger"
+                                            aria-label="Delete prediction"
+                                            title="Delete prediction">
+
+                                        <i class="bi bi-trash"></i>
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% if page_obj.has_other_pages %}
+
+        <div class="d-flex align-items-center
+                    justify-content-between gap-2 mt-4">
+
+            {% if page_obj.has_previous %}
+
+            <a data-partial-link="true" href="?page={{ page_obj.previous_page_number }}"
+               class="btn btn-outline-success">
+
+                Previous
+
+            </a>
+
+            {% else %}
+
+            <button class="btn btn-outline-secondary" disabled>
+
+                Previous
+
+            </button>
+
+            {% endif %}
+
+            <span>
+
+                Page {{ page_obj.number }}
+                of {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+            <a data-partial-link="true" href="?page={{ page_obj.next_page_number }}"
+               class="btn btn-outline-success">
+
+                Next
+
+            </a>
+
+            {% else %}
+
+            <button class="btn btn-outline-secondary" disabled>
+
+                Next
+
+            </button>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+        {% else %}
+
+        <div class="fertilizer-empty">
+
+            <i class="bi bi-clock-history"></i>
+
+            <h5>No recommendations yet</h5>
+
+            <p class="text-muted">
+
+                Your fertilizer analysis results will appear here.
+
+            </p>
+
+            <a href="{% url 'intelligence:fertilizer_recommendation' %}"
+               class="fertilizer-primary-btn">
+
+                Start First Analysis
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

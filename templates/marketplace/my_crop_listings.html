@@ -1,0 +1,224 @@
+{% extends "marketplace/farmer_base.html" %}
+
+{% block marketplace_content %}
+
+<div class="market-stats">
+
+    <div class="market-card">
+        <i class="bi bi-box-seam"></i>
+        <p>Total Listings</p>
+        <h2>{{ total_listings }}</h2>
+    </div>
+
+    <div class="market-card">
+        <i class="bi bi-check-circle"></i>
+        <p>Active Listings</p>
+        <h2>{{ active_listings }}</h2>
+    </div>
+
+    <div class="market-card">
+        <i class="bi bi-file-earmark"></i>
+        <p>Draft Listings</p>
+        <h2>{{ draft_listings }}</h2>
+    </div>
+
+    <div class="market-card">
+        <i class="bi bi-bag-check"></i>
+        <p>Sold Out</p>
+        <h2>{{ sold_out_listings }}</h2>
+    </div>
+
+</div>
+
+<div class="market-listing-grid">
+
+    {% for listing in page_obj %}
+
+    <article class="market-listing">
+
+        {% if listing.image %}
+
+        <img src="{{ listing.image.url }}" alt="{{ listing.crop_name }}" loading="lazy">
+
+        {% else %}
+
+        <div class="market-placeholder">
+
+            <i class="bi bi-flower1"></i>
+
+        </div>
+
+        {% endif %}
+
+        <div class="market-listing-content">
+
+            <span class="market-status {{ listing.status }}">
+
+                {{ listing.get_status_display }}
+
+            </span>
+
+            <h3>{{ listing.crop_name }}</h3>
+
+            <p>{{ listing.get_category_display }}</p>
+
+            <h2 class="market-price">
+
+                ₹{{ listing.price_per_kg|floatformat:2 }}/kg
+
+            </h2>
+
+            <p>
+
+                <i class="bi bi-box-seam"></i>
+
+                {{ listing.quantity_kg }} kg available
+
+            </p>
+
+            <p>
+
+                <i class="bi bi-geo-alt"></i>
+
+                {{ listing.village }}, {{ listing.district }}
+
+            </p>
+            <div class="market-stock-value">
+
+                <span>Stock Value</span>
+
+                <strong>
+
+                    ₹{{ listing.total_stock_value|floatformat:2 }}
+
+                </strong>
+
+            </div>
+            {% if listing.is_admin_suspended %}
+
+            <div class="listing-suspension-warning">
+
+                <i class="bi bi-shield-exclamation"></i>
+
+                <div>
+
+                    <strong>Listing Suspended</strong>
+
+                    <p>
+                        This listing has been suspended by the administrator.
+                        You cannot publish it until the suspension is removed.
+                    </p>
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+            <div class="market-listing-actions">
+
+                <a href="{% url 'marketplace:edit_crop_listing' listing.pk %}" class="market-btn market-outline">
+
+                    <i class="bi bi-pencil-square"></i>
+                    Edit
+
+                </a>
+
+                {% if listing.is_active %}
+
+                <form method="post" class="market-deactivate-form"
+                    action="{% url 'marketplace:deactivate_crop_listing' listing.pk %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="market-btn market-danger">
+
+                        <i class="bi bi-eye-slash"></i>
+                        Deactivate
+
+                    </button>
+
+                </form>
+
+                {% elif listing.can_publish %}
+
+                <form method="post" action="{% url 'marketplace:publish_crop_listing' listing.pk %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="market-btn market-primary">
+
+                        <i class="bi bi-check-circle"></i>
+                        Publish
+
+                    </button>
+
+                </form>
+
+                {% elif not listing.is_admin_suspended %}
+
+                <small class="market-muted">
+
+                    Add stock to publish this listing.
+
+                </small>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </article>
+
+    {% empty %}
+
+    <div class="market-card market-empty">
+
+        <i class="bi bi-flower1"></i>
+
+        <h2>No Crop Listings Yet</h2>
+
+        <p>Add your first crop to the marketplace.</p>
+
+        <a href="{% url 'marketplace:add_crop_listing' %}" class="market-btn market-primary">
+
+            Add Crop Listing
+
+        </a>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+<div class="market-pagination">
+
+    {% if page_obj.has_previous %}
+
+    <a data-partial-link="true" class="market-btn market-outline" href="?page={{ page_obj.previous_page_number }}">
+
+        Previous
+
+    </a>
+
+    {% endif %}
+
+    <span>
+        Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    </span>
+
+    {% if page_obj.has_next %}
+
+    <a data-partial-link="true" class="market-btn market-outline" href="?page={{ page_obj.next_page_number }}">
+
+        Next
+
+    </a>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Report {{ report_type }} | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/community.css' %}">
+
+<link rel="stylesheet"
+      href="{% static 'css/community_groups.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="community-groups-page">
+
+    <div class="groups-header">
+
+        <div>
+
+            <h1>
+
+                <i class="bi bi-flag"></i>
+
+                Report {{ report_type }}
+
+            </h1>
+
+            <p>Help maintain a respectful agricultural community.</p>
+
+        </div>
+
+        <a href="{% url 'community:post_discussion' post.pk %}"
+           class="groups-btn groups-outline">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Discussion
+
+        </a>
+
+    </div>
+
+    <div class="groups-card groups-form-card">
+
+        <div class="report-notice">
+
+            <i class="bi bi-shield-check"></i>
+
+            <div>
+
+                <strong>Community Safety</strong>
+
+                <p>
+
+                    Reports are not displayed publicly.
+                    Submitting a report does not automatically remove content.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+
+            <div class="alert alert-danger">
+
+                {{ form.non_field_errors }}
+
+            </div>
+
+            {% endif %}
+
+            <div class="groups-form-field">
+
+                <label>
+
+                    Why are you reporting this content?
+
+                </label>
+
+                <div class="report-reason-options">
+
+                    {% for choice in form.reason %}
+
+                    <div class="report-reason-option">
+
+                        {{ choice }}
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% for error in form.reason.errors %}
+
+                <small class="text-danger d-block">
+
+                    {{ error }}
+
+                </small>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="groups-form-field">
+
+                <label for="{{ form.details.id_for_label }}">
+
+                    Additional Details
+
+                </label>
+
+                {{ form.details }}
+
+                {% for error in form.details.errors %}
+
+                <small class="text-danger d-block">
+
+                    {{ error }}
+
+                </small>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="groups-form-actions">
+
+                <a href="{% url 'community:post_discussion' post.pk %}"
+                   class="groups-btn groups-outline">
+
+                    Cancel
+
+                </a>
+
+                <button type="submit"
+                        class="groups-btn groups-decline">
+
+                    <i class="bi bi-flag"></i>
+
+                    Submit Report
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

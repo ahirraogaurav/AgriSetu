@@ -1,0 +1,190 @@
+{% extends "intelligence/weed_base.html" %}
+
+{% block weed_content %}
+
+<div class="weed-stats">
+    {% include "components/ai_disclaimer_notice.html" %}
+    <div class="weed-stat">
+
+        <span>Candidate Detections</span>
+
+        <h2>{{ scan.total_detections }}</h2>
+
+    </div>
+
+    <div class="weed-stat">
+
+        <span>Detected Classes</span>
+
+        <h2>{{ class_summary|length }}</h2>
+
+    </div>
+
+    <div class="weed-stat">
+
+        <span>Mean Detection Confidence</span>
+
+        <h2>
+
+            {% if scan.total_detections %}
+
+            {{ average_confidence|floatformat:2 }}%
+
+            {% else %}
+
+            N/A
+
+            {% endif %}
+
+        </h2>
+
+    </div>
+
+    <div class="weed-stat">
+
+        <span>Experimental Threshold</span>
+
+        <h2>{{ scan.confidence_threshold }}</h2>
+
+    </div>
+
+</div>
+
+<div class="weed-grid">
+
+    <div class="weed-card">
+
+        <h2>Detection Results</h2>
+
+        <img class="weed-result-image" src="{% url 'intelligence:weed_scan_image' scan.pk %}"
+            alt="Field image with candidate weed bounding boxes">
+
+        <p class="weed-muted">
+
+            {{ scan.original_filename }}
+
+        </p>
+
+        <p class="weed-muted">
+
+            Analysed on {{ scan.created_at|date:"d M Y, h:i A" }}
+
+        </p>
+
+    </div>
+
+    <div class="weed-card">
+
+        <h2>Class Distribution</h2>
+
+        {% for item in class_summary %}
+
+        <div class="weed-info-row">
+
+            <span>{{ item.class_name }}</span>
+
+            <strong>{{ item.count }}</strong>
+
+        </div>
+
+        {% empty %}
+
+        <p>No candidate detections at this threshold.</p>
+
+        <p>
+            This does not confirm that the field is weed-free.
+        </p>
+
+        {% endfor %}
+
+        <div class="weed-notice">
+
+            Confidence scores do not guarantee correct
+            weed identification.
+
+        </div>
+
+    </div>
+
+</div>
+
+<div class="weed-card">
+
+    <h2>Individual Detections</h2>
+
+    <div class="weed-table-wrapper">
+
+        <table class="weed-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Detection</th>
+
+                    <th>Class ID</th>
+
+                    <th>Class</th>
+
+                    <th>Confidence</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for detection in scan.detections %}
+
+                <tr>
+
+                    <td>{{ detection.detection_id }}</td>
+
+                    <td>{{ detection.class_id }}</td>
+
+                    <td>{{ detection.class_name }}</td>
+
+                    <td>
+
+                        {{ detection.confidence_percent|floatformat:2 }}%
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="4">
+
+                        No candidate detections.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<div class="weed-notice">
+
+    <i class="bi bi-exclamation-triangle"></i>
+
+    <p>
+
+        Do not use these experimental results for automatic
+        spraying or herbicide selection.
+
+    </p>
+
+</div>
+
+{% endblock %}

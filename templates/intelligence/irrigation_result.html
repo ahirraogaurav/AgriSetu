@@ -1,0 +1,507 @@
+{% extends "intelligence/irrigation_base.html" %}
+
+{% load humanize %}
+
+{% block irrigation_content %}
+
+<div class="quality-header">
+    {% include "components/ai_disclaimer_notice.html" %}
+    <div>
+
+        <h1>Smart Irrigation Plan</h1>
+
+        <p>
+
+            {{ plan.crop|title }} ·
+
+            {{ plan.district|title }} ·
+
+            {{ plan.area_acres|floatformat:2 }} acres
+
+        </p>
+
+    </div>
+
+    <div class="quality-actions">
+
+        <a href="{% url 'intelligence:smart_irrigation' %}" class="quality-btn quality-btn-primary">
+
+            <i class="bi bi-plus-circle"></i>
+            New Plan
+
+        </a>
+
+        <a href="{% url 'intelligence:irrigation_history' %}" class="quality-btn quality-btn-outline">
+
+            <i class="bi bi-clock-history"></i>
+            History
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<div class="quality-notice irrigation-notice">
+
+    <i class="bi bi-info-circle"></i>
+
+    <div>
+
+        <strong>Historical Irrigation Simulation</strong>
+
+        <p>{{ result.warning }}</p>
+
+    </div>
+
+</div>
+
+
+<div class="quality-stats">
+
+    <div class="quality-stat">
+
+        <i class="bi bi-droplet-fill"></i>
+
+        <h2>
+
+            {{ summary.total_water_litres|floatformat:0|intcomma }}
+
+        </h2>
+
+        <p>Total Irrigation Volume (Litres)</p>
+
+    </div>
+
+    <div class="quality-stat">
+
+        <i class="bi bi-calendar-check"></i>
+
+        <h2>{{ summary.irrigation_events }}</h2>
+
+        <p>Irrigation Events</p>
+
+    </div>
+
+    <div class="quality-stat">
+
+        <i class="bi bi-speedometer2"></i>
+
+        <h2>
+
+            {{ summary.maximum_daily_litres|floatformat:0|intcomma }}
+
+        </h2>
+
+        <p>Maximum Daily Application (Litres)</p>
+
+    </div>
+
+    <div class="quality-stat">
+
+        <i class="bi bi-exclamation-circle"></i>
+
+        <h2>{{ summary.water_stress_days }}</h2>
+
+        <p>Simulated Water Stress Days</p>
+
+    </div>
+
+</div>
+
+
+<div class="irrigation-form-grid">
+
+    <section class="quality-card">
+
+        <h2>Simulation Information</h2>
+
+        <div class="quality-detail">
+
+            <span>Crop</span>
+
+            <strong>{{ plan.crop|title }}</strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>District</span>
+
+            <strong>{{ plan.district|title }}</strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Planting Date</span>
+
+            <strong>{{ plan.planting_date|date:"d M Y" }}</strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Estimated Season End</span>
+
+            <strong>{{ plan.harvest_date|date:"d M Y" }}</strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Season Duration</span>
+
+            <strong>{{ summary.season_days }} days</strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Farm Area</span>
+
+            <strong>{{ plan.area_acres }} acres</strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Soil Type</span>
+
+            <strong>{{ plan.soil_type|title }}</strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Soil Parameter Source</span>
+
+            <strong>{{ result.soil_source }}</strong>
+
+        </div>
+
+    </section>
+
+
+    <section class="quality-card">
+
+        <h2>Water Balance Summary</h2>
+
+        <div class="quality-detail">
+
+            <span>Crop Water Demand</span>
+
+            <strong>
+
+                {{ summary.crop_water_demand_mm }} mm
+
+            </strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Simulated Crop ET</span>
+
+            <strong>
+
+                {{ summary.simulated_et_mm }} mm
+
+            </strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Effective Rainfall</span>
+
+            <strong>
+
+                {{ summary.effective_rainfall_mm }} mm
+
+            </strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Net Irrigation</span>
+
+            <strong>
+
+                {{ summary.net_irrigation_mm }} mm
+
+            </strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Final Soil Depletion</span>
+
+            <strong>
+
+                {{ summary.final_depletion_mm }} mm
+
+            </strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Capacity-Limited Days</span>
+
+            <strong>
+
+                {{ summary.capacity_limited_days }}
+
+            </strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Days Ending Above Stress Threshold</span>
+
+            <strong>
+
+                {{ summary.days_above_stress_threshold }}
+
+            </strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Water Balance Check</span>
+
+            <strong class="irrigation-success">
+
+                Passed
+
+            </strong>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<section class="quality-card">
+
+    <h2>Daily Irrigation Volume</h2>
+
+    <div class="irrigation-chart-legend">
+
+        <span class="irrigation-legend-water">
+
+            Simulated Water Application
+
+        </span>
+
+        <span class="irrigation-legend-limit">
+
+            Daily Capacity Limit
+
+        </span>
+
+    </div>
+
+    <canvas id="irrigationWaterChart" class="irrigation-chart" role="img"
+        aria-label="Daily irrigation volume and maximum water capacity">
+
+        Daily irrigation amounts are available in the schedule below.
+
+    </canvas>
+
+</section>
+
+
+<section class="quality-card">
+
+    <h2>Soil Water Depletion</h2>
+
+    <div class="irrigation-chart-legend">
+
+        <span class="irrigation-legend-depletion">
+
+            Soil Water Depletion
+
+        </span>
+
+        <span class="irrigation-legend-limit">
+
+            Readily Available Water Threshold
+
+        </span>
+
+    </div>
+
+    <canvas id="irrigationSoilChart" class="irrigation-chart" role="img"
+        aria-label="Simulated soil water depletion and threshold">
+
+        Daily soil depletion is available in the schedule below.
+
+    </canvas>
+
+</section>
+
+
+<section class="quality-card">
+
+    <h2>Irrigation Schedule</h2>
+
+    <div class="quality-table-wrapper">
+
+        <table class="quality-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Date</th>
+                    <th>Crop Age</th>
+                    <th>Growth Stage</th>
+                    <th>Net Water (mm)</th>
+                    <th>Gross Water (mm)</th>
+                    <th>Water (Litres)</th>
+                    <th>Capacity Limited</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for day in irrigation_schedule %}
+
+                <tr>
+
+                    <td>{{ day.date }}</td>
+
+                    <td>{{ day.crop_age }}</td>
+
+                    <td>{{ day.growth_stage }}</td>
+
+                    <td>{{ day.applied_net_mm|floatformat:2 }}</td>
+
+                    <td>{{ day.gross_irrigation_mm|floatformat:2 }}</td>
+
+                    <td>
+
+                        {{ day.water_required_litres|floatformat:0|intcomma }}
+
+                    </td>
+
+                    <td>
+
+                        {% if day.capacity_limited %}
+
+                        <span class="quality-badge semi">Yes</span>
+
+                        {% else %}
+
+                        No
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="7">
+
+                        No irrigation events were generated
+                        for the selected historical scenario.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+<section class="quality-card">
+
+    <details>
+
+        <summary class="irrigation-expand">
+
+            View Complete Daily Water Balance
+
+        </summary>
+
+        <div class="quality-table-wrapper irrigation-daily-table">
+
+            <table class="quality-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Date</th>
+                        <th>Growth Stage</th>
+                        <th>Demand (mm)</th>
+                        <th>Effective Rainfall (mm)</th>
+                        <th>Applied Net (mm)</th>
+                        <th>Depletion (mm)</th>
+                        <th>Stress Coefficient</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for day in daily_schedule %}
+
+                    <tr>
+
+                        <td>{{ day.date }}</td>
+
+                        <td>{{ day.growth_stage }}</td>
+
+                        <td>{{ day.crop_water_demand_mm|floatformat:2 }}</td>
+
+                        <td>{{ day.effective_rainfall_mm|floatformat:2 }}</td>
+
+                        <td>{{ day.applied_net_mm|floatformat:2 }}</td>
+
+                        <td>{{ day.soil_depletion_mm|floatformat:2 }}</td>
+
+                        <td>{{ day.ks|floatformat:3 }}</td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </details>
+
+</section>
+
+
+{{ daily_schedule|json_script:"irrigation-daily-data" }}
+
+{{ result.daily_capacity_litres|json_script:"irrigation-capacity" }}
+
+{% endblock %}

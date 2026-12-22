@@ -1,0 +1,314 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+My Profile | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/personal_profile.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="personal-page">
+
+    <div class="personal-header">
+
+        <div>
+
+            <h1>My Profile</h1>
+
+            <p>Manage your personal account information.</p>
+
+        </div>
+
+        <div class="personal-header-actions">
+
+            <a href="{% url 'accounts:edit_personal_profile' %}" class="btn btn-success personal-button">
+
+                <i class="bi bi-pencil-square"></i>
+
+                Edit Profile
+
+            </a>
+
+            <a href="{% url 'accounts:change_password' %}" class="btn btn-outline-success">
+
+                <i class="bi bi-shield-lock"></i>
+
+                Change Password
+
+            </a>
+
+            <a href="{% url 'accounts:verified_email_change' %}" class="btn btn-outline-success">
+
+                <i class="bi bi-envelope-at"></i>
+
+                Change Email
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="personal-card">
+
+        <div class="personal-identity">
+
+            {% if request.user.profile_image %}
+
+            <img src="{{ request.user.profile_image.url }}" class="personal-avatar" alt="Profile">
+
+            {% else %}
+
+            <div class="personal-avatar-placeholder">
+
+                <i class="bi bi-person"></i>
+
+            </div>
+
+            {% endif %}
+
+            <div>
+
+                <h2>
+
+                    {{ request.user.get_full_name|default:request.user.username }}
+
+                </h2>
+
+                <span class="personal-role">
+
+                    {{ request.user.get_role_display }}
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="personal-info-grid">
+
+            <div class="personal-field">
+
+                <span>Full Name</span>
+
+                <strong>
+
+                    {{ request.user.get_full_name|default:"Not provided" }}
+
+                </strong>
+
+            </div>
+
+            <div class="personal-field">
+
+                <span>Username</span>
+
+                <strong>{{ request.user.username }}</strong>
+
+            </div>
+
+            <div class="personal-field">
+
+                <span>Email Address</span>
+
+                <strong>
+
+                    {{ request.user.email|default:"Not provided" }}
+
+                </strong>
+
+            </div>
+
+            <div class="personal-field">
+
+                <span>Mobile Number</span>
+
+                <strong>
+
+                    {{ account_phone|default:"Not provided" }}
+
+                </strong>
+
+            </div>
+
+            <div class="personal-field">
+
+                <span>Account Role</span>
+
+                <strong>{{ request.user.get_role_display }}</strong>
+
+            </div>
+
+            <div class="personal-field">
+
+                <span>Member Since</span>
+
+                <strong>
+
+                    {{ request.user.date_joined|date:"d M Y" }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+    </div>
+    {% if is_buyer %}
+
+    <div class="personal-card mt-4">
+
+        <h3 class="mb-4">
+
+            <i class="bi bi-geo-alt text-success"></i>
+
+            Location & Purchase Information
+
+        </h3>
+
+        <div class="personal-info-grid">
+
+            <div class="personal-field">
+
+                <span>State</span>
+
+                <strong>{{ buyer_profile.state|default:"Not provided" }}</strong>
+
+            </div>
+
+            <div class="personal-field">
+
+                <span>District</span>
+
+                <strong>{{ buyer_profile.district|default:"Not provided" }}</strong>
+
+            </div>
+
+            <div class="personal-field">
+
+                <span>Village / City</span>
+
+                <strong>{{ buyer_profile.village|default:"Not provided" }}</strong>
+
+            </div>
+
+            <div class="personal-field">
+
+                <span>Interested Crops</span>
+
+                <strong>{{ buyer_profile.interested_crops|default:"Not selected" }}</strong>
+
+            </div>
+
+            <div class="personal-field">
+
+                <span>Business Name</span>
+
+                <strong>{{ buyer_profile.business_name|default:"Not provided" }}</strong>
+
+            </div>
+
+            <div class="personal-field">
+
+                <span>Business Address</span>
+
+                <strong>{{ buyer_profile.business_address|default:"Not provided" }}</strong>
+
+            </div>
+
+        </div>
+
+        <div class="mt-4">
+
+            <h6>About / Crop Requirements</h6>
+
+            <p>{{ buyer_profile.description|default:"Not provided"|linebreaksbr }}</p>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    {% if is_seller %}
+
+    <div class="personal-card mt-4">
+
+        <div class="d-flex justify-content-between
+                align-items-center flex-wrap gap-3 mb-4">
+
+            <h3 class="mb-0">
+
+                <i class="bi bi-shop text-success"></i>
+
+                Store Location
+
+            </h3>
+
+            <a href="{% url 'sellers:edit_profile' %}" class="btn btn-outline-success">
+
+                <i class="bi bi-pencil-square"></i>
+
+                Edit Business Profile
+
+            </a>
+
+        </div>
+
+        <div class="personal-info-grid">
+
+            <div class="personal-field">
+
+                <span>Business Name</span>
+
+                <strong>{{ seller_profile.business_name|default:"Not provided" }}</strong>
+
+            </div>
+
+            <div class="personal-field">
+
+                <span>State</span>
+
+                <strong>{{ seller_profile.state|default:"Not provided" }}</strong>
+
+            </div>
+
+            <div class="personal-field">
+
+                <span>District</span>
+
+                <strong>{{ seller_profile.district|default:"Not provided" }}</strong>
+
+            </div>
+
+            <div class="personal-field">
+
+                <span>Village / City</span>
+
+                <strong>{{ seller_profile.village|default:"Not provided" }}</strong>
+
+            </div>
+
+            <div class="personal-field">
+
+                <span>Store Address</span>
+
+                <strong>{{ seller_profile.business_address|default:"Not provided" }}</strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+</div>
+
+{% endblock %}

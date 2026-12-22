@@ -1,0 +1,69 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static %}
+
+{% block title %}Delete Farm Activity | AgriSetu{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/farm_diary.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="diary-delete-card">
+
+    <div class="diary-delete-icon">
+
+        <i class="bi bi-trash"></i>
+
+    </div>
+
+    <h3>Delete Scheduled Activity?</h3>
+
+    <p>
+
+        Are you sure you want to delete
+
+        <strong>{{ task.title }}</strong>
+
+        scheduled for
+
+        {{ task.scheduled_date|date:"d M Y" }}?
+
+    </p>
+
+    <div class="alert alert-warning">
+
+        The activity and its scheduled reminder will be removed.
+
+    </div>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <div class="diary-delete-actions">
+
+            <a href="{% url 'farmers:calendar_task_detail' task.pk %}"
+               class="btn btn-outline-secondary">
+
+                Cancel
+
+            </a>
+
+            <button type="submit"
+                    class="btn btn-danger">
+
+                <i class="bi bi-trash"></i>
+
+                Delete Activity
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

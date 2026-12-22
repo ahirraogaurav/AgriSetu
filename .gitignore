@@ -1,0 +1,55 @@
+# Python environments
+.venv/
+.venv_*/
+venv/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Private configuration
+.env
+.env.*
+!.env.example
+
+# Local application database
+/db.sqlite3
+/db.sqlite3-*
+
+# User uploads
+/media/
+/private_media/
+
+# Backups
+/backups/
+/navigation_backup_*/
+
+# Generated test outputs
+/test_outputs/
+.coverage
+htmlcov/
+
+# Editor files
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Large ML model artifacts
+/ml_models/**/*.pkl
+/ml_models/**/*.keras
+/ml_models/**/*.h5
+/ml_models/**/*.pt
+/ml_models/**/*.pth
+/ml_models/**/*.joblib
+/ml_models/**/*.onnx
+
+# Large historical database
+/ml_models/price_forecasting/market_prices.sqlite3

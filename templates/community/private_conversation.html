@@ -1,0 +1,254 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Conversation | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/community_messaging.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="messaging-page">
+
+    <div class="messaging-header">
+
+        <h1>
+
+            <i class="bi bi-chat-dots"></i>
+            Conversation
+
+        </h1>
+
+        <a href="{% url 'community:private_inbox' %}" class="btn btn-outline-success">
+
+            <i class="bi bi-arrow-left"></i>
+            Messages
+
+        </a>
+
+    </div>
+
+
+    <div class="chat-window" id="chatWindow" data-live-url="{% url 'community:private_chat_live' conversation.pk %}"
+        data-live-enabled="{% if page_obj.number == 1 %}true{% else %}false{% endif %}">
+
+        <!-- CHAT MEMBER -->
+
+        <div class="chat-header">
+
+            <div class="chat-avatar">
+
+                <i class="bi bi-person"></i>
+
+            </div>
+
+            <div class="chat-member-info">
+
+                <h5>{{ other_member.name }}</h5>
+
+                <p>{{ other_member.role }}</p>
+
+            </div>
+
+            {% if other_member.profile_id %}
+
+            <a href="{% url 'community:member_detail' other_member.profile_id %}" class="chat-profile-link">
+
+                <i class="bi bi-person-circle"></i>
+                View Profile
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- OLDER MESSAGES -->
+
+        <div class="chat-older-messages" id="chatOlderLink" {% if not page_obj.has_next %}hidden{% endif %}>
+
+            <a href="?page={{ page_obj.number|add:1 }}" class="btn btn-sm btn-outline-success">
+
+                Load Older Messages
+
+            </a>
+
+        </div>
+
+
+        <!-- CHAT HISTORY -->
+
+        <div class="chat-history" id="chatHistory">
+
+            {% for chat_message in page_obj %}
+
+            <div
+                class="chat-message-row {% if chat_message.is_mine %}chat-message-mine{% else %}chat-message-other{% endif %}">
+
+                <div class="chat-message-bubble">
+
+                    <div class="chat-message-content">{{ chat_message.content }}</div>
+
+                    <div class="chat-message-meta">
+
+                        <span>
+
+                            {{ chat_message.created_at|date:"d M, h:i A" }}
+
+                        </span>
+
+                        {% if chat_message.is_mine %}
+
+                        {% if chat_message.is_read %}
+
+                        <span class="chat-read-status">
+
+                            <i class="bi bi-check2-all"></i>
+                            Read
+
+                        </span>
+
+                        {% else %}
+
+                        <span>
+
+                            <i class="bi bi-check2"></i>
+                            Sent
+
+                        </span>
+
+                        {% endif %}
+
+                        <form method="POST"
+                            action="{% url 'community:delete_private_message' conversation.pk chat_message.pk %}"
+                            onsubmit="return confirm('Delete this message for both participants?');">
+
+                            {% csrf_token %}
+
+                            <button type="submit" class="chat-delete-btn" aria-label="Delete message"
+                                title="Delete message">
+
+                                <i class="bi bi-trash"></i>
+
+                            </button>
+
+                        </form>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="chat-empty">
+
+                <i class="bi bi-chat-text"></i>
+
+                <h4>No Messages Yet</h4>
+
+                {% if can_send %}
+
+                <p>Send a message to start the conversation.</p>
+
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        {% if page_obj.has_previous %}
+
+        <div class="chat-older-messages">
+
+            <a data-partial-link="true" href="?page={{ page_obj.previous_page_number }}" class="btn btn-sm btn-outline-success">
+
+                Newer Messages
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- MARK AS READ -->
+
+        {% if latest_visible_message_id %}
+
+        <form method="POST" action="{% url 'community:mark_private_messages_read' conversation.pk %}"
+            class="chat-read-form">
+
+            {% csrf_token %}
+
+            <input type="hidden" name="through_message_id" value="{{ latest_visible_message_id }}">
+
+            <button type="submit" class="btn btn-sm btn-outline-success">
+
+                <i class="bi bi-check2-all"></i>
+                Mark as Read
+
+            </button>
+
+        </form>
+
+        {% endif %}
+
+
+        <!-- SEND MESSAGE -->
+
+        {% if form.errors %}
+
+        <div class="chat-form-errors">
+
+            {{ form.non_field_errors }}
+
+            {{ form.content.errors }}
+
+        </div>
+
+        {% endif %}
+        <div id="chatLiveError" class="chat-form-errors" role="alert" hidden>
+        </div>
+
+        <form method="POST" class="chat-compose" id="chatCompose" {% if not can_send %}hidden{% endif %}>
+
+            {% csrf_token %}
+
+            {{ form.content }}
+
+            <button type="submit" class="chat-send-btn" id="chatSendButton" aria-label="Send message">
+
+                <i class="bi bi-send-fill"></i>
+
+                <span>Send</span>
+
+            </button>
+
+        </form>
+
+        <div class="chat-disabled-notice" id="chatDisabledNotice" {% if can_send %}hidden{% endif %}>
+
+            <i class="bi bi-info-circle"></i>
+
+            Messaging is currently unavailable.
+            You can still view your conversation history.
+
+        </div>
+
+    </div>
+
+</div>
+
+
+{% endblock %}

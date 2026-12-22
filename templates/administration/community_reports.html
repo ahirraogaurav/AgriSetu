@@ -1,0 +1,377 @@
+{% extends "administration/base.html" %}
+
+{% block content %}
+
+<div class="admin-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="admin-list-header">
+
+        <div>
+
+            <h2>
+
+                <i class="bi bi-shield-check"></i>
+
+                Community Moderation
+
+            </h2>
+
+            <p>Review reported public posts and comments.</p>
+
+        </div>
+
+        <a href="{% url 'administration:dashboard' %}"
+           class="admin-market-reset">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Dashboard
+
+        </a>
+
+    </div>
+
+
+    <!-- REPORT STATISTICS -->
+
+    <div class="admin-order-stats">
+
+        <div class="admin-card">
+
+            <i class="bi bi-flag admin-market-icon"></i>
+
+            <p>Total Reports</p>
+
+            <h2>{{ total_reports }}</h2>
+
+        </div>
+
+        <div class="admin-card">
+
+            <i class="bi bi-hourglass-split admin-market-icon report-pending-icon"></i>
+
+            <p>Pending Review</p>
+
+            <h2>{{ pending_reports }}</h2>
+
+        </div>
+
+        <div class="admin-card">
+
+            <i class="bi bi-check-circle admin-market-icon"></i>
+
+            <p>Resolved Reports</p>
+
+            <h2>{{ resolved_reports }}</h2>
+
+        </div>
+
+        <div class="admin-card">
+
+            <i class="bi bi-x-circle admin-market-icon"></i>
+
+            <p>Dismissed Reports</p>
+
+            <h2>{{ dismissed_reports }}</h2>
+
+        </div>
+
+    </div>
+
+
+    <!-- PRIVACY NOTICE -->
+
+    <div class="admin-community-notice">
+
+        <i class="bi bi-shield-lock"></i>
+
+        <div>
+
+            <strong>Public Community Reports</strong>
+
+            <p>
+
+                Private group reports are managed separately
+                by authorized group moderators.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- REPORT FILTERS -->
+
+    <div class="admin-report-filters">
+
+        {% for option in status_options %}
+
+        <a href="?status={{ option.value }}"
+           class="admin-market-tab {% if option.selected %}active{% endif %}">
+
+            {{ option.label }}
+
+        </a>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- REPORT LIST -->
+
+    {% for report in page_obj %}
+
+    <article class="admin-card admin-report-card">
+
+        <div class="admin-report-header">
+
+            <div>
+
+                <h3>
+
+                    <i class="bi bi-flag"></i>
+
+                    Report #{{ report.pk }}
+
+                </h3>
+
+                <span class="admin-report-date">
+
+                    {{ report.created_at|date:"d M Y, h:i A" }}
+
+                </span>
+
+            </div>
+
+            <span class="admin-report-status {{ report.status }}">
+
+                {{ report.get_status_display }}
+
+            </span>
+
+        </div>
+
+
+        <!-- REPORT REASON -->
+
+        <div class="admin-report-reason">
+
+            <strong>Report Reason</strong>
+
+            <p>{{ report.get_reason_display }}</p>
+
+            <strong>Additional Details</strong>
+
+            <p>
+
+                {{ report.details|default:"No additional details."|linebreaksbr }}
+
+            </p>
+
+        </div>
+
+
+        <!-- REPORTED CONTENT -->
+
+        <div class="admin-reported-content">
+
+            {% if report.comment_id %}
+
+            <h4>
+
+                <i class="bi bi-chat-text"></i>
+
+                Reported Comment
+
+            </h4>
+
+            <div class="admin-report-author">
+
+                <i class="bi bi-person-circle"></i>
+
+                {{ report.comment.author.display_name }}
+
+            </div>
+
+            <p>
+
+                {{ report.comment.content|linebreaksbr }}
+
+            </p>
+
+            <hr>
+
+            <h4>Parent Post</h4>
+
+            <p>
+
+                {{ report.post.content|linebreaksbr }}
+
+            </p>
+
+            {% else %}
+
+            <h4>
+
+                <i class="bi bi-file-post"></i>
+
+                Reported Post
+
+            </h4>
+
+            <div class="admin-report-author">
+
+                <i class="bi bi-person-circle"></i>
+
+                {{ report.post.author.display_name }}
+
+            </div>
+
+            <p>
+
+                {{ report.post.content|linebreaksbr }}
+
+            </p>
+
+            {% endif %}
+
+
+            <!-- PROTECTED IMAGE -->
+
+            {% if report.post.image %}
+
+            <img src="{% url 'community:public_report_image' report.pk %}"
+                 class="admin-report-image"
+                 loading="lazy"
+                 alt="Reported post image">
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- MODERATION ACTIONS -->
+
+        {% if report.can_review %}
+
+        <form method="POST"
+              action="{% url 'community:public_report_review' %}"
+              class="admin-report-actions">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="report_id"
+                   value="{{ report.pk }}">
+
+            <button type="submit"
+                    name="action"
+                    value="hide"
+                    class="admin-suspend-btn"
+                    onclick="return confirm('Are you sure you want to hide this reported content?');">
+
+                <i class="bi bi-eye-slash"></i>
+
+                Hide Content
+
+            </button>
+
+            <button type="submit"
+                    name="action"
+                    value="dismiss"
+                    class="admin-market-reset"
+                    onclick="return confirm('Dismiss this report without hiding the content?');">
+
+                <i class="bi bi-x-circle"></i>
+
+                Dismiss Report
+
+            </button>
+
+        </form>
+
+        {% elif report.reviewed_at %}
+
+        <div class="admin-report-reviewed">
+
+            <i class="bi bi-check-circle"></i>
+
+            <div>
+
+                <strong>Report Reviewed</strong>
+
+                <p>
+
+                    Reviewed by
+                    {{ report.reviewed_by.username|default:"Former administrator" }}
+                    on {{ report.reviewed_at|date:"d M Y, h:i A" }}
+
+                </p>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+    </article>
+
+    {% empty %}
+
+    <div class="admin-card admin-report-empty">
+
+        <i class="bi bi-shield-check"></i>
+
+        <h3>No Reports Found</h3>
+
+        <p>No reports match the selected status.</p>
+
+    </div>
+
+    {% endfor %}
+
+
+    <!-- PAGINATION -->
+
+    {% if page_obj.has_other_pages %}
+
+    <div class="admin-pagination">
+
+        {% if page_obj.has_previous %}
+
+        <a data-partial-link="true" href="?status={{ selected_status }}&amp;page={{ page_obj.previous_page_number }}">
+
+            Previous
+
+        </a>
+
+        {% endif %}
+
+        <span>
+
+            Page {{ page_obj.number }}
+            of {{ page_obj.paginator.num_pages }}
+
+        </span>
+
+        {% if page_obj.has_next %}
+
+        <a data-partial-link="true" href="?status={{ selected_status }}&amp;page={{ page_obj.next_page_number }}">
+
+            Next
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

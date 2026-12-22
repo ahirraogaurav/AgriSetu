@@ -1,0 +1,284 @@
+{% extends "intelligence/soil_base.html" %}
+
+{% block soil_content %}
+
+<div class="quality-header">
+
+    <div>
+
+        <h1>Soil Classification History</h1>
+
+        <p>Review your previously classified soil samples.</p>
+
+    </div>
+
+    <a href="{% url 'intelligence:soil_classification' %}"
+       class="quality-btn quality-btn-primary">
+
+        <i class="bi bi-plus-circle"></i>
+
+        New Classification
+
+    </a>
+
+</div>
+
+
+<div class="quality-stats quality-stats-three">
+
+    <div class="quality-stat">
+
+        <h2>{{ total_records }}</h2>
+
+        <p>Total Samples</p>
+
+    </div>
+
+    <div class="quality-stat">
+
+        <h2>{{ classified_records }}</h2>
+
+        <p>Classified Samples</p>
+
+    </div>
+
+    <div class="quality-stat">
+
+        <h2>{{ unclassified_records }}</h2>
+
+        <p>Unclassified Samples</p>
+
+    </div>
+
+</div>
+
+
+<section class="quality-card">
+
+    <form data-partial-form="true" method="GET" class="quality-filters">
+
+        <div class="quality-field">
+
+            <label for="soilHistoryFilter">
+
+                Filter by Soil Texture
+
+            </label>
+
+            <select name="texture"
+                    id="soilHistoryFilter"
+                    class="form-select"
+                    data-selected="{{ selected_texture }}">
+
+                <option value="">All Soil Textures</option>
+
+                {% for value, label in texture_choices %}
+
+                    <option value="{{ value }}">
+
+                        {{ label }}
+
+                    </option>
+
+                {% endfor %}
+
+                <option value="unclassified">
+
+                    Unclassified
+
+                </option>
+
+            </select>
+
+        </div>
+
+        <button class="quality-btn quality-btn-primary"
+                type="submit">
+
+            <i class="bi bi-funnel"></i>
+
+            Filter
+
+        </button>
+
+        <a href="{% url 'intelligence:soil_classification_history' %}"
+           class="quality-btn quality-btn-outline">
+
+            Reset
+
+        </a>
+
+    </form>
+
+</section>
+
+
+<section class="quality-card">
+
+    <div class="quality-table-wrapper">
+
+        <table class="quality-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Soil Texture</th>
+                    <th>Sand (%)</th>
+                    <th>Silt (%)</th>
+                    <th>Clay (%)</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for record in records %}
+
+                <tr>
+
+                    <td>
+
+                        <strong>
+
+                            {{ record.soil_texture|title }}
+
+                        </strong>
+
+                    </td>
+
+                    <td>
+
+                        {{ record.sand_pct|floatformat:2 }}
+
+                    </td>
+
+                    <td>
+
+                        {{ record.silt_pct|floatformat:2 }}
+
+                    </td>
+
+                    <td>
+
+                        {{ record.clay_pct|floatformat:2 }}
+
+                    </td>
+
+                    <td>{{ record.status }}</td>
+
+                    <td>
+
+                        {{ record.created_at|date:"d M Y" }}
+
+                    </td>
+
+                    <td>
+
+                        <div class="quality-table-actions">
+
+                            <a href="{% url 'intelligence:soil_classification_result' record.pk %}"
+                               class="quality-icon-btn"
+                               aria-label="View classification">
+
+                                <i class="bi bi-eye"></i>
+
+                            </a>
+
+
+                            <form method="POST"
+                                  class="soil-delete-form"
+                                  action="{% url 'intelligence:delete_soil_classification' record.pk %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="quality-icon-btn quality-delete"
+                                        aria-label="Delete classification">
+
+                                    <i class="bi bi-trash"></i>
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="7">
+
+                        <div class="quality-empty">
+
+                            <i class="bi bi-layers"></i>
+
+                            <h3>No Soil Samples Found</h3>
+
+                            <p>
+
+                                Classify a soil sample or change your filter.
+
+                            </p>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <div class="quality-pagination">
+
+        {% if page_obj.has_previous %}
+
+            <a data-partial-link="true" class="quality-btn quality-btn-outline"
+               href="?page={{ page_obj.previous_page_number }}&texture={{ selected_texture|urlencode }}">
+
+                Previous
+
+            </a>
+
+        {% endif %}
+
+        <span>
+
+            Page {{ page_obj.number }}
+
+            of {{ page_obj.paginator.num_pages }}
+
+        </span>
+
+        {% if page_obj.has_next %}
+
+            <a data-partial-link="true" class="quality-btn quality-btn-outline"
+               href="?page={{ page_obj.next_page_number }}&texture={{ selected_texture|urlencode }}">
+
+                Next
+
+            </a>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

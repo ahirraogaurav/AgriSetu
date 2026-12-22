@@ -1,0 +1,76 @@
+{% extends "layouts/farmer_base.html" %}
+{% load static %}
+
+{% block title %}
+Weed Detection | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+{{ block.super }}
+
+<link rel="stylesheet" href="{% static 'css/weed.css' %}">
+
+{% endblock %}
+
+{% block content %}
+<div class="weed-page">
+
+    <div class="weed-header">
+
+        <div>
+
+            <h1>
+                <i class="bi bi-flower1"></i>
+                Weed Detection
+            </h1>
+
+            <p>
+                Explore possible weed locations in your field images.
+            </p>
+
+        </div>
+
+        <div class="weed-actions">
+
+            <a href="{% url 'intelligence:weed_detection' %}" class="weed-btn weed-btn-primary">
+
+                <i class="bi bi-camera"></i>
+                New Detection
+
+            </a>
+
+            <a href="{% url 'intelligence:weed_history' %}" class="weed-btn weed-btn-outline">
+
+                <i class="bi bi-clock-history"></i>
+                History
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <div class="weed-notice">
+
+        <i class="bi bi-info-circle"></i>
+
+        <div>
+            <strong>Research Prototype</strong>
+
+            <p>
+                Detections are experimental and require manual
+                verification. Weed species names have not been verified.
+            </p>
+        </div>
+
+    </div>
+
+    {% block weed_content %}
+    {% endblock %}
+
+</div>
+
+
+
+{% endblock %}

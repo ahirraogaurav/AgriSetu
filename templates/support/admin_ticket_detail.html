@@ -1,0 +1,381 @@
+{% extends "administration/base.html" %}
+
+{% block title %}
+{{ ticket.ticket_number }} | Support Management
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <a href="{% url 'support:admin_dashboard' %}"
+       class="text-success text-decoration-none">
+
+        <i class="bi bi-arrow-left me-2"></i>
+
+        Back to Support Management
+
+    </a>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 my-4">
+
+        <div>
+
+            <small class="text-muted">
+
+                {{ ticket.ticket_number }}
+
+            </small>
+
+            <h3 class="fw-bold text-break mt-2">
+
+                {{ ticket.subject }}
+
+            </h3>
+
+        </div>
+
+        {% include "support/status_badge.html" %}
+
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-8">
+
+            <div class="card rounded-4 p-4 mb-4">
+
+                <h5 class="mb-3">
+
+                    Original Message
+
+                </h5>
+
+                <div class="d-flex justify-content-between flex-wrap gap-2 mb-3">
+
+                    <strong>
+
+                        {{ ticket.contact_name }}
+
+                    </strong>
+
+                    <small class="text-muted">
+
+                        {{ ticket.created_at|date:"d M Y, h:i A" }}
+
+                    </small>
+
+                </div>
+
+                <div class="text-break">
+
+                    {{ ticket.message|linebreaksbr }}
+
+                </div>
+
+            </div>
+
+            <div class="card rounded-4 p-4">
+
+                <h5 class="mb-4">
+
+                    <i class="bi bi-chat-dots me-2"></i>
+
+                    Conversation
+
+                </h5>
+
+                {% for reply in reply_page %}
+
+                <div class="rounded-3 p-3 mb-3
+                            {% if reply.is_staff_reply %}bg-success-subtle{% else %}bg-light{% endif %}">
+
+                    <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+
+                        <strong>
+
+                            {% if reply.is_staff_reply %}
+
+                            <i class="bi bi-headset me-2"></i>
+
+                            AgriSetu Support
+
+                            {% else %}
+
+                            <i class="bi bi-person-circle me-2"></i>
+
+                            {{ ticket.contact_name }}
+
+                            {% endif %}
+
+                        </strong>
+
+                        <small class="text-muted">
+
+                            {{ reply.created_at|date:"d M Y, h:i A" }}
+
+                        </small>
+
+                    </div>
+
+                    <div class="text-break">
+
+                        {{ reply.message|linebreaksbr }}
+
+                    </div>
+
+                </div>
+
+                {% empty %}
+
+                <p class="text-center text-muted py-3">
+
+                    No conversation replies yet.
+
+                </p>
+
+                {% endfor %}
+
+                {% if reply_page.has_other_pages %}
+
+                <div class="d-flex justify-content-center align-items-center gap-3 mb-4">
+
+                    {% if reply_page.has_previous %}
+
+                    <a data-partial-link="true" class="btn btn-sm btn-outline-success"
+                       href="?page={{ reply_page.previous_page_number }}">
+
+                        Older Replies
+
+                    </a>
+
+                    {% endif %}
+
+                    <small class="text-muted">
+
+                        Page {{ reply_page.number }} of
+                        {{ reply_page.paginator.num_pages }}
+
+                    </small>
+
+                    {% if reply_page.has_next %}
+
+                    <a data-partial-link="true" class="btn btn-sm btn-outline-success"
+                       href="?page={{ reply_page.next_page_number }}">
+
+                        Newer Replies
+
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
+                {% endif %}
+
+                {% if ticket.is_guest_ticket %}
+
+                <div class="alert alert-info">
+
+                    This inquiry was submitted by a guest.
+                    Respond using the contact email address.
+
+                </div>
+
+                {% if ticket.can_reply %}
+
+                <a href="mailto:{{ ticket.contact_email|urlencode:"" }}?subject={{ ticket.ticket_number|urlencode:"" }}"
+                   class="btn btn-success">
+
+                    <i class="bi bi-envelope me-2"></i>
+
+                    Reply by Email
+
+                </a>
+
+                {% endif %}
+
+                {% elif ticket.can_reply %}
+
+                {% if rate_limited %}
+
+                <div class="alert alert-danger">
+
+                    Too many replies. Please try again later.
+
+                </div>
+
+                {% endif %}
+
+                {% if reply_form.non_field_errors %}
+
+                <div class="alert alert-danger">
+
+                    {{ reply_form.non_field_errors }}
+
+                </div>
+
+                {% endif %}
+
+                <form method="POST"
+                      action="{% url 'support:admin_ticket_reply' ticket.reference %}">
+
+                    {% csrf_token %}
+
+                    <label for="{{ reply_form.message.id_for_label }}"
+                           class="form-label fw-semibold">
+
+                        Support Reply
+
+                    </label>
+
+                    {{ reply_form.message }}
+
+                    <div class="small text-danger">
+
+                        {{ reply_form.message.errors }}
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-success mt-3"
+                            {% if rate_limited %}disabled{% endif %}>
+
+                        <i class="bi bi-send me-2"></i>
+
+                        Send Reply
+
+                    </button>
+
+                </form>
+
+                {% else %}
+
+                <div class="alert alert-secondary mb-0">
+
+                    <i class="bi bi-lock me-2"></i>
+
+                    This ticket no longer accepts replies.
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+
+            <div class="card rounded-4 p-4 mb-4">
+
+                <h5 class="mb-4">
+
+                    <i class="bi bi-person-circle me-2"></i>
+
+                    Customer Details
+
+                </h5>
+
+                <small class="text-muted">Name</small>
+
+                <p class="fw-semibold text-break">
+
+                    {{ ticket.contact_name }}
+
+                </p>
+
+                <small class="text-muted">Email</small>
+
+                <p class="text-break">
+
+                    {% if ticket.is_guest_ticket %}
+
+                    {{ ticket.contact_email }}
+
+                    {% else %}
+
+                    {{ ticket.user.email }}
+
+                    {% endif %}
+
+                </p>
+
+                <small class="text-muted">Account Type</small>
+
+                <p>
+
+                    {% if ticket.is_guest_ticket %}
+
+                    Guest Visitor
+
+                    {% else %}
+
+                    {{ ticket.user.get_role_display }}
+
+                    {% endif %}
+
+                </p>
+
+                <small class="text-muted">Category</small>
+
+                <p class="mb-0">
+
+                    {{ ticket.get_category_display }}
+
+                </p>
+
+            </div>
+
+            <div class="card rounded-4 p-4">
+
+                <h5 class="mb-3">
+
+                    Manage Status
+
+                </h5>
+
+                {% if ticket.status != "closed" %}
+
+                <form method="POST"
+                      action="{% url 'support:admin_ticket_status' ticket.reference %}">
+
+                    {% csrf_token %}
+
+                    <label for="{{ status_form.status.id_for_label }}"
+                           class="form-label">
+
+                        Ticket Status
+
+                    </label>
+
+                    {{ status_form.status }}
+
+                    <button type="submit"
+                            class="btn btn-success w-100 mt-3">
+
+                        Update Status
+
+                    </button>
+
+                </form>
+
+                {% else %}
+
+                <p class="text-muted mb-0">
+
+                    This ticket is permanently closed.
+
+                </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

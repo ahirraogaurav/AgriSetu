@@ -1,0 +1,226 @@
+{% extends "layouts/farmer_base.html" %}
+{% load static %}
+
+{% block title %}Price Forecast History | AgriSetu{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/price.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="price-page">
+
+    <div class="price-banner">
+
+        <div>
+
+            <h1>Price Forecast History</h1>
+
+            <p>
+                Manage your saved crop price forecasts.
+            </p>
+
+        </div>
+
+        <a href="{% url 'intelligence:price_forecasting' %}"
+           class="price-btn-light">
+
+            <i class="bi bi-plus-lg"></i>
+            New Forecast
+
+        </a>
+
+    </div>
+
+    <section class="price-card">
+
+        <h3>
+            Total Forecasts: {{ total_forecasts }}
+        </h3>
+
+        {% if forecasts %}
+
+        <p class="price-muted">
+            Prices are displayed in historical dataset units.
+        </p>
+
+        <div class="table-responsive">
+
+            <table class="price-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Crop</th>
+
+                        <th>Mandi</th>
+
+                        <th>Price Date</th>
+
+                        <th>Period</th>
+
+                        <th>Reference</th>
+
+                        <th>Estimated Range</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for forecast in forecasts %}
+
+                    <tr>
+
+                        <td>
+
+                            <strong>
+                                {{ forecast.commodity|title }}
+                            </strong>
+
+                        </td>
+
+                        <td>
+
+                            {{ forecast.market|title }}
+
+                            <small class="price-muted d-block">
+                                {{ forecast.district|title }}
+                            </small>
+
+                        </td>
+
+                        <td>
+                            {{ forecast.price_date|date:"d M Y" }}
+                        </td>
+
+                        <td>
+                            {{ forecast.horizon_days }} days
+                        </td>
+
+                        <td>
+                            {{ forecast.reference_price|floatformat:2 }}
+                        </td>
+
+                        <td>
+
+                            {{ forecast.lower_price|floatformat:2 }}
+
+                            -
+
+                            {{ forecast.upper_price|floatformat:2 }}
+
+                        </td>
+
+                        <td>
+
+                            <div class="price-actions">
+
+                                <a href="{% url 'intelligence:price_result' forecast.pk %}"
+                                   class="price-btn-view"
+                                   title="View forecast"
+                                   aria-label="View forecast">
+
+                                    <i class="bi bi-eye"></i>
+
+                                </a>
+
+                                <form method="post"
+                                      class="price-delete-form"
+                                      action="{% url 'intelligence:delete_price_forecast' forecast.pk %}">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="price-btn-delete"
+                                            title="Delete forecast"
+                                            aria-label="Delete forecast">
+
+                                        <i class="bi bi-trash"></i>
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% if page_obj.has_other_pages %}
+
+        <div class="price-pagination">
+
+            {% if page_obj.has_previous %}
+
+            <a data-partial-link="true" href="?page={{ page_obj.previous_page_number }}">
+                Previous
+            </a>
+
+            {% endif %}
+
+            <span>
+                Page {{ page_obj.number }}
+                of {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+
+            <a data-partial-link="true" href="?page={{ page_obj.next_page_number }}">
+                Next
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+        {% else %}
+
+        <div class="price-empty">
+
+            <i class="bi bi-clipboard-data"></i>
+
+            <h3>No Forecasts Yet</h3>
+
+            <p>
+                Generate your first crop price forecast.
+            </p>
+
+            <a href="{% url 'intelligence:price_forecasting' %}"
+               class="price-btn-primary">
+
+                Generate Forecast
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+
+{% endblock %}

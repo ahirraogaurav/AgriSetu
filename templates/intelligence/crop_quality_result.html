@@ -1,0 +1,202 @@
+{% extends "intelligence/quality_base.html" %}
+{% load l10n %}
+
+{% block quality_content %}
+
+<div class="quality-header">
+    {% include "components/ai_disclaimer_notice.html" %}
+    <div>
+
+        <h1>Quality Classification Result</h1>
+
+        <p>
+            Visual freshness assessment for
+            {{ result.selected_crop_name }}.
+        </p>
+
+    </div>
+
+    <a href="{% url 'intelligence:crop_quality' %}" class="quality-btn quality-btn-primary">
+
+        <i class="bi bi-camera"></i>
+        New Scan
+
+    </a>
+
+</div>
+
+
+<div class="quality-layout">
+
+    <section class="quality-card quality-result-card">
+
+        {% if scan.status == "Accepted" %}
+
+        {% if scan.freshness == "fresh" %}
+
+        <div class="quality-result-icon fresh">
+            <i class="bi bi-check-circle"></i>
+        </div>
+
+        {% elif scan.freshness == "semi_fresh" %}
+
+        <div class="quality-result-icon semi">
+            <i class="bi bi-hourglass-split"></i>
+        </div>
+
+        {% else %}
+
+        <div class="quality-result-icon rotten">
+            <i class="bi bi-exclamation-circle"></i>
+        </div>
+
+        {% endif %}
+
+        <span class="quality-badge">
+            Accepted Prediction
+        </span>
+
+        <h2>{{ result.produce_name }}</h2>
+
+        <p>Predicted Visual Freshness</p>
+
+        <h1 class="quality-freshness-text">
+            {{ result.freshness_name }}
+        </h1>
+
+        {% else %}
+
+        <div class="quality-result-icon semi">
+
+            <i class="bi bi-question-circle"></i>
+
+        </div>
+
+        <h2>Uncertain Prediction</h2>
+
+        <p>{{ result.message }}</p>
+
+        {% endif %}
+
+
+        <div class="quality-confidence">
+
+            <div class="quality-confidence-label">
+
+                <span>Model Confidence</span>
+
+                <strong>
+                    {{ scan.confidence_percent|floatformat:2 }}%
+                </strong>
+
+            </div>
+
+            <progress class="quality-progress" max="100" value="{{ scan.confidence_percent|unlocalize }}">
+            </progress>
+
+        </div>
+
+        <div class="quality-actions">
+
+            <a href="{% url 'intelligence:crop_quality' %}" class="quality-btn quality-btn-primary">
+
+                Analyze Another Image
+
+            </a>
+
+            <a href="{% url 'intelligence:crop_quality_history' %}" class="quality-btn quality-btn-outline">
+
+                View History
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <section class="quality-card">
+
+        <h2>Scan Information</h2>
+
+        <div class="quality-detail">
+
+            <span>Selected Produce</span>
+
+            <strong>{{ result.selected_crop_name }}</strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Prediction Status</span>
+
+            <strong>{{ scan.status }}</strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Model Architecture</span>
+
+            <strong>MobileNetV2</strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Confidence Threshold</span>
+
+            <strong>70%</strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Scanned On</span>
+
+            <strong>{{ scan.created_at|date:"d M Y, h:i A" }}</strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Model Status</span>
+
+            <strong>Research Prototype</strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Independent Produce Validator</span>
+
+            <strong>Disabled</strong>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<div class="quality-notice">
+
+    <i class="bi bi-exclamation-triangle"></i>
+
+    <div>
+
+        <strong>Important Information</strong>
+
+        <p>{{ result.warning }}</p>
+
+        <p>
+            Model confidence does not guarantee that a
+            classification is correct.
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

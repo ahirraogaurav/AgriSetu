@@ -1,0 +1,270 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Checkout | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/product_checkout.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="product-checkout-page">
+
+    <div class="checkout-header">
+
+        <div>
+
+            <h2>Checkout</h2>
+
+            <p>Review and place your agricultural product order.</p>
+
+        </div>
+
+        <a href="{% url 'marketplace:product_cart' %}" class="btn btn-outline-success">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Cart
+
+        </a>
+
+    </div>
+
+    <form method="POST" id="checkoutForm">
+
+        {% csrf_token %}
+
+        {{ form.checkout_token }}
+
+        {{ form.non_field_errors }}
+
+        <div class="checkout-grid">
+
+            <div>
+
+                <div class="checkout-card">
+
+                    <h4>
+
+                        <i class="bi bi-person-circle"></i>
+
+                        Customer Information
+
+                    </h4>
+
+                    <div class="checkout-info-row">
+
+                        <span>Name</span>
+
+                        <strong>
+
+                            {{ request.user.get_full_name|default:request.user.username }}
+
+                        </strong>
+
+                    </div>
+
+                    <div class="checkout-info-row">
+
+                        <span>Email</span>
+
+                        <strong>{{ request.user.email }}</strong>
+
+                    </div>
+
+                </div>
+
+                <div class="checkout-card">
+
+                    <h4>
+
+                        <i class="bi bi-truck"></i>
+
+                        Collection Method
+
+                    </h4>
+
+                    <div class="mb-3">
+
+                        {{ form.fulfillment_method.label_tag }}
+
+                        {{ form.fulfillment_method }}
+
+                        {{ form.fulfillment_method.errors }}
+
+                    </div>
+
+                    <div id="deliveryAddressSection">
+
+                        <div class="mb-3">
+
+                            {{ form.delivery_address.label_tag }}
+
+                            {{ form.delivery_address }}
+
+                            {{ form.delivery_address.errors }}
+
+                        </div>
+
+                        <p class="checkout-note">
+
+                            Your delivery address will be used
+                            by the sellers involved in this order.
+
+                        </p>
+
+                    </div>
+
+                    <div id="pickupInformation" class="checkout-notice">
+
+                        <i class="bi bi-shop"></i>
+
+                        Collect your products from the seller's
+                        store after the order is ready.
+
+                    </div>
+
+                </div>
+
+                <div class="checkout-card">
+
+                    <h4>
+
+                        <i class="bi bi-wallet2"></i>
+
+                        Payment
+
+                    </h4>
+
+                    <div class="checkout-notice">
+
+                        Online payment is not enabled.
+                        Payment arrangements must be
+                        confirmed with the seller.
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div>
+
+                <div class="checkout-card">
+
+                    <h4>Order Summary</h4>
+
+                    {% for item in checkout_items %}
+
+                    <div class="checkout-product">
+
+                        <div>
+
+                            <strong>
+
+                                {{ item.product_name }}
+
+                            </strong>
+
+                            <p>
+
+                                {{ item.package_size }}
+
+                            </p>
+
+                            <small>
+
+                                Quantity: {{ item.quantity }}
+
+                            </small>
+
+                        </div>
+
+                        <strong>
+
+                            ₹{{ item.subtotal|floatformat:2 }}
+
+                        </strong>
+
+                    </div>
+
+                    {% endfor %}
+
+                    <hr>
+
+                    <div class="checkout-info-row">
+
+                        <span>Total Packages</span>
+
+                        <strong>{{ total_packages }}</strong>
+
+                    </div>
+
+                    <div class="checkout-info-row">
+
+                        <span>Sellers</span>
+
+                        <strong>{{ total_sellers }}</strong>
+
+                    </div>
+
+                    <div class="checkout-info-row">
+
+                        <span>Delivery Charges</span>
+
+                        <strong>Not calculated</strong>
+
+                    </div>
+
+                    <hr>
+
+                    <div class="checkout-total">
+
+                        <span>Product Total</span>
+
+                        <strong>
+
+                            ₹{{ total_amount|floatformat:2 }}
+
+                        </strong>
+
+                    </div>
+
+                    <button type="submit" class="checkout-primary" id="placeOrderButton">
+
+                        <i class="bi bi-bag-check"></i>
+
+                        Place Order
+
+                    </button>
+
+                    <p class="checkout-note mt-3">
+
+                        Orders are subject to seller confirmation.
+                        Delivery availability and charges
+                        must be confirmed separately.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+{% if layout_template != "layouts/farmer_base.html" and layout_template != "layouts/buyer_base.html" %}
+
+<script src="{% static 'js/product_checkout.js' %}" defer></script>
+
+{% endif %}

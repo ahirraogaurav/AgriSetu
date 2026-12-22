@@ -1,0 +1,280 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static %}
+
+{% block title %}
+Disease Analysis Result | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/disease.css' %}">
+{% endblock %}
+{% include "components/ai_disclaimer_notice.html" %}
+{% block content %}
+
+<div class="disease-page">
+    {% include "components/ai_disclaimer_notice.html" %}
+    <section class="disease-banner">
+
+        <div>
+
+            <h2>Crop Leaf Analysis</h2>
+
+            <p>
+                Review your image analysis and possible leaf condition.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <a href="{% url 'intelligence:disease_detection' %}" class="btn btn-light">
+
+                    <i class="bi bi-camera"></i>
+                    New Scan
+
+                </a>
+
+                <a href="{% url 'intelligence:disease_history' %}" class="btn btn-outline-light">
+
+                    <i class="bi bi-clock-history"></i>
+                    History
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <i class="bi bi-clipboard-check disease-banner-icon"></i>
+
+    </section>
+
+    <!-- Prediction summary -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+
+            <div class="disease-stat">
+
+                <i class="bi bi-flower1"></i>
+
+                <span>Identified Crop</span>
+
+                <h4>{{ information.crop }}</h4>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="disease-stat">
+
+                {% if information.healthy %}
+
+                <i class="bi bi-check-circle text-success"></i>
+
+                {% else %}
+
+                <i class="bi bi-exclamation-triangle text-warning"></i>
+
+                {% endif %}
+
+                <span>Predicted Condition</span>
+
+                <h4>{{ information.condition }}</h4>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="disease-stat">
+
+                <i class="bi bi-bar-chart"></i>
+
+                <span>Model Confidence</span>
+
+                <h4>{{ confidence_percent }}%</h4>
+
+                <progress class="disease-progress" value="{{ confidence_percent|floatformat:'2u' }}" max="100">
+                </progress>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Image comparison -->
+
+    <section class="disease-panel mb-4">
+
+        <h4>Leaf Image Analysis</h4>
+
+        <p class="text-muted">
+            Compare the processed leaf image with the AI visualization.
+        </p>
+
+        <div class="row g-4">
+
+            <div class="col-md-6">
+
+                <div class="comparison-image">
+
+                    <img src="{% url 'intelligence:disease_image' scan.pk 'original' %}" alt="Processed crop leaf">
+
+                </div>
+
+                <h6 class="text-center mt-3">
+                    Processed Leaf Image
+                </h6>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <div class="comparison-image">
+
+                    {% if scan.gradcam %}
+
+                    <img src="{% url 'intelligence:disease_image' scan.pk 'gradcam' %}" alt="Grad-CAM visualization">
+
+                    {% else %}
+
+                    <div class="image-unavailable">
+
+                        <i class="bi bi-eye-slash"></i>
+
+                        <p>Grad-CAM unavailable</p>
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+                <h6 class="text-center mt-3">
+                    AI Grad-CAM Visualization
+                </h6>
+
+            </div>
+
+        </div>
+
+        <div class="disease-notice mt-3">
+
+            <i class="bi bi-info-circle"></i>
+
+            Highlighted areas show regions that influenced
+            the model's prediction. They do not confirm disease
+            location or severity.
+
+        </div>
+
+    </section>
+
+    <div class="row g-4">
+
+        <!-- Top predictions -->
+
+        <div class="col-lg-6">
+
+            <section class="disease-panel">
+
+                <h4>Top Predictions</h4>
+
+                <p class="text-muted">
+                    Alternative classifications from the AI model.
+                </p>
+
+                {% for prediction in top_predictions %}
+
+                <div class="prediction-item">
+
+                    <div class="d-flex justify-content-between gap-3">
+
+                        <div>
+
+                            <strong>{{ prediction.crop }}</strong>
+
+                            <p class="text-muted mb-1">
+
+                                {{ prediction.condition }}
+
+                            </p>
+
+                        </div>
+
+                        <strong class="prediction-percentage">
+
+                            {{ prediction.percentage }}%
+
+                        </strong>
+
+                    </div>
+
+                    <progress class="disease-progress" value="{{ prediction.percentage|floatformat:'2u' }}" max="100">
+                    </progress>
+
+                </div>
+
+                {% endfor %}
+
+            </section>
+
+        </div>
+
+        <!-- Recommendations -->
+
+        <div class="col-lg-6">
+
+            <section class="disease-panel">
+
+                <h4>
+                    <i class="bi bi-journal-check"></i>
+                    Recommended Next Steps
+                </h4>
+
+                <div class="disease-advice">
+
+                    {{ information.advice }}
+
+                </div>
+
+                <hr>
+
+                <p class="mb-2">
+
+                    <strong>Leaf model score:</strong>
+
+                    {{ leaf_percentage }}%
+
+                </p>
+
+                <p>
+
+                    <strong>Scan Date:</strong>
+
+                    {{ scan.created_at|date:"d M Y, h:i A" }}
+
+                </p>
+
+                <div class="disease-notice">
+
+                    AI predictions may be incorrect.
+                    Consult an agricultural expert before
+                    making treatment decisions.
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

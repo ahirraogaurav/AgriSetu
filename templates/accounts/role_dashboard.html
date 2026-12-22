@@ -1,0 +1,49 @@
+{% extends 'layouts/base.html' %}
+
+{% block title %}
+{{ dashboard_title }} | AgriSetu
+{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <div class="card p-4">
+
+        <h2 class="text-primary">
+
+            {{ dashboard_title }}
+
+        </h2>
+
+        <p>
+
+            Welcome, {{ request.user.first_name|default:request.user.username }}.
+
+        </p>
+
+        <p class="text-muted">
+
+            Role: {{ request.user.get_role_display }}
+
+        </p>
+
+        <form method="POST"
+              action="{% url 'accounts:logout' %}">
+
+            {% csrf_token %}
+
+            <button class="btn btn-outline-primary"
+                    type="submit">
+
+                Logout
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,366 @@
+{% extends "layouts/buyer_base.html" %}
+{% load static %}
+
+{% block title %}
+Purchase Request Details | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/marketplace.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="market-page">
+
+    <div class="market-header">
+
+        <div>
+
+            <h1>
+
+                <i class="bi bi-file-earmark-text"></i>
+
+                Purchase Request #{{ item.pk }}
+
+            </h1>
+
+            <p>
+
+                View your purchase request and track its status.
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'marketplace:buyer_purchase_requests' %}" data-partial-link="true"
+            class="market-btn market-outline">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Requests
+
+        </a>
+
+    </div>
+
+
+    <div class="row g-4">
+
+        <div class="col-xl-8">
+
+            <!-- Crop Information -->
+
+            <div class="market-card mb-4">
+
+                <div class="request-card-header">
+
+                    <h2>
+
+                        <i class="bi bi-flower1"></i>
+
+                        {{ item.crop_name }}
+
+                    </h2>
+
+                    <span class="market-status {{ item.status }}">
+
+                        {{ item.get_status_display }}
+
+                    </span>
+
+                </div>
+
+                <div class="market-info-row">
+
+                    <span>Requested Quantity</span>
+
+                    <strong>{{ item.quantity_kg }} kg</strong>
+
+                </div>
+
+                <div class="market-info-row">
+
+                    <span>Requested Price per kg</span>
+
+                    <strong>
+
+                        &#8377;{{ item.price_per_kg|floatformat:2 }}
+
+                    </strong>
+
+                </div>
+
+                <div class="market-info-row">
+
+                    <span>Request Date</span>
+
+                    <strong>
+
+                        {{ item.created_at|date:"d M Y, h:i A" }}
+
+                    </strong>
+
+                </div>
+
+                <div class="request-amount">
+
+                    <small>Total Requested Amount</small>
+
+                    <h2>
+
+                        &#8377;{{ item.total_amount|floatformat:2 }}
+
+                    </h2>
+
+                </div>
+
+                {% if item.message %}
+
+                <div class="request-message">
+
+                    <strong>Your Message</strong>
+
+                    <p>{{ item.message|linebreaksbr }}</p>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- Farmer Information -->
+
+            <div class="market-card mb-4">
+
+                <h2>
+
+                    <i class="bi bi-person-circle"></i>
+
+                    Farmer Information
+
+                </h2>
+
+                <div class="market-info-row">
+
+                    <span>Farmer Name</span>
+
+                    <strong>
+
+                        {{ item.listing.farmer.get_full_name|default:item.listing.farmer.username }}
+
+                    </strong>
+
+                </div>
+
+                <div class="market-info-row">
+
+                    <span>State</span>
+
+                    <strong>{{ item.listing.state }}</strong>
+
+                </div>
+
+                <div class="market-info-row">
+
+                    <span>District</span>
+
+                    <strong>{{ item.listing.district }}</strong>
+
+                </div>
+
+                <div class="market-info-row">
+
+                    <span>Village</span>
+
+                    <strong>{{ item.listing.village }}</strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="col-xl-4">
+
+            <!-- Request Timeline -->
+
+            <div class="market-card mb-4">
+
+                <h2 class="mb-4">
+
+                    <i class="bi bi-clock-history"></i>
+
+                    Request Timeline
+
+                </h2>
+
+                <div class="purchase-timeline">
+
+                    <div class="purchase-timeline-item">
+
+                        <div class="purchase-timeline-icon">
+
+                            <i class="bi bi-check-lg"></i>
+
+                        </div>
+
+                        <div>
+
+                            <strong>Request Submitted</strong>
+
+                            <p>
+
+                                {{ item.created_at|date:"d M Y, h:i A" }}
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    {% if item.responded_at %}
+
+                    <div class="purchase-timeline-item">
+
+                        <div class="purchase-timeline-icon">
+
+                            <i class="bi bi-chat-dots"></i>
+
+                        </div>
+
+                        <div>
+
+                            <strong>Response Recorded</strong>
+
+                            <p>
+
+                                {{ item.responded_at|date:"d M Y, h:i A" }}
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    {% endif %}
+
+                    <div class="purchase-timeline-item">
+
+                        <div class="purchase-timeline-icon">
+
+                            <i class="bi bi-info-circle"></i>
+
+                        </div>
+
+                        <div>
+
+                            <strong>
+
+                                Current Status: {{ item.get_status_display }}
+
+                            </strong>
+
+                            <p>{{ status_description }}</p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <p class="small text-muted mb-0">
+
+                    Last updated:
+                    {{ item.updated_at|date:"d M Y, h:i A" }}
+
+                </p>
+
+            </div>
+
+
+            <!-- Request Actions -->
+
+            <div class="market-card">
+
+                <h2 class="mb-3">
+
+                    <i class="bi bi-gear"></i>
+
+                    Request Actions
+
+                </h2>
+
+                {% if item.is_accepted %}
+
+                <form method="post" class="order-confirm-form mb-3"
+                    action="{% url 'marketplace:place_crop_order' item.pk %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="market-btn market-primary market-full">
+
+                        <i class="bi bi-bag-check"></i>
+
+                        Confirm Order
+
+                    </button>
+
+                </form>
+
+                {% endif %}
+
+                {% if item.is_ordered %}
+
+                <a href="{% url 'marketplace:my_orders' %}" data-partial-link="true"
+                    class="market-btn market-primary market-full">
+
+                    <i class="bi bi-bag"></i>
+
+                    View My Orders
+
+                </a>
+
+                {% endif %}
+
+                {% if item.can_cancel %}
+
+                <form method="post" class="request-cancel-form"
+                    action="{% url 'marketplace:cancel_purchase_request' item.pk %}">
+
+                    {% csrf_token %}
+                    <input type="hidden" name="return_to" value="{{ request.get_full_path }}">
+
+                    <button type="submit" class="market-btn market-danger market-full">
+
+                        <i class="bi bi-x-circle"></i>
+
+                        Cancel Request
+
+                    </button>
+
+                </form>
+
+                {% elif not item.is_ordered %}
+
+                <p class="text-muted mb-0">
+
+                    No further actions are available for this request.
+
+                </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

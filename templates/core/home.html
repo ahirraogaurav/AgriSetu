@@ -1,0 +1,733 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block title %}
+AgriSetu | Smart Agriculture Platform
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO SECTION -->
+
+<section class="home-hero">
+
+    <div class="container">
+
+        <div class="hero-grid">
+
+            <div class="hero-content">
+
+                <h1>
+
+                    Smarter Farming.<br>
+
+                    <span>Stronger Connections.</span>
+
+                </h1>
+
+                <p>
+
+                    Make informed farming decisions, connect with
+                    agricultural buyers and sellers, and manage your
+                    agricultural business in one place.
+
+                </p>
+
+                <div class="hero-buttons">
+
+                    {% if request.user.is_authenticated %}
+
+                    <a href="{% url 'accounts:dashboard' %}" class="hero-btn">
+
+                        Open Dashboard
+
+                        <i class="bi bi-arrow-right"></i>
+
+                    </a>
+
+                    {% else %}
+
+                    <a href="{% url 'accounts:register' %}" class="hero-btn">
+
+                        Get Started
+
+                        <i class="bi bi-arrow-right"></i>
+
+                    </a>
+
+                    {% endif %}
+
+                    <a href="#features" class="hero-outline-btn">
+
+                        Explore AI Tools
+
+                    </a>
+
+                </div>
+
+                <div class="hero-benefits">
+
+                    <span>
+
+                        <i class="bi bi-check-circle-fill"></i>
+
+                        AI-assisted farming
+
+                    </span>
+
+                    <span>
+
+                        <i class="bi bi-check-circle-fill"></i>
+
+                        Agricultural marketplace
+
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="hero-image-wrapper">
+
+                <img src="{% static 'images/hero-farm.webp' %}" alt="Agricultural farmland" class="hero-image"
+                    loading="eager" fetchpriority="high">
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- QUICK NAVIGATION -->
+
+<section class="home-quick-navigation">
+
+    <div class="container">
+
+        <div class="quick-navigation-grid">
+
+            <a href="#features" class="quick-navigation-card">
+
+                <i class="bi bi-flower1"></i>
+
+                <div>
+
+                    <strong>Smart Farming</strong>
+
+                    <small>Explore {{ ai_tools|length }} agricultural AI tools</small>
+
+                </div>
+
+                <i class="bi bi-arrow-right-short"></i>
+
+            </a>
+
+            <a href="#marketplace" class="quick-navigation-card">
+
+                <i class="bi bi-shop"></i>
+
+                <div>
+
+                    <strong>Marketplace</strong>
+
+                    <small>Buy and sell agricultural products</small>
+
+                </div>
+
+                <i class="bi bi-arrow-right-short"></i>
+
+            </a>
+
+            <a href="#community" class="quick-navigation-card">
+
+                <i class="bi bi-people"></i>
+
+                <div>
+
+                    <strong>Community</strong>
+
+                    <small>Connect with agricultural professionals</small>
+
+                </div>
+
+                <i class="bi bi-arrow-right-short"></i>
+
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- AI TOOLS -->
+
+<section class="home-tools" id="features">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <h2 class="home-section-title">
+
+                Intelligence for Better Farming
+
+            </h2>
+
+            <p class="home-section-description">
+
+                Explore agricultural AI tools that support crop
+                planning, analysis and informed decision-making.
+
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            {% for tool in ai_tools %}
+
+            <div class="col-xl-3 col-lg-4 col-md-6">
+
+                <article class="tool-card">
+
+                    <div class="tool-icon">
+
+                        <i class="bi {{ tool.icon }}"></i>
+
+                    </div>
+
+                    <h5>{{ tool.title }}</h5>
+
+                    <p>{{ tool.description }}</p>
+
+                </article>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="home-tools-notice">
+
+            <i class="bi bi-info-circle"></i>
+
+            <span>
+
+                AI predictions are informational estimates.
+
+                <a href="{% url 'core:ai_disclaimer' %}">
+
+                    Read the AI disclaimer.
+
+                </a>
+
+            </span>
+
+        </div>
+
+    </div>
+
+</section>
+<section class="home-statistics">
+
+    <div class="container">
+
+        <div class="home-statistics-grid">
+
+            <div class="home-statistic-card">
+
+                <div class="home-statistic-icon">
+                    <i class="bi bi-cpu"></i>
+                </div>
+
+                <h3>{{ platform_stats.ai_tools }}</h3>
+
+                <p>AI Tools & Services</p>
+
+            </div>
+
+            <div class="home-statistic-card">
+
+                <div class="home-statistic-icon">
+                    <i class="bi bi-people"></i>
+                </div>
+
+                <h3>{{ platform_stats.farmers }}</h3>
+
+                <p>Verified Active Farmers</p>
+
+            </div>
+
+            <div class="home-statistic-card">
+
+                <div class="home-statistic-icon">
+                    <i class="bi bi-flower1"></i>
+                </div>
+
+                <h3>{{ platform_stats.crop_listings }}</h3>
+
+                <p>Active Crop Listings</p>
+
+            </div>
+
+            <div class="home-statistic-card">
+
+                <div class="home-statistic-icon">
+                    <i class="bi bi-bag"></i>
+                </div>
+
+                <h3>{{ platform_stats.products }}</h3>
+
+                <p>Available Products</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- USER ROLES -->
+
+<section class="roles-section" id="roles">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <h2 class="home-section-title">
+
+                Built for Everyone in Agriculture
+
+            </h2>
+
+            <p class="home-section-description">
+
+                Choose the account that matches your agricultural needs.
+
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-lg-4">
+
+                <div class="role-card">
+
+                    <div class="role-icon-wrapper">
+
+                        <i class="bi bi-flower1"></i>
+
+                    </div>
+
+                    <h3>Farmer</h3>
+
+                    <p>
+
+                        Make informed farming decisions and connect
+                        directly with agricultural buyers.
+
+                    </p>
+
+                    <ul class="role-features">
+
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Agricultural AI tools
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Crop price and yield insights
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Sell agricultural produce
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Purchase agricultural supplies
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Farmer AI Assistant
+                        </li>
+
+                    </ul>
+
+                    {% if not request.user.is_authenticated %}
+
+                    <a href="{% url 'accounts:register' %}?role=farmer" class="role-button">
+
+                        Join as Farmer
+
+                        <i class="bi bi-arrow-right"></i>
+
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <div class="role-card">
+
+                    <div class="role-icon-wrapper">
+
+                        <i class="bi bi-truck"></i>
+
+                    </div>
+
+                    <h3>Buyer / Exporter</h3>
+
+                    <p>
+
+                        Discover agricultural produce and connect
+                        with farmers and trusted suppliers.
+
+                    </p>
+
+                    <ul class="role-features">
+
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Browse crop listings
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Bulk purchase requests
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Crop quality analysis
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Purchase and order management
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Buyer AI Assistant
+                        </li>
+
+                    </ul>
+
+                    {% if not request.user.is_authenticated %}
+
+                    <a href="{% url 'accounts:register' %}?role=buyer" class="role-button">
+
+                        Join as Buyer
+
+                        <i class="bi bi-arrow-right"></i>
+
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-4">
+
+                <div class="role-card">
+
+                    <div class="role-icon-wrapper">
+
+                        <i class="bi bi-shop"></i>
+
+                    </div>
+
+                    <h3>Seller</h3>
+
+                    <p>
+
+                        Manage agricultural products, inventory
+                        and customer orders from your dashboard.
+
+                    </p>
+
+                    <ul class="role-features">
+
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Product listing management
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Inventory and stock history
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Customer order management
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Business profile management
+                        </li>
+
+                        <li>
+                            <i class="bi bi-check-circle-fill"></i>
+                            Seller AI Assistant
+                        </li>
+
+                    </ul>
+
+                    {% if not request.user.is_authenticated %}
+
+                    <a href="{% url 'accounts:register' %}?role=seller" class="role-button">
+
+                        Join as Seller
+
+                        <i class="bi bi-arrow-right"></i>
+
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- MARKETPLACE -->
+
+<section class="marketplace-section" id="marketplace">
+
+    <div class="container">
+
+        <div class="marketplace-box">
+
+            <div class="marketplace-content">
+
+                <h2>
+
+                    Agricultural Marketplace
+
+                </h2>
+
+                <p>
+
+                    Connect directly with agricultural producers,
+                    bulk buyers and suppliers through a digital
+                    marketplace.
+
+                </p>
+
+                <a href="#roles" class="marketplace-button">
+
+                    Explore Opportunities
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+            <div class="marketplace-categories">
+
+                <article class="marketplace-category">
+
+                    <i class="bi bi-basket"></i>
+
+                    <h4>Crops & Produce</h4>
+
+                    <p>
+
+                        Discover agricultural produce listed by farmers.
+
+                    </p>
+
+                </article>
+
+                <article class="marketplace-category">
+
+                    <i class="bi bi-box-seam"></i>
+
+                    <h4>Farming Supplies</h4>
+
+                    <p>
+
+                        Explore agricultural products and equipment.
+
+                    </p>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- COMMUNITY AND AI ASSISTANT -->
+
+<section class="home-connected-section" id="community">
+
+    <div class="container">
+
+        <div class="section-heading">
+
+            <h2 class="home-section-title">
+
+                Connect, Learn and Grow
+
+            </h2>
+
+            <p class="home-section-description">
+
+                Share experiences, exchange agricultural knowledge
+                and get information when you need it.
+
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-lg-6">
+
+                <article class="connected-card">
+
+                    <div class="tool-icon">
+
+                        <i class="bi bi-people"></i>
+
+                    </div>
+
+                    <h3>Agricultural Community</h3>
+
+                    <p>
+
+                        Connect with farmers, agricultural sellers and
+                        buyers. Join groups, share experiences and
+                        communicate through private messages.
+
+                    </p>
+
+                </article>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <article class="connected-card">
+
+                    <div class="tool-icon">
+
+                        <i class="bi bi-chat-square-dots"></i>
+
+                    </div>
+
+                    <h3>AgriSetu AI Assistant</h3>
+
+                    <p>
+
+                        Ask agricultural questions and explore AI-assisted
+                        guidance in English, Hindi and Marathi.
+
+                    </p>
+
+                </article>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ABOUT -->
+
+<section class="about-section" id="about">
+
+    <div class="container">
+
+        <div class="about-container">
+
+            <h2 class="home-section-title">
+
+                About AgriSetu
+
+            </h2>
+
+            <p class="about-text">
+
+                AgriSetu connects farming intelligence, agricultural
+                trade and community services to help farmers, sellers
+                and buyers make better-informed decisions.
+
+            </p>
+
+            <div class="about-actions">
+
+                {% if request.user.is_authenticated %}
+
+                <a href="{% url 'accounts:dashboard' %}" class="hero-btn">
+
+                    Open Dashboard
+
+                </a>
+
+                {% else %}
+
+                <a href="{% url 'accounts:register' %}" class="hero-btn">
+
+                    Join AgriSetu
+
+                </a>
+
+                {% endif %}
+
+                <a href="{% url 'support:contact' %}" class="hero-outline-btn">
+
+                    Contact Us
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,137 @@
+{% extends "layouts/seller_base.html" %}
+
+{% block title %}
+{{ page_title }} | AgriSetu
+{% endblock %}
+
+{% block content %}
+
+<div class="seller-page">
+
+    <div class="seller-header">
+
+        <div>
+
+            <h1>{{ page_title }}</h1>
+
+            <p>Manage your agricultural product details.</p>
+
+        </div>
+
+        <a href="{% url 'sellers:my_products' %}"
+           class="btn btn-outline-success">
+
+            <i class="bi bi-arrow-left"></i>
+
+            My Products
+
+        </a>
+
+    </div>
+
+    <div class="seller-card">
+
+        <form method="post"
+              enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            {% if product.image %}
+
+                <div class="mb-4">
+
+                    <img src="{{ product.image.url }}"
+                         class="img-thumbnail"
+                         style="width: 180px; height: 160px; object-fit: contain;"
+                         alt="{{ product.product_name }}">
+
+                </div>
+
+            {% endif %}
+
+            <div class="seller-form-grid">
+
+                {% for field in form %}
+
+                    <div class="seller-form-field">
+
+                        {{ field.label_tag }}
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+
+                            <small class="text-muted">
+
+                                {{ field.help_text }}
+
+                            </small>
+
+                        {% endif %}
+
+                        {% for error in field.errors %}
+
+                            <p class="text-danger">
+
+                                {{ error }}
+
+                            </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% if product %}
+
+                <div class="alert alert-light border mt-4">
+
+                    <i class="bi bi-box-seam"></i>
+
+                    Current Stock:
+
+                    <strong>{{ product.stock_quantity }} packages</strong>
+
+                    <p class="mb-0 mt-2">
+
+                        Stock adjustments are handled separately
+                        through Inventory Management.
+
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+            <div class="seller-form-actions">
+
+                <a href="{% url 'sellers:my_products' %}"
+                   class="btn btn-outline-success">
+
+                    Cancel
+
+                </a>
+
+                <button type="submit"
+                        class="btn btn-success seller-button">
+
+                    <i class="bi bi-check-circle"></i>
+
+                    {{ submit_label }}
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

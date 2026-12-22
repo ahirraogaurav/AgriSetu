@@ -1,0 +1,181 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Messages | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/community_messaging.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="messaging-page">
+
+    <div class="messaging-header">
+
+        <div>
+            <h1>
+                <i class="bi bi-chat-dots"></i>
+                Messages
+            </h1>
+
+            <p>Connect privately with your agricultural network.</p>
+        </div>
+
+        <a href="{% url 'community:home' %}" class="btn btn-outline-success">
+
+            <i class="bi bi-arrow-left"></i>
+            Community
+
+        </a>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+
+    <div class="messaging-stats">
+
+        <div class="messaging-stat-card">
+
+            <i class="bi bi-chat-left-text"></i>
+
+            <p>Conversations</p>
+
+            <h2>{{ total_conversations }}</h2>
+
+        </div>
+
+        <div class="messaging-stat-card">
+
+            <i class="bi bi-envelope"></i>
+
+            <p>Unread Messages</p>
+
+            <h2 id="inboxUnreadTotal">
+
+                {{ unread_messages }}
+
+            </h2>
+
+        </div>
+
+    </div>
+
+
+    <!-- CONVERSATIONS -->
+
+    <div class="messaging-inbox">
+
+        <h4>My Conversations</h4>
+
+        {% for conversation in page_obj %}
+
+        <a href="{% url 'community:private_conversation' conversation.pk %}" class="conversation-item">
+
+            <div class="chat-avatar">
+
+                <i class="bi bi-person"></i>
+
+            </div>
+
+            <div class="conversation-details">
+
+                <h5>{{ conversation.other_member.name }}</h5>
+
+                <p>{{ conversation.other_member.role }}</p>
+
+                {% if conversation.last_message_at %}
+
+                <small>
+
+                    Last message:
+                    {{ conversation.last_message_at|date:"d M Y, h:i A" }}
+
+                </small>
+
+                {% else %}
+
+                <small>No messages yet</small>
+
+                {% endif %}
+
+            </div>
+
+            {% if conversation.unread_count %}
+
+            <span class="chat-unread-badge">
+
+                {{ conversation.unread_count }}
+
+            </span>
+
+            {% endif %}
+
+            <i class="bi bi-chevron-right"></i>
+
+        </a>
+
+        {% empty %}
+
+        <div class="chat-empty">
+
+            <i class="bi bi-chat-dots"></i>
+
+            <h4>No Conversations Yet</h4>
+
+            <p>Open a connected member's profile to start messaging.</p>
+
+            <a href="{% url 'community:connections' %}" class="btn btn-success">
+
+                My Connections
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    {% if page_obj.paginator.num_pages > 1 %}
+
+    <div class="chat-pagination">
+
+        {% if page_obj.has_previous %}
+
+        <a data-partial-link="true" href="?page={{ page_obj.previous_page_number }}" class="btn btn-outline-success">
+
+            Previous
+
+        </a>
+
+        {% endif %}
+
+        <span>
+
+            Page {{ page_obj.number }}
+            of {{ page_obj.paginator.num_pages }}
+
+        </span>
+
+        {% if page_obj.has_next %}
+
+        <a data-partial-link="true" href="?page={{ page_obj.next_page_number }}" class="btn btn-outline-success">
+
+            Next
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,376 @@
+{% extends "administration/base.html" %}
+
+{% block content %}
+
+<div class="admin-page">
+
+    <div class="admin-list-header">
+
+        <div>
+
+            <h2>
+                <i class="bi bi-shop"></i>
+                {{ page_title }}
+            </h2>
+
+            <p>
+                Monitor agricultural marketplace listings.
+            </p>
+
+        </div>
+
+        <div class="admin-market-tabs">
+
+            <a href="{% url 'administration:marketplace_listings' 'crop' %}"
+                class="admin-market-tab {% if is_crop %}active{% endif %}">
+
+                <i class="bi bi-flower1"></i>
+                Crops
+
+            </a>
+
+            <a href="{% url 'administration:marketplace_listings' 'product' %}"
+                class="admin-market-tab {% if not is_crop %}active{% endif %}">
+
+                <i class="bi bi-bag"></i>
+                Products
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+
+    <div class="admin-market-stats">
+
+        <div class="admin-card">
+
+            <i class="bi bi-grid admin-market-icon"></i>
+
+            <p>Total Listings</p>
+
+            <h2>{{ total_listings }}</h2>
+
+        </div>
+
+        <div class="admin-card">
+
+            <i class="bi bi-check-circle admin-market-icon"></i>
+
+            <p>Active Listings</p>
+
+            <h2>{{ active_listings }}</h2>
+
+        </div>
+
+        <div class="admin-card">
+
+            <i class="bi bi-shield-exclamation admin-market-icon suspended"></i>
+
+            <p>Suspended Listings</p>
+
+            <h2>{{ suspended_listings }}</h2>
+
+        </div>
+
+    </div>
+
+
+    <!-- SEARCH AND FILTERS -->
+
+    <div class="admin-card">
+
+        <h3>Search Listings</h3>
+
+        <form data-partial-form="true" method="GET" class="admin-market-filters">
+
+            <div>
+
+                <label for="listing-search">Search</label>
+
+                <input type="search" id="listing-search" name="q" value="{{ query }}" maxlength="100"
+                    placeholder="Listing name or owner">
+
+            </div>
+
+            <div>
+
+                <label for="listing-status">Status</label>
+
+                <select name="status" id="listing-status">
+
+                    <option value="">All Statuses</option>
+
+                    {% for option in status_options %}
+
+                    <option value="{{ option.value }}" {% if option.selected %}selected{% endif %}>
+                        {{ option.label }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div>
+
+                <label for="listing-moderation">
+                    Moderation
+                </label>
+
+                <select name="moderation" id="listing-moderation">
+
+                    <option value="">All Listings</option>
+
+                    {% for option in moderation_options %}
+
+                    <option value="{{ option.value }}" {% if option.selected %}selected{% endif %}>
+                        {{ option.label }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="admin-market-filter-actions">
+
+                <button type="submit" class="admin-primary-btn">
+
+                    <i class="bi bi-search"></i>
+                    Search
+
+                </button>
+
+                <a href="{% url 'administration:marketplace_listings' listing_type %}" class="admin-market-reset">
+
+                    Reset
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- MARKETPLACE TABLE -->
+
+    <div class="admin-card admin-market-list">
+
+        <div class="admin-market-table-heading">
+
+            <h3>{{ page_title }}</h3>
+
+            <span>{{ filtered_count }} results</span>
+
+        </div>
+
+        <div class="admin-market-table-wrapper">
+
+            <table class="admin-market-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Listing Name</th>
+
+                        <th>Owner</th>
+
+                        <th>Category</th>
+
+                        <th>Stock</th>
+
+                        <th>Price</th>
+
+                        <th>Status</th>
+
+                        <th>Moderation</th>
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for listing in listing_rows %}
+
+                    <tr>
+
+                        <td>#{{ listing.id }}</td>
+
+                        <td>
+
+                            <strong>{{ listing.name }}</strong>
+
+                            <small>
+                                {{ listing.created_at|date:"d M Y" }}
+                            </small>
+
+                        </td>
+
+                        <td>
+
+                            {{ listing.owner.username }}
+
+                            {% if not listing.owner.is_active %}
+
+                            <small class="admin-owner-inactive">
+                                Inactive account
+                            </small>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>{{ listing.category }}</td>
+
+                        <td>
+
+                            {{ listing.quantity }}
+
+                            {% if is_crop %}
+                            kg
+                            {% else %}
+                            units
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            ₹{{ listing.price|floatformat:2 }}
+
+                            <small>
+
+                                {% if is_crop %}
+                                per kg
+                                {% else %}
+                                per unit
+                                {% endif %}
+
+                            </small>
+
+                        </td>
+
+                        <td>
+
+                            <span
+                                class="admin-status-badge {% if listing.is_active %}active{% else %}inactive{% endif %}">
+
+                                {{ listing.status }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {% if listing.is_suspended %}
+
+                            <span class="admin-moderation-badge suspended">
+                                Suspended
+                            </span>
+
+                            {% else %}
+
+                            <span class="admin-moderation-badge normal">
+                                Normal
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+                        <td>
+
+                            <a href="{% url 'administration:marketplace_listing_detail' listing_type listing.id %}"
+                                class="admin-market-detail-btn">
+
+                                <i class="bi bi-eye"></i>
+
+                                View
+
+                            </a>
+
+                        </td>
+
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="9" class="admin-market-empty">
+
+                            <i class="bi bi-inbox"></i>
+
+                            <h3>No Listings Found</h3>
+
+                            <p>No listings match your search.</p>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- PAGINATION -->
+
+        {% if page_obj.has_other_pages %}
+
+        <div class="admin-pagination">
+
+            {% if page_obj.has_previous %}
+
+            <a data-partial-link="true" href="?{{ filter_query }}&amp;page={{ page_obj.previous_page_number }}">
+
+                Previous
+
+            </a>
+
+            {% endif %}
+
+            <span>
+
+                Page {{ page_obj.number }}
+                of {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+            <a data-partial-link="true" href="?{{ filter_query }}&amp;page={{ page_obj.next_page_number }}">
+
+                Next
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

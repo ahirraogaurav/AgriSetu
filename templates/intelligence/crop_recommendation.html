@@ -1,0 +1,199 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static %}
+
+{% block title %}
+Crop Recommendation | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/intelligence.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="crop-page">
+
+    <div class="ai-page-banner">
+
+        <div>
+
+            <i class="bi bi-flower1 banner-icon"></i>
+
+            <h2>AI Crop Recommendation</h2>
+
+            <p>
+                Find suitable crops using your soil nutrients
+                and environmental conditions.
+            </p>
+
+        </div>
+
+        <a href="{% url 'intelligence:history' %}"
+           class="btn btn-light">
+
+            <i class="bi bi-clock-history"></i>
+            Prediction History
+
+        </a>
+
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-xl-8">
+
+            <div class="ai-form-card">
+
+                <h4>
+                    <i class="bi bi-sliders"></i>
+                    Farm Parameters
+                </h4>
+
+                <p class="text-muted">
+                    Enter values from your soil test report
+                    and local climate information.
+                </p>
+
+                <hr>
+
+                <form method="POST">
+
+                    {% csrf_token %}
+
+                    {{ form.non_field_errors }}
+
+                    <div class="row g-3">
+
+                        {% for field in form %}
+
+                        <div class="col-md-6">
+
+                            <label for="{{ field.id_for_label }}"
+                                   class="form-label">
+
+                                {{ field.label }}
+
+                            </label>
+
+                            {{ field }}
+
+                            <small class="form-text">
+                                {{ field.help_text }}
+                            </small>
+
+                            {% for error in field.errors %}
+
+                            <div class="text-danger small">
+                                {{ error }}
+                            </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="mt-4">
+
+                        <button type="submit"
+                                class="btn btn-success ai-submit-btn">
+
+                            <i class="bi bi-flower1"></i>
+
+                            Recommend Crops
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <div class="col-xl-4">
+
+            <div class="ai-info-card">
+
+                <h4>
+
+                    <i class="bi bi-cpu"></i>
+
+                    About the Model
+
+                </h4>
+
+                <hr>
+
+                <div class="ai-info-item">
+
+                    <i class="bi bi-diagram-3"></i>
+
+                    <div>
+                        <strong>Random Forest</strong>
+                        <p>Machine learning classifier</p>
+                    </div>
+
+                </div>
+
+                <div class="ai-info-item">
+
+                    <i class="bi bi-flower2"></i>
+
+                    <div>
+                        <strong>Supported Crops</strong>
+                        <p>22 crop categories</p>
+                    </div>
+
+                </div>
+
+                <div class="ai-info-item">
+
+                    <i class="bi bi-bar-chart"></i>
+
+                    <div>
+                        <strong>Recommendation</strong>
+                        <p>Top 3 predicted crops</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="ai-info-card mt-4">
+
+                <h4>
+
+                    <i class="bi bi-info-circle"></i>
+
+                    Before You Predict
+
+                </h4>
+
+                <ul class="ai-guidelines">
+
+                    <li>Use recent soil test measurements.</li>
+
+                    <li>Check the correct measurement units.</li>
+
+                    <li>Enter local temperature and rainfall values.</li>
+
+                    <li>Confirm recommendations using local agricultural guidance.</li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

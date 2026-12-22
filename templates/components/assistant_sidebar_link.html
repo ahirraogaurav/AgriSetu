@@ -1,0 +1,9 @@
+<a href="{% url 'assistant:home' %}"
+   class="sidebar-link {% if assistant_active %}active{% endif %}"
+   {% if assistant_active %}aria-current="page"{% endif %}>
+
+    <i class="bi bi-robot"></i>
+
+    AI Assistant
+
+</a>

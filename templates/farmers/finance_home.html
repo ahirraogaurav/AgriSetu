@@ -1,0 +1,484 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static humanize %}
+{% block partial_navigation %}true{% endblock %}
+{% block title %}Farm Finance | AgriSetu{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/farm_diary.css' %}">
+<link rel="stylesheet" href="{% static 'css/farm_finance.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="diary-page">
+
+    <div class="diary-banner">
+
+        <div>
+
+            <h2>
+                <i class="bi bi-wallet2 me-2"></i>
+                Farm Finance
+            </h2>
+
+            <p>Track your agricultural income and expenses.</p>
+
+        </div>
+
+        <div class="finance-banner-actions">
+
+            {% if not filter_form.errors %}
+
+            <a href="{% url 'farmers:finance_export_csv' %}{% if pagination_query %}?{{ pagination_query }}{% endif %}"
+               class="btn btn-outline-light">
+
+                <i class="bi bi-download"></i>
+                Export CSV
+
+            </a>
+
+            {% endif %}
+
+            <a href="{% url 'farmers:finance_create' %}"
+               class="btn btn-light">
+
+                <i class="bi bi-plus-lg"></i>
+                Add Transaction
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Filters -->
+
+    <div class="diary-panel">
+
+        <h5>
+            <i class="bi bi-funnel me-2"></i>
+            Finance Filters
+        </h5>
+
+        <form data-partial-form="true" method="GET" id="financeFilterForm">
+
+            {{ filter_form.non_field_errors }}
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-xl-3 col-md-6">
+
+                    <label for="{{ filter_form.period.id_for_label }}">
+                        Time Period
+                    </label>
+
+                    {{ filter_form.period }}
+                    {{ filter_form.period.errors }}
+
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+
+                    <label for="{{ filter_form.crop_season.id_for_label }}">
+                        Crop Season
+                    </label>
+
+                    {{ filter_form.crop_season }}
+                    {{ filter_form.crop_season.errors }}
+
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+
+                    <label for="{{ filter_form.transaction_type.id_for_label }}">
+                        Transaction Type
+                    </label>
+
+                    {{ filter_form.transaction_type }}
+                    {{ filter_form.transaction_type.errors }}
+
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+
+                    <label for="{{ filter_form.q.id_for_label }}">
+                        Search
+                    </label>
+
+                    {{ filter_form.q }}
+                    {{ filter_form.q.errors }}
+
+                </div>
+
+                <div class="col-md-6 finance-custom-date">
+
+                    <label for="{{ filter_form.date_from.id_for_label }}">
+                        Start Date
+                    </label>
+
+                    {{ filter_form.date_from }}
+                    {{ filter_form.date_from.errors }}
+
+                </div>
+
+                <div class="col-md-6 finance-custom-date">
+
+                    <label for="{{ filter_form.date_to.id_for_label }}">
+                        End Date
+                    </label>
+
+                    {{ filter_form.date_to }}
+                    {{ filter_form.date_to.errors }}
+
+                </div>
+
+                <div class="col-12 d-flex flex-wrap gap-2">
+
+                    <button type="submit" class="btn btn-success">
+                        Apply Filters
+                    </button>
+
+                    <a href="{% url 'farmers:finance_home' %}"
+                       class="btn btn-outline-success">
+                        Reset
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    {% if not filter_form.errors %}
+
+    <!-- Financial statistics -->
+
+    <div class="finance-statistics">
+
+        <div class="finance-stat">
+
+            <div class="finance-icon income-icon">
+                <i class="bi bi-graph-up-arrow"></i>
+            </div>
+
+            <span>Total Income</span>
+
+            <strong class="text-success">
+                ₹{{ statistics.total_income|floatformat:2|intcomma }}
+            </strong>
+
+        </div>
+
+        <div class="finance-stat">
+
+            <div class="finance-icon expense-icon">
+                <i class="bi bi-graph-down-arrow"></i>
+            </div>
+
+            <span>Total Expenses</span>
+
+            <strong class="text-danger">
+                ₹{{ statistics.total_expenses|floatformat:2|intcomma }}
+            </strong>
+
+        </div>
+
+        <div class="finance-stat">
+
+            <div class="finance-icon">
+                <i class="bi bi-wallet2"></i>
+            </div>
+
+            <span>Net Recorded Income</span>
+
+            <strong class="{% if statistics.net_income < 0 %}text-danger{% else %}text-success{% endif %}">
+
+                ₹{{ statistics.net_income|floatformat:2|intcomma }}
+
+            </strong>
+
+        </div>
+
+    </div>
+
+    <p class="small text-muted mb-4">
+
+        Summary totals reflect the selected time period and crop season.
+
+    </p>
+
+
+    <!-- Expense breakdown -->
+
+    <div class="diary-panel">
+
+        <h5>
+
+            <i class="bi bi-bar-chart me-2"></i>
+
+            Expense Breakdown
+
+        </h5>
+
+        {% for expense in expense_breakdown %}
+
+        <div class="finance-expense-row">
+
+            <div class="finance-expense-label">
+
+                <strong>{{ expense.category }}</strong>
+
+                <span>
+                    ₹{{ expense.amount|floatformat:2|intcomma }}
+                </span>
+
+            </div>
+
+            <div class="finance-bar-track" aria-hidden="true">
+
+                <div class="finance-bar-fill"
+                     style="width: {{ expense.percentage }}%;">
+
+                </div>
+
+            </div>
+
+            <small class="text-muted">
+                Approximately {{ expense.percentage }}% of recorded expenses
+            </small>
+
+        </div>
+
+        {% empty %}
+
+        <div class="text-center text-muted py-4">
+
+            <i class="bi bi-bar-chart fs-2"></i>
+
+            <p class="mt-2 mb-0">
+                No expenses recorded for this selection.
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- Transaction history -->
+
+    <div class="diary-panel">
+
+        <div class="diary-list-heading">
+
+            <h4>Transaction History</h4>
+
+            <span class="text-muted">
+                {{ filtered_count }} transaction{{ filtered_count|pluralize }}
+            </span>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table finance-table align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Date</th>
+
+                        <th>Transaction</th>
+
+                        <th>Category</th>
+
+                        <th>Crop Season</th>
+
+                        <th>Type</th>
+
+                        <th>Amount</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for record in page_obj %}
+
+                    <tr>
+
+                        <td>
+                            {{ record.transaction_date|date:"d M Y" }}
+                        </td>
+
+                        <td class="finance-transaction-title">
+
+                            <strong>{{ record.title }}</strong>
+
+                            {% if record.notes %}
+
+                            <details class="finance-notes">
+
+                                <summary>View notes</summary>
+
+                                <p>{{ record.notes|linebreaksbr }}</p>
+
+                            </details>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ record.get_category_display }}
+                        </td>
+
+                        <td>
+
+                            {% if record.crop_season and record.crop_season.farmer_id == request.user.pk %}
+
+                            {{ record.crop_season.crop_name }}
+
+                            {% else %}
+
+                            Not linked
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <span class="finance-type finance-type-{{ record.transaction_type }}">
+
+                                {{ record.get_transaction_type_display }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <strong class="{% if record.transaction_type == 'income' %}text-success{% else %}text-danger{% endif %}">
+
+                                {% if record.transaction_type == "income" %}+{% else %}-{% endif %}₹{{ record.amount|floatformat:2|intcomma }}
+
+                            </strong>
+
+                        </td>
+
+                        <td>
+
+                            <div class="d-flex gap-2">
+
+                                <a href="{% url 'farmers:finance_edit' record.pk %}"
+                                   class="btn btn-sm btn-outline-success"
+                                   aria-label="Edit financial record">
+
+                                    <i class="bi bi-pencil-square"></i>
+
+                                </a>
+
+                                <a href="{% url 'farmers:finance_delete' record.pk %}"
+                                   class="btn btn-sm btn-outline-danger"
+                                   aria-label="Delete financial record">
+
+                                    <i class="bi bi-trash"></i>
+
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="7"
+                            class="text-center text-muted py-5">
+
+                            <i class="bi bi-wallet2 fs-2"></i>
+
+                            <p class="mt-2 mb-0">
+                                No transactions found.
+                            </p>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        {% if page_obj.has_other_pages %}
+
+        <div class="diary-pagination">
+
+            {% if page_obj.has_previous %}
+
+            <a data-partial-link="true" class="btn btn-outline-success"
+               href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">
+
+                Previous
+
+            </a>
+
+            {% endif %}
+
+            <span>
+
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+            <a data-partial-link="true" class="btn btn-outline-success"
+               href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">
+
+                Next
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <p class="small text-muted">
+
+        Net recorded income is calculated from manually entered
+        income and expense transactions. It is not a complete
+        accounting profit or tax calculation.
+
+    </p>
+
+</div>
+
+
+
+{% endblock %}

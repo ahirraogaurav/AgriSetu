@@ -1,0 +1,138 @@
+{% extends "intelligence/weed_base.html" %}
+
+{% block weed_content %}
+
+<div class="weed-card">
+
+    <h2>Detection History</h2>
+
+    <p class="weed-muted">
+        Total saved scans: {{ total_scans }}
+    </p>
+
+    {% if page_obj %}
+
+        <div class="weed-history-grid">
+
+            {% for scan in page_obj %}
+
+                <div class="weed-history-card">
+
+                    <img src="{% url 'intelligence:weed_scan_image' scan.pk %}"
+                         alt="Previous weed detection result"
+                         loading="lazy">
+
+                    <div class="weed-history-content">
+
+                        <strong>
+
+                            {{ scan.original_filename|truncatechars:30 }}
+
+                        </strong>
+
+                        <p>
+
+                            Candidate detections:
+
+                            {{ scan.total_detections }}
+
+                        </p>
+
+                        <p class="weed-muted">
+
+                            {{ scan.created_at|date:"d M Y, h:i A" }}
+
+                        </p>
+
+                        <div class="weed-actions">
+
+                            <a href="{% url 'intelligence:weed_result' scan.pk %}"
+                               class="weed-btn weed-btn-primary">
+
+                                View Result
+
+                            </a>
+
+                            <form method="post"
+                                  class="weed-delete-form"
+                                  action="{% url 'intelligence:delete_weed_scan' scan.pk %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="weed-btn weed-btn-danger">
+
+                                    <i class="bi bi-trash"></i>
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="weed-pagination">
+
+            {% if page_obj.has_previous %}
+
+                <a data-partial-link="true" class="weed-btn weed-btn-outline"
+                   href="?page={{ page_obj.previous_page_number }}">
+
+                    Previous
+
+                </a>
+
+            {% endif %}
+
+            <span>
+
+                Page {{ page_obj.number }}
+
+                of {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+                <a data-partial-link="true" class="weed-btn weed-btn-outline"
+                   href="?page={{ page_obj.next_page_number }}">
+
+                    Next
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    {% else %}
+
+        <div class="weed-empty">
+
+            <i class="bi bi-clock-history"></i>
+
+            <h3>No detection history yet</h3>
+
+            <p>Upload a field image to get started.</p>
+
+            <a href="{% url 'intelligence:weed_detection' %}"
+               class="weed-btn weed-btn-primary">
+
+                New Detection
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

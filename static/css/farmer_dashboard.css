@@ -1,0 +1,489 @@
+.farmer-overview {
+    min-width: 0;
+}
+
+.farmer-overview-panel {
+    background: #ffffff;
+    border: 1px solid #dfe7df;
+    border-radius: 16px;
+    padding: 24px;
+}
+
+.farmer-overview-panel h5 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #123c28;
+    font-weight: 650;
+    margin-bottom: 20px;
+}
+
+.farmer-overview-panel h5 i {
+    color: #237543;
+}
+
+.farmer-weather-content {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    min-height: 180px;
+}
+
+.farmer-weather-icon {
+    font-size: 75px;
+    color: #237543;
+}
+
+.farmer-weather-content h4 {
+    color: #123c28;
+    font-weight: 700;
+}
+
+.farmer-summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid #edf0ed;
+}
+
+.farmer-summary-row span {
+    color: #6c7570;
+}
+
+.farmer-summary-row strong {
+    color: #123c28;
+    text-align: right;
+    overflow-wrap: anywhere;
+    min-width: 0;
+}
+
+.farmer-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #123c28;
+    font-weight: 750;
+    margin-bottom: 18px;
+}
+
+.farmer-shortcut {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 16px;
+    min-height: 110px;
+    height: 100%;
+    background: #ffffff;
+    border: 1px solid #dfe7df;
+    border-radius: 14px;
+    text-decoration: none;
+    color: #123c28;
+    transition: 0.2s ease;
+}
+
+.farmer-shortcut:hover {
+    border-color: #75ad87;
+    background: #f5faf6;
+}
+
+.farmer-shortcut-icon {
+    width: 45px;
+    height: 45px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e6f3ea;
+    color: #237543;
+    border-radius: 11px;
+    font-size: 21px;
+}
+
+.farmer-shortcut-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.farmer-shortcut strong {
+    display: block;
+    margin-bottom: 4px;
+}
+
+.farmer-shortcut small {
+    display: block;
+    color: #6c7570;
+}
+
+.farmer-assistant-banner {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 25px;
+    background: linear-gradient(
+        110deg,
+        #123c28,
+        #237543
+    );
+    color: white;
+    border-radius: 16px;
+}
+
+.farmer-assistant-icon {
+    display: grid;
+    place-items: center;
+    width: 65px;
+    height: 65px;
+    font-size: 32px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.farmer-assistant-info {
+    flex: 1;
+    min-width: 200px;
+}
+
+.farmer-assistant-info h5 {
+    color: white;
+    font-weight: 700;
+}
+
+.farmer-assistant-info p {
+    margin-bottom: 0;
+    color: #e0f0e5;
+}
+
+.farmer-activity-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 15px 0;
+    border-bottom: 1px solid #edf0ed;
+}
+
+.farmer-activity-row:last-child {
+    border-bottom: 0;
+}
+
+@media (max-width: 575.98px) {
+
+    .farmer-overview-panel {
+        padding: 18px;
+    }
+
+    .farmer-weather-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 15px;
+    }
+
+    .farmer-weather-icon {
+        font-size: 55px;
+    }
+
+    .farmer-assistant-banner .btn {
+        width: 100%;
+    }
+
+    .farmer-assistant-info {
+        min-width: 0;
+    }
+
+    .farmer-shortcut {
+        min-height: 95px;
+    }
+
+}
+.weather-location {
+    color: #68776e;
+    font-size: 15px;
+    margin-bottom: 16px;
+}
+
+.weather-status {
+    padding: 35px 0;
+    text-align: center;
+    color: #68776e;
+}
+
+.weather-main {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.weather-temperature {
+    color: #123c28;
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.weather-main-icon {
+    font-size: 70px;
+    color: #237543;
+}
+
+.weather-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.weather-metric {
+    background: #f2f7f3;
+    border-radius: 12px;
+    text-align: center;
+    padding: 15px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.weather-metric i {
+    color: #237543;
+    font-size: 23px;
+}
+
+.weather-metric strong {
+    color: #123c28;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.weather-metric span {
+    color: #637369;
+    font-size: 12px;
+}
+
+.weather-source {
+    font-size: 12px;
+    color: #77847b;
+    margin-top: 18px;
+}
+
+#farmerWeather [hidden] {
+    display: none !important;
+}
+
+@media (max-width: 575px) {
+
+    .weather-temperature {
+        font-size: 38px;
+    }
+
+    .weather-main-icon {
+        font-size: 45px;
+    }
+
+    .weather-metrics {
+        gap: 6px;
+    }
+
+    .weather-metric strong {
+        font-size: 14px;
+    }
+
+}
+/* Seven-day weather forecast */
+
+.weather-forecast-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.weather-forecast-grid[hidden] {
+    display: none !important;
+}
+
+.weather-day-card {
+    background: #f4f8f4;
+    border: 1px solid #e0eae1;
+    border-radius: 14px;
+    text-align: center;
+    padding: 18px 10px;
+    min-width: 0;
+}
+
+.forecast-day {
+    font-size: 17px;
+    font-weight: 750;
+    color: #123c28;
+}
+
+.forecast-date {
+    color: #78847a;
+    font-size: 12px;
+}
+
+.forecast-icon {
+    display: block;
+    font-size: 34px;
+    color: #237543;
+    margin: 15px 0 8px;
+}
+
+.forecast-description {
+    color: #68776e;
+    font-size: 12px;
+    min-height: 36px;
+}
+
+.forecast-temperature {
+    font-size: 18px;
+    font-weight: 750;
+    color: #123c28;
+    margin: 10px 0;
+}
+
+.forecast-extra {
+    font-size: 12px;
+    line-height: 1.8;
+    color: #6b7970;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 1199px) {
+
+    .weather-forecast-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 767px) {
+
+    .weather-forecast-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 575px) {
+
+    .weather-forecast-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+}
+/* Weather-based farm planning */
+
+.weather-advice-section {
+    border-top: 1px solid #e1e9e2;
+    margin-top: 24px;
+    padding-top: 24px;
+}
+
+.weather-advice-section[hidden] {
+    display: none !important;
+}
+
+.weather-advice-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    background: #f3f8f4;
+    border: 1px solid #deebe0;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+}
+
+.weather-advice-icon {
+    font-size: 25px;
+    color: #237543;
+    flex-shrink: 0;
+}
+
+.weather-advice-item strong {
+    color: #123c28;
+}
+
+.weather-advice-item p {
+    color: #65756a;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-top: 5px;
+    margin-bottom: 0;
+}
+/* Farm Financial Overview */
+
+.financial-amount {
+    overflow-wrap: anywhere;
+}
+
+.finance-chart-row {
+    display: grid;
+    grid-template-columns: 85px minmax(0, 1fr);
+    gap: 16px;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #e7eae7;
+}
+
+.finance-chart-row:last-child {
+    border-bottom: none;
+}
+
+.finance-chart-bars {
+    min-width: 0;
+}
+
+.finance-chart-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+}
+
+.finance-chart-legend span {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+.finance-bar-track {
+    width: 100%;
+    height: 10px;
+    overflow: hidden;
+    background: #edf0ed;
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+
+.finance-bar {
+    height: 100%;
+    border-radius: 6px;
+}
+
+.finance-income-color {
+    background: #278044;
+}
+
+.finance-expense-color {
+    background: #d96464;
+}
+
+.finance-bar-label {
+    font-size: 12px;
+    margin-bottom: 4px;
+}
+
+@media (max-width: 576px) {
+
+    .finance-chart-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .financial-amount {
+        font-size: 22px;
+    }
+
+}

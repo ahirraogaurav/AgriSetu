@@ -1,0 +1,657 @@
+{% extends "layouts/seller_base.html" %}
+{% load static %}
+
+{% block title %}
+Settings | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/seller_settings.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="seller-page settings-page">
+
+    <!-- Header -->
+
+    <div class="seller-header">
+
+        <div>
+
+            <h1>
+
+                <i class="bi bi-gear me-2"></i>
+
+                Settings
+
+            </h1>
+
+            <p>
+
+                Manage your account, business, notifications
+                and security preferences.
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Account Overview -->
+
+    <div class="seller-card settings-account-overview mb-4">
+
+        <div class="settings-avatar">
+
+            <i class="bi bi-person-circle"></i>
+
+        </div>
+
+        <div class="flex-grow-1">
+
+            <h4>
+
+                {{ request.user.get_full_name|default:request.user.username }}
+
+            </h4>
+
+            <p class="text-muted mb-2">
+
+                {{ request.user.email }}
+
+            </p>
+
+            <div class="d-flex gap-2 flex-wrap">
+
+                <span class="badge text-bg-success">
+
+                    Seller
+
+                </span>
+
+                {% if request.user.is_email_verified %}
+
+                <span class="badge text-bg-success">
+
+                    <i class="bi bi-patch-check me-1"></i>
+
+                    Verified Email
+
+                </span>
+
+                {% else %}
+
+                <span class="badge text-bg-warning">
+
+                    Email Not Verified
+
+                </span>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <a href="{% url 'accounts:personal_profile' %}" data-partial-link="true" class="btn btn-outline-success">
+
+            View Profile
+
+        </a>
+
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <!-- Account Settings -->
+
+        <div class="col-xl-6">
+
+            <div class="seller-card settings-section h-100">
+
+                <div class="settings-section-heading">
+
+                    <div class="settings-section-icon">
+
+                        <i class="bi bi-person-circle"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h5>Account Settings</h5>
+
+                        <p>Manage your personal account details.</p>
+
+                    </div>
+
+                </div>
+
+                <a href="{% url 'accounts:personal_profile' %}" data-partial-link="true" class="settings-option">
+
+                    <i class="bi bi-person"></i>
+
+                    <div class="flex-grow-1">
+
+                        <strong>Personal Profile</strong>
+
+                        <small>View your personal information.</small>
+
+                    </div>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+                <a href="{% url 'accounts:edit_personal_profile' %}" data-partial-link="true" class="settings-option">
+
+                    <i class="bi bi-pencil-square"></i>
+
+                    <div class="flex-grow-1">
+
+                        <strong>Edit Personal Information</strong>
+
+                        <small>Update your name and contact details.</small>
+
+                    </div>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <!-- Business Settings -->
+
+        <div class="col-xl-6">
+
+            <div class="seller-card settings-section h-100">
+
+                <div class="settings-section-heading">
+
+                    <div class="settings-section-icon">
+
+                        <i class="bi bi-shop"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h5>Business Settings</h5>
+
+                        <p>Manage your seller business information.</p>
+
+                    </div>
+
+                </div>
+
+                {% if business_profile %}
+
+                <div class="settings-business-summary">
+
+                    <strong>{{ business_profile.business_name }}</strong>
+
+                    <small>
+
+                        {{ business_profile.get_business_type_display }}
+
+                    </small>
+
+                </div>
+
+                {% endif %}
+
+                <a href="{% url 'sellers:profile' %}" data-partial-link="true" class="settings-option">
+
+                    <i class="bi bi-shop-window"></i>
+
+                    <div class="flex-grow-1">
+
+                        <strong>Business Profile</strong>
+
+                        <small>View your business information.</small>
+
+                    </div>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+                <a href="{% url 'sellers:edit_profile' %}" data-partial-link="true" class="settings-option">
+
+                    <i class="bi bi-pencil-square"></i>
+
+                    <div class="flex-grow-1">
+
+                        <strong>Edit Business Information</strong>
+
+                        <small>Update your business details and address.</small>
+
+                    </div>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+                <form method="post" action="{% url 'sellers:settings' %}" class="settings-preference-form">
+
+                    {% csrf_token %}
+
+                    <input type="hidden" name="preference_type" value="business">
+
+                    <h5 class="settings-inventory-heading">
+
+                        <i class="bi bi-boxes"></i>
+
+                        Inventory Preferences
+
+                    </h5>
+
+                    {{ business_form.non_field_errors }}
+
+                    <div class="settings-business-field">
+
+                        {{ business_form.seller_default_low_stock_threshold.label_tag }}
+
+                        {{ business_form.seller_default_low_stock_threshold }}
+
+                        {% for error in business_form.seller_default_low_stock_threshold.errors %}
+
+                        <p class="text-danger small">
+
+                            {{ error }}
+
+                        </p>
+
+                        {% endfor %}
+
+                        <small class="text-muted">
+
+                            Number of packages used as the default
+                            low-stock threshold for new products.
+
+                        </small>
+
+                    </div>
+
+                    <div class="settings-preference-note">
+
+                        <i class="bi bi-info-circle"></i>
+
+                        This preference applies only to new product listings.
+                        Existing product thresholds will remain unchanged.
+
+                    </div>
+
+                    <button type="submit" class="btn btn-success seller-button mt-3">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        Save Business Preferences
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <!-- Notifications -->
+
+        <div class="col-xl-6">
+
+            <div class="seller-card settings-section h-100">
+
+                <div class="settings-section-heading">
+
+                    <div class="settings-section-icon">
+
+                        <i class="bi bi-bell"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h5>Notifications</h5>
+
+                        <p>View your platform updates.</p>
+
+                    </div>
+
+                </div>
+
+                <a href="{% url 'accounts:notification_center' %}" data-partial-link="true" class="settings-option">
+
+                    <i class="bi bi-bell"></i>
+
+                    <div class="flex-grow-1">
+
+                        <strong>Notification Center</strong>
+
+                        <small>View order and account notifications.</small>
+
+                    </div>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+                {% include "components/settings_messages_link.html" %}
+
+                <form method="post" action="{% url 'sellers:settings' %}" class="settings-preference-form">
+
+                    {% csrf_token %}
+                    <input type="hidden" name="preference_type" value="notifications">
+
+                    {{ preference_form.non_field_errors }}
+
+                    <div class="settings-preference-row">
+
+                        <div>
+
+                            <h6>
+
+                                Automatic Notification Refresh
+
+                            </h6>
+
+                            <p>
+
+                                Automatically refresh unread notifications
+                                and message counts while the dashboard is open.
+
+                            </p>
+
+                        </div>
+
+                        <div class="form-check form-switch">
+
+                            {{ preference_form.unread_auto_refresh }}
+
+                            <label class="visually-hidden" for="{{ preference_form.unread_auto_refresh.id_for_label }}">
+
+                                Automatic notification refresh
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+                    {{ preference_form.unread_auto_refresh.errors }}
+
+                    <div class="settings-preference-note">
+
+                        <i class="bi bi-info-circle"></i>
+
+                        Turning this off does not disable notifications
+                        or incoming messages.
+
+                    </div>
+
+                    <button type="submit" class="btn btn-success seller-button mt-3">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        Save Preferences
+
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+        <!-- Security -->
+
+        <!-- Security -->
+
+        <div class="col-xl-6">
+
+            <div class="seller-card settings-section h-100">
+
+                <div class="settings-section-heading">
+
+                    <div class="settings-section-icon">
+
+                        <i class="bi bi-shield-check"></i>
+
+                    </div>
+
+                    <div>
+
+                        <h5>Security &amp; Privacy</h5>
+
+                        <p>Manage the security of your account.</p>
+
+                    </div>
+
+                </div>
+
+                <div class="settings-security-summary">
+
+                    <div class="settings-security-row">
+
+                        <span>Email Verification</span>
+
+                        {% if request.user.is_email_verified %}
+
+                        <span class="badge text-bg-success">
+
+                            <i class="bi bi-patch-check"></i>
+
+                            Verified
+
+                        </span>
+
+                        {% else %}
+
+                        <span class="badge text-bg-warning">
+
+                            Not Verified
+
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="settings-security-row">
+
+                        <span>Account Status</span>
+
+                        {% if request.user.is_active %}
+
+                        <span class="badge text-bg-success">
+
+                            Active
+
+                        </span>
+
+                        {% else %}
+
+                        <span class="badge text-bg-danger">
+
+                            Inactive
+
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="settings-security-row">
+
+                        <span>Last Recorded Login</span>
+
+                        <strong>
+
+                            {% if request.user.last_login %}
+
+                            {{ request.user.last_login|date:"d M Y, h:i A" }}
+
+                            {% else %}
+
+                            Not available
+
+                            {% endif %}
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                <a href="{% url 'accounts:change_password' %}" data-full-navigation="true" class="settings-option">
+
+                    <i class="bi bi-key"></i>
+
+                    <div class="flex-grow-1">
+
+                        <strong>Change Password</strong>
+
+                        <small>Update your account password securely.</small>
+
+                    </div>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+                {% if request.user.is_email_verified %}
+
+                <a href="{% url 'accounts:verified_email_change' %}" data-full-navigation="true"
+                    class="settings-option">
+
+                    <i class="bi bi-envelope-at"></i>
+
+                    <div class="flex-grow-1">
+
+                        <strong>Change Email Address</strong>
+
+                        <small>Update your verified email securely.</small>
+
+                    </div>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+                {% else %}
+
+                <a href="{% url 'accounts:verify_email' %}" data-full-navigation="true" class="settings-option">
+
+                    <i class="bi bi-envelope-check"></i>
+
+                    <div class="flex-grow-1">
+
+                        <strong>Verify Email Address</strong>
+
+                        <small>Complete your email verification.</small>
+
+                    </div>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+                {% endif %}
+
+                <div class="settings-privacy-section">
+
+                    <h5>
+
+                        <i class="bi bi-shield-lock"></i>
+
+                        Privacy &amp; Account Management
+
+                    </h5>
+
+                    <a href="{% url 'accounts:edit_personal_profile' %}" data-partial-link="true"
+                        class="settings-option">
+
+                        <i class="bi bi-person-lock"></i>
+
+                        <div class="flex-grow-1">
+
+                            <strong>Manage Personal Information</strong>
+
+                            <small>Review and update your personal details.</small>
+
+                        </div>
+
+                        <i class="bi bi-chevron-right"></i>
+
+                    </a>
+
+                    <a href="{% url 'support:dashboard' %}" data-partial-link="true" class="settings-option">
+
+                        <i class="bi bi-headset"></i>
+
+                        <div class="flex-grow-1">
+
+                            <strong>Account and Privacy Support</strong>
+
+                            <small>Get help with account or privacy concerns.</small>
+
+                        </div>
+
+                        <i class="bi bi-chevron-right"></i>
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Account Session -->
+
+    <div class="seller-card settings-logout-panel">
+
+        <div>
+
+            <h5>
+
+                <i class="bi bi-box-arrow-right me-2"></i>
+
+                Account Session
+
+            </h5>
+
+            <p class="text-muted mb-0">
+
+                Sign out of your AgriSetu account on this browser.
+
+            </p>
+
+        </div>
+
+        <form method="post" action="{% url 'accounts:logout' %}">
+
+            {% csrf_token %}
+
+            <button type="submit" class="btn btn-outline-danger">
+
+                <i class="bi bi-box-arrow-right me-1"></i>
+
+                Logout
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

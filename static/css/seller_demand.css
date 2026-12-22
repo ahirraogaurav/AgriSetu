@@ -1,0 +1,191 @@
+.demand-product-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.demand-product-summary h4 {
+    color: #123e28;
+    font-weight: 600;
+}
+
+.demand-stat > i {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 48px;
+    height: 48px;
+    background: #e8f5eb;
+    color: #28794c;
+    font-size: 22px;
+    border-radius: 12px;
+    margin-bottom: 15px;
+}
+
+.demand-stat p {
+    color: #6b7280;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.demand-stat h3,
+.demand-stat h5 {
+    color: #123e28;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.demand-table {
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.demand-table th {
+    background: #edf5ef;
+    color: #234d35;
+    padding: 15px;
+    font-size: 13px;
+}
+
+.demand-table td {
+    padding: 16px;
+    font-size: 14px;
+}
+
+.demand-warning,
+.demand-information {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 22px;
+    border-radius: 12px;
+}
+
+.demand-warning {
+    background: #fff8e7;
+    border: 1px solid #f0db9d;
+    color: #82631b;
+}
+
+.demand-information {
+    background: #edf6ef;
+    border: 1px solid #d4e6d9;
+    color: #315b3f;
+}
+
+.demand-warning > i,
+.demand-information > i {
+    font-size: 24px;
+}
+
+.demand-warning p,
+.demand-information p {
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+@media (max-width: 576px) {
+
+    .demand-product-summary {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .demand-warning,
+    .demand-information {
+        padding: 15px;
+    }
+
+}
+/* Demand visualization */
+
+.demand-chart-row {
+    margin-bottom: 20px;
+}
+
+.demand-chart-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.demand-progress {
+    display: block;
+    width: 100%;
+    height: 20px;
+    border: none;
+    border-radius: 15px;
+    background: #e9efeb;
+    color: var(--demand-color);
+    accent-color: var(--demand-color);
+    appearance: none;
+    -webkit-appearance: none;
+    overflow: hidden;
+    margin-bottom: 6px;
+}
+
+.demand-progress::-webkit-progress-bar {
+    background: #e9efeb;
+    border-radius: 15px;
+}
+
+.demand-progress::-webkit-progress-value {
+    background: var(--demand-color);
+    border-radius: 15px;
+}
+
+.demand-progress::-moz-progress-bar {
+    background: var(--demand-color);
+    border-radius: 15px;
+}
+
+.historical-progress {
+    --demand-color: #6498c9;
+}
+
+.forecast-progress {
+    --demand-color: #28794c;
+}
+
+/* Demand trends */
+
+.demand-trend-increasing {
+    color: #28794c;
+}
+
+.demand-trend-decreasing {
+    color: #b42323;
+}
+
+.demand-trend-stable {
+    color: #6b7280;
+}
+
+/* Evaluation and restocking */
+
+.demand-evaluation-card {
+    background: #f2f7f3;
+    border: 1px solid #dce9df;
+    border-radius: 12px;
+    padding: 20px;
+    height: 100%;
+}
+
+.demand-evaluation-card p {
+    color: #6b7280;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.demand-evaluation-card h3 {
+    color: #123e28;
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 0;
+}

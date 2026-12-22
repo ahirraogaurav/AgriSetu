@@ -1,0 +1,210 @@
+.support-contact-section {
+
+    background: #f3f6f0;
+    padding: 70px 0;
+    min-height: 70vh;
+
+}
+
+.support-contact-heading {
+
+    text-align: center;
+    margin-bottom: 45px;
+    color: #123d29;
+
+}
+
+.support-contact-heading > i {
+
+    font-size: 46px;
+    color: #267647;
+
+}
+
+.support-contact-heading h1 {
+
+    font-weight: 700;
+    margin-top: 14px;
+
+}
+
+.support-contact-heading p {
+
+    color: #6b746f;
+
+}
+
+.support-info-card,
+.support-contact-card,
+.support-success-card {
+
+    background: #ffffff;
+    border: 1px solid #dce4dd;
+    border-radius: 18px;
+    padding: 28px;
+
+}
+
+.support-info-card {
+
+    margin-bottom: 20px;
+
+}
+
+.support-info-card > i {
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background: #e4f1e7;
+    color: #267647;
+    border-radius: 12px;
+    font-size: 23px;
+    margin-bottom: 18px;
+
+}
+
+.support-info-card h5,
+.support-contact-card h3 {
+
+    color: #123d29;
+    font-weight: 600;
+
+}
+
+.support-info-card p {
+
+    color: #6b746f;
+    margin: 0;
+
+}
+
+.support-contact-card h3 {
+
+    margin-bottom: 28px;
+
+}
+
+.support-contact-card .form-label {
+
+    color: #123d29;
+    font-weight: 600;
+
+}
+
+.support-contact-card .form-control,
+.support-contact-card .form-select {
+
+    background: #f6f8f4;
+    border: 1px solid #dce4dd;
+    padding: 12px 14px;
+    border-radius: 10px;
+
+}
+
+.support-contact-card .form-control:focus,
+.support-contact-card .form-select:focus {
+
+    border-color: #267647;
+    box-shadow: 0 0 0 3px rgba(38, 118, 71, 0.12);
+
+}
+
+.support-account-notice,
+.support-security-note {
+
+    background: #eaf4ec;
+    color: #267647;
+    padding: 14px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-size: 14px;
+
+}
+
+.support-submit-btn {
+
+    background: #267647;
+    color: #ffffff;
+    border: 1px solid #267647;
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-weight: 600;
+
+}
+
+.support-submit-btn:hover,
+.support-submit-btn:focus-visible {
+
+    background: #195d36;
+    border-color: #195d36;
+    color: #ffffff;
+
+}
+
+.support-submit-btn:disabled {
+
+    background: #789483;
+    color: #ffffff;
+
+}
+
+.support-success-card {
+
+    max-width: 600px;
+    margin: auto;
+    padding: 45px;
+    text-align: center;
+    color: #123d29;
+
+}
+
+.support-success-card > i {
+
+    font-size: 60px;
+    color: #267647;
+
+}
+
+.support-success-card h2 {
+
+    margin-top: 20px;
+    font-weight: 700;
+
+}
+
+.support-reference {
+
+    background: #eaf4ec;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 24px 0;
+
+}
+
+.support-reference h4 {
+
+    margin: 8px 0 0;
+    font-weight: 700;
+
+}
+
+@media (max-width: 767px) {
+
+    .support-contact-section {
+
+        padding: 35px 0;
+
+    }
+
+    .support-contact-card,
+    .support-success-card,
+    .support-info-card {
+
+        padding: 20px;
+
+    }
+
+}

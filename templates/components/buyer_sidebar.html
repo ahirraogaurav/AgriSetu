@@ -1,0 +1,176 @@
+<aside class="dashboard-sidebar" id="farmerSidebar" data-dashboard-sidebar>
+
+    <a href="{% url 'core:home' %}" class="sidebar-brand">
+
+        <i class="bi bi-flower1"></i>
+
+        AgriSetu
+
+    </a>
+
+
+    <!-- MAIN MENU -->
+
+    <div class="sidebar-label">MAIN MENU</div>
+
+    <a href="{% url 'buyers:dashboard' %}" class="sidebar-link {% if buyer_dashboard_active %}active{% endif %}">
+
+        <i class="bi bi-grid"></i>
+
+        Dashboard
+
+    </a>
+
+
+    <!-- MARKETPLACE -->
+
+    <div class="sidebar-label">MARKETPLACE</div>
+
+    <a href="{% url 'marketplace:catalogue' %}"
+        class="sidebar-link {% if marketplace_active and request.resolver_match.view_name != 'buyers:compare_crops' %}active{% endif %}">
+
+        <i class="bi bi-shop"></i>
+
+        Browse Crops
+
+    </a>
+
+
+    <a href="{% url 'buyers:compare_crops' %}"
+        class="sidebar-link {% if request.resolver_match.view_name == 'buyers:compare_crops' %}active{% endif %}">
+
+        <i class="bi bi-bar-chart"></i>
+
+        Compare Crops
+
+    </a>
+    <a href="{% url 'buyers:saved_crops' %}" class="sidebar-link {% if saved_crops_active %}active{% endif %}">
+
+        <i class="bi bi-bookmark"></i>
+
+        <span>Saved Crops</span>
+
+    </a>
+
+
+    <a href="{% url 'marketplace:product_catalogue' %}"
+        class="sidebar-link {% if agricultural_products_active %}active{% endif %}">
+
+        <i class="bi bi-bag"></i>
+
+        Agricultural Products
+
+    </a>
+
+
+    <a href="{% url 'marketplace:product_cart' %}" class="sidebar-link {% if shopping_cart_active %}active{% endif %}">
+
+        <i class="bi bi-cart3"></i>
+
+        Shopping Cart
+
+    </a>
+
+
+    <!-- PURCHASE MANAGEMENT -->
+
+    <div class="sidebar-label">PURCHASE MANAGEMENT</div>
+
+    <a href="{% url 'marketplace:buyer_purchase_requests' %}"
+        class="sidebar-link {% if purchase_requests_active %}active{% endif %}">
+
+        <i class="bi bi-send"></i>
+
+        Purchase Requests
+
+    </a>
+
+    <a href="{% url 'marketplace:my_orders' %}" class="sidebar-link {% if orders_active %}active{% endif %}">
+
+        <i class="bi bi-bag-check"></i>
+
+        My Crop Orders
+
+    </a>
+    <a href="{% url 'marketplace:my_product_orders' %}"
+        class="sidebar-link {% if product_orders_active %}active{% endif %}">
+
+        <i class="bi bi-bag-check"></i>
+
+        My Product Orders
+
+    </a>
+    <!-- CONNECT -->
+
+    <div class="sidebar-label">CONNECT</div>
+
+    <a href="{% url 'community:home' %}"
+        class="sidebar-link {% if community_active and not messages_active %}active{% endif %}">
+
+        <i class="bi bi-people"></i>
+
+        Community
+
+    </a>
+    {% include "components/assistant_sidebar_link.html" %}
+    {% include "components/community_messages_link.html" %}
+
+
+    <!-- ACCOUNT -->
+
+    <div class="sidebar-label">ACCOUNT</div>
+
+    <a href="{% url 'accounts:personal_profile' %}"
+        class="sidebar-link {% if personal_profile_active %}active{% endif %}">
+
+        <i class="bi bi-person-circle"></i>
+
+        My Profile
+
+    </a>
+
+    <span class="sidebar-link disabled" aria-disabled="true">
+
+        <i class="bi bi-gear"></i>
+
+        Settings
+
+    </span>
+
+    <a href="{% url 'core:home' %}" data-full-navigation="true" class="sidebar-link">
+
+        <i class="bi bi-house"></i>
+
+        Visit Website
+
+    </a>
+    <a href="{% url 'support:dashboard' %}" class="sidebar-link {% if support_active %}active{% endif %}">
+
+        <i class="bi bi-headset"></i>
+
+        <span>Help & Support</span>
+
+    </a>
+    <a href="{% url 'feedback:dashboard' %}" class="sidebar-link {% if feedback_active %}active{% endif %}">
+
+        <i class="bi bi-chat-square-heart"></i>
+
+        <span>Feedback & Suggestions</span>
+
+    </a>
+
+    <form method="POST" action="{% url 'accounts:logout' %}">
+
+        {% csrf_token %}
+
+        <button type="submit" class="sidebar-link sidebar-logout">
+
+            <i class="bi bi-box-arrow-right"></i>
+
+            Logout
+
+        </button>
+
+    </form>
+
+</aside>

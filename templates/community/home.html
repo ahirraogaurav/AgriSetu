@@ -1,0 +1,455 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Community | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/community_home.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="ch-page">
+
+    <!-- COMMUNITY BANNER -->
+
+    <section class="ch-banner">
+
+        <div>
+
+            <h1>
+                <i class="bi bi-people-fill"></i>
+                AgriSetu Community
+            </h1>
+
+            <p>
+                Connect with farmers, buyers and agricultural sellers.
+            </p>
+
+        </div>
+
+        <div class="ch-banner-actions">
+
+            <a href="{% url 'community:feed' %}"
+               class="ch-btn ch-light">
+
+                <i class="bi bi-chat-square-text"></i>
+                Public Feed
+
+            </a>
+
+            <a href="{% url 'community:my_groups' %}"
+               class="ch-btn ch-light-outline">
+
+                <i class="bi bi-people"></i>
+                My Groups
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- STATISTICS -->
+
+    <section class="ch-stats">
+
+        <a href="{% url 'community:connections' %}"
+           class="ch-card ch-stat">
+
+            <i class="bi bi-people"></i>
+
+            <p>Connections</p>
+
+            <h2>{{ total_connections }}</h2>
+
+        </a>
+
+        <a href="{% url 'community:my_groups' %}"
+           class="ch-card ch-stat">
+
+            <i class="bi bi-collection"></i>
+
+            <p>My Groups</p>
+
+            <h2>{{ total_groups }}</h2>
+
+        </a>
+
+        <a href="{% url 'community:my_groups' %}"
+           class="ch-card ch-stat">
+
+            <i class="bi bi-person-plus"></i>
+
+            <p>Group Invitations</p>
+
+            <h2>{{ pending_invitations }}</h2>
+
+        </a>
+
+        <a href="{% url 'community:private_inbox' %}"
+           class="ch-card ch-stat">
+
+            <i class="bi bi-envelope"></i>
+
+            <p>Unread Messages</p>
+
+            <h2>{{ community_unread_count|default:0 }}</h2>
+
+        </a>
+
+    </section>
+
+
+    <!-- MAIN GRID -->
+
+    <div class="ch-main-grid">
+
+        <!-- LEFT COLUMN -->
+
+        <aside class="ch-profile-column">
+
+            <div class="ch-card ch-profile">
+
+                <div class="ch-profile-cover"></div>
+
+                <div class="ch-profile-avatar">
+
+                    {% if request.user.profile_image %}
+
+                    <img src="{{ request.user.profile_image.url }}"
+                         alt="Profile">
+
+                    {% else %}
+
+                    <i class="bi bi-person"></i>
+
+                    {% endif %}
+
+                </div>
+
+                {% if profile %}
+
+                <h2>{{ profile.display_name }}</h2>
+
+                {% else %}
+
+                <h2>{{ request.user.username }}</h2>
+
+                {% endif %}
+
+                <span class="ch-role">
+
+                    {{ request.user.get_role_display }}
+
+                </span>
+
+                {% if profile %}
+
+                    {% if profile.is_visible %}
+
+                    <span class="ch-visible">
+
+                        <i class="bi bi-eye"></i>
+                        Visible Profile
+
+                    </span>
+
+                    {% else %}
+
+                    <span class="ch-hidden">
+
+                        <i class="bi bi-eye-slash"></i>
+                        Hidden Profile
+
+                    </span>
+
+                    {% endif %}
+
+                    {% if public_location %}
+
+                    <p class="ch-location">
+
+                        <i class="bi bi-geo-alt"></i>
+                        {{ public_location }}
+
+                    </p>
+
+                    {% endif %}
+
+                    {% if profile.bio %}
+
+                    <p class="ch-bio">
+
+                        {{ profile.bio|linebreaksbr }}
+
+                    </p>
+
+                    {% endif %}
+
+                {% else %}
+
+                <p class="ch-bio">
+                    Create your community profile to participate.
+                </p>
+
+                {% endif %}
+
+                <a href="{% url 'community:edit_profile' %}"
+                   class="ch-btn ch-primary">
+
+                    <i class="bi bi-person-gear"></i>
+
+                    {% if profile %}
+
+                    Edit Community Profile
+
+                    {% else %}
+
+                    Create Community Profile
+
+                    {% endif %}
+
+                </a>
+
+            </div>
+
+
+            <!-- SAVED LOCATION -->
+
+            <div class="ch-card ch-location-card">
+
+                <h3>
+
+                    <i class="bi bi-geo-alt"></i>
+                    Your Saved Location
+
+                </h3>
+
+                <div class="ch-info-row">
+
+                    <span>State</span>
+
+                    <strong>
+                        {{ location.state|default:"Not added" }}
+                    </strong>
+
+                </div>
+
+                <div class="ch-info-row">
+
+                    <span>District</span>
+
+                    <strong>
+                        {{ location.district|default:"Not added" }}
+                    </strong>
+
+                </div>
+
+                <div class="ch-info-row">
+
+                    <span>Village</span>
+
+                    <strong>
+                        {{ location.village|default:"Not added" }}
+                    </strong>
+
+                </div>
+
+                <p class="ch-privacy-note">
+
+                    <i class="bi bi-shield-lock"></i>
+
+                    Other members only see the location details
+                    you choose to share.
+
+                </p>
+
+            </div>
+
+        </aside>
+
+
+        <!-- RIGHT COLUMN -->
+
+        <section class="ch-content">
+
+            {% if profile %}
+
+                {% if not profile.is_visible %}
+
+                <div class="ch-notice">
+
+                    <i class="bi bi-info-circle"></i>
+
+                    Your community profile is hidden.
+                    Enable visibility in your community profile
+                    to participate in discussions and connect
+                    with other members.
+
+                </div>
+
+                {% endif %}
+
+            {% else %}
+
+            <div class="ch-notice">
+
+                <i class="bi bi-info-circle"></i>
+
+                Set up your community profile to publish posts,
+                join discussions and connect with members.
+
+            </div>
+
+            {% endif %}
+
+
+            <h2 class="ch-section-heading">
+
+                Explore Community
+
+            </h2>
+
+            <div class="ch-feature-grid">
+
+                <!-- PUBLIC FEED -->
+
+                <a href="{% url 'community:feed' %}"
+                   class="ch-card ch-feature">
+
+                    <div class="ch-feature-icon">
+
+                        <i class="bi bi-chat-square-text"></i>
+
+                    </div>
+
+                    <h3>Public Feed</h3>
+
+                    <p>
+                        Explore public posts, agricultural advice
+                        and community discussions.
+                    </p>
+
+                </a>
+
+
+                <!-- DISCOVER MEMBERS -->
+
+                <a href="{% url 'community:members' %}"
+                   class="ch-card ch-feature">
+
+                    <div class="ch-feature-icon">
+
+                        <i class="bi bi-person-search"></i>
+
+                    </div>
+
+                    <h3>Discover Members</h3>
+
+                    <p>
+                        Find farmers, buyers and sellers
+                        in your agricultural network.
+                    </p>
+
+                </a>
+
+
+                <!-- CONNECTIONS -->
+
+                <a href="{% url 'community:connections' %}"
+                   class="ch-card ch-feature">
+
+                    <div class="ch-feature-icon">
+
+                        <i class="bi bi-person-check"></i>
+
+                    </div>
+
+                    <h3>My Connections</h3>
+
+                    <p>
+                        Manage connections and incoming
+                        connection requests.
+                    </p>
+
+                </a>
+
+
+                <!-- PRIVATE GROUPS -->
+
+                <a href="{% url 'community:my_groups' %}"
+                   class="ch-card ch-feature">
+
+                    <div class="ch-feature-icon">
+
+                        <i class="bi bi-people-fill"></i>
+
+                    </div>
+
+                    <h3>Private Groups</h3>
+
+                    <p>
+                        Create groups, manage invitations
+                        and participate in private discussions.
+                    </p>
+
+                </a>
+
+
+                <!-- MESSAGING -->
+
+                <a href="{% url 'community:private_inbox' %}"
+                   class="ch-card ch-feature">
+
+                    <div class="ch-feature-icon">
+
+                        <i class="bi bi-chat-dots"></i>
+
+                    </div>
+
+                    <h3>Messages</h3>
+
+                    <p>
+                        Communicate privately with
+                        your accepted connections.
+                    </p>
+
+                </a>
+
+
+                <!-- BLOCKED MEMBERS -->
+
+                <a href="{% url 'community:blocked_members' %}"
+                   class="ch-card ch-feature">
+
+                    <div class="ch-feature-icon">
+
+                        <i class="bi bi-shield-lock"></i>
+
+                    </div>
+
+                    <h3>Blocked Members</h3>
+
+                    <p>
+                        Manage blocked accounts
+                        and control unwanted contact.
+                    </p>
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,375 @@
+{% extends "layouts/buyer_base.html" %}
+{% load static %}
+
+{% block title %}
+Buyer Dashboard | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/marketplace.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="buyer-page buyer-dashboard">
+
+    <!-- Welcome banner -->
+
+    <div class="buyer-welcome">
+
+        <div>
+
+            <h1>
+                Welcome,
+                {{ request.user.first_name|default:request.user.username }}!
+            </h1>
+
+            <p>
+                Discover agricultural produce, manage purchases
+                and connect directly with farmers and suppliers.
+            </p>
+
+            <a href="{% url 'marketplace:catalogue' %}" data-partial-link="true" class="buyer-welcome-btn">
+
+                <i class="bi bi-shop"></i>
+                Browse Marketplace
+
+            </a>
+
+        </div>
+
+        <i class="bi bi-basket buyer-welcome-icon"></i>
+
+    </div>
+
+
+    <!-- Statistics -->
+
+    <div class="buyer-stats">
+
+        {% for stat in statistics %}
+
+        <div class="market-card buyer-stat-card">
+
+            <i class="bi {{ stat.icon }}"></i>
+
+            <p>{{ stat.title }}</p>
+
+            <h2>
+
+                {% if stat.currency %}
+
+                &#8377;{{ stat.value|floatformat:2 }}
+
+                {% else %}
+
+                {{ stat.value }}
+
+                {% endif %}
+
+            </h2>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- Marketplace shortcuts -->
+
+    <h2 class="buyer-section-title">
+
+        <i class="bi bi-grid me-2"></i>
+        Marketplace & Purchases
+
+    </h2>
+
+    <div class="buyer-feature-grid">
+
+        <div class="market-card buyer-feature">
+
+            <i class="bi bi-flower1"></i>
+
+            <h3>Browse Crops</h3>
+
+            <p>Discover agricultural produce directly from farmers.</p>
+
+            <a href="{% url 'marketplace:catalogue' %}" data-partial-link="true" class="market-btn market-primary">
+
+                Explore Crops
+
+            </a>
+
+        </div>
+
+
+        <div class="market-card buyer-feature">
+
+            <i class="bi bi-basket"></i>
+
+            <h3>Agricultural Products</h3>
+
+            <p>Explore seeds, fertilizers and farming equipment.</p>
+
+            <a href="{% url 'marketplace:product_catalogue' %}" data-partial-link="true"
+                class="market-btn market-primary">
+
+                Browse Products
+
+            </a>
+
+        </div>
+
+
+        <div class="market-card buyer-feature">
+
+            <i class="bi bi-send"></i>
+
+            <h3>Purchase Requests</h3>
+
+            <p>Manage your crop purchase requests.</p>
+
+            <a href="{% url 'marketplace:buyer_purchase_requests' %}" data-partial-link="true"
+                class="market-btn market-primary">
+
+                View Requests
+
+            </a>
+
+        </div>
+
+
+        <div class="market-card buyer-feature">
+
+            <i class="bi bi-bag-check"></i>
+
+            <h3>My Crop Orders</h3>
+
+            <p>Track your agricultural produce orders.</p>
+
+            <a href="{% url 'marketplace:my_orders' %}" data-partial-link="true" class="market-btn market-primary">
+
+                View Crop Orders
+
+            </a>
+
+        </div>
+
+
+        <div class="market-card buyer-feature">
+
+            <i class="bi bi-box-seam"></i>
+
+            <h3>My Product Orders</h3>
+
+            <p>Track orders placed with agricultural suppliers.</p>
+
+            <a href="{% url 'marketplace:my_product_orders' %}" data-partial-link="true"
+                class="market-btn market-primary">
+
+                View Product Orders
+
+            </a>
+
+        </div>
+
+
+        <div class="market-card buyer-feature">
+
+            <i class="bi bi-cart3"></i>
+
+            <h3>Shopping Cart</h3>
+
+            <p>Review selected agricultural products.</p>
+
+            <a href="{% url 'marketplace:product_cart' %}" data-partial-link="true" class="market-btn market-primary">
+
+                Open Cart
+
+            </a>
+
+        </div>
+        <!-- Compare Crops -->
+
+        <div class="market-card buyer-feature">
+
+            <i class="bi bi-bar-chart-line"></i>
+
+            <h3>Compare Crops</h3>
+
+            <p>
+                Compare crop prices, quantities and varieties
+                before making a purchase.
+            </p>
+
+            <a href="{% url 'buyers:compare_crops' %}" data-partial-link="true" class="market-btn market-primary">
+
+                Compare Crops
+
+            </a>
+
+        </div>
+
+
+        <!-- Saved Crops -->
+
+        <div class="market-card buyer-feature">
+
+            <i class="bi bi-bookmark-heart"></i>
+
+            <h3>Saved Crops</h3>
+
+            <p>
+
+                You have {{ saved_crop_count }} saved
+                crop listing{{ saved_crop_count|pluralize }}.
+
+            </p>
+
+            <a href="{% url 'buyers:saved_crops' %}" data-partial-link="true" class="market-btn market-primary">
+
+                View Saved Crops
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- AI Assistant -->
+
+    {% url 'assistant:home' as assistant_url %}
+
+    {% if assistant_url %}
+
+    <div class="buyer-assistant-banner">
+
+        <div class="buyer-assistant-icon">
+
+            <i class="bi bi-robot"></i>
+
+        </div>
+
+        <div class="buyer-assistant-info">
+
+            <h3>AgriSetu AI Assistant</h3>
+
+            <p>
+                Get help with crop purchasing, quality
+                and agricultural product information.
+            </p>
+
+        </div>
+
+        <a href="{{ assistant_url }}" data-partial-link="true" class="btn btn-light">
+
+            Ask AI Assistant
+
+            <i class="bi bi-arrow-right ms-2"></i>
+
+        </a>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- Recent purchase requests -->
+
+    <div class="market-card buyer-recent-card">
+
+        <div class="d-flex align-items-center
+                    justify-content-between
+                    flex-wrap gap-3 mb-3">
+
+            <h2 class="mb-0">
+
+                <i class="bi bi-clock-history me-2"></i>
+                Recent Purchase Requests
+
+            </h2>
+
+            <a href="{% url 'marketplace:buyer_purchase_requests' %}" data-partial-link="true"
+                class="btn btn-outline-success btn-sm">
+
+                View All
+
+            </a>
+
+        </div>
+
+        <div class="buyer-table-wrapper">
+
+            <table class="buyer-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Crop</th>
+                        <th>Quantity</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in recent_requests %}
+
+                    <tr>
+
+                        <td>{{ item.crop_name }}</td>
+
+                        <td>{{ item.quantity_kg }} kg</td>
+
+                        <td>
+                            &#8377;{{ item.total_amount|floatformat:2 }}
+                        </td>
+
+                        <td>
+
+                            <span class="market-status {{ item.status }}">
+
+                                {{ item.get_status_display }}
+
+                            </span>
+
+                        </td>
+
+                        <td>{{ item.created_at|date:"d M Y" }}</td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="5" class="text-center py-4">
+
+                            <i class="bi bi-inbox fs-3 d-block mb-2"></i>
+
+                            No purchase requests yet.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

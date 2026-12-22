@@ -1,0 +1,48 @@
+<div class="discussion-comment-actions">
+
+    {% if comment.author.user_id == request.user.pk %}
+
+        {% if can_comment %}
+
+        <a href="{% url 'community:edit_comment' post.pk comment.pk %}"
+           class="discussion-edit-btn">
+
+            <i class="bi bi-pencil-square"></i>
+
+            Edit
+
+        </a>
+
+        {% endif %}
+
+        <form method="POST"
+              action="{% url 'community:delete_comment' post.pk comment.pk %}"
+              onsubmit="return confirm('Delete this comment or reply?');">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="discussion-delete-btn">
+
+                <i class="bi bi-trash"></i>
+
+                Delete
+
+            </button>
+
+        </form>
+
+    {% else %}
+
+        <a href="{% url 'community:report_comment' post.pk comment.pk %}"
+           class="discussion-report-btn">
+
+            <i class="bi bi-flag"></i>
+
+            Report
+
+        </a>
+
+    {% endif %}
+
+</div>

@@ -1,0 +1,85 @@
+<ol class="product-tracking-timeline">
+
+    {% for step in timeline %}
+
+    <li class="product-tracking-step {{ step.state }}"
+        {% if step.current %}aria-current="step"{% endif %}>
+
+        <div class="product-tracking-icon">
+
+            <i class="bi {{ step.icon }}"
+               aria-hidden="true"></i>
+
+        </div>
+
+        <div class="product-tracking-content">
+
+            <strong>{{ step.label }}</strong>
+
+            {% if step.state == "completed" %}
+
+            <span class="product-tracking-status completed">
+
+                Completed
+
+            </span>
+
+            {% elif step.state == "current" %}
+
+            <span class="product-tracking-status current">
+
+                Current Status
+
+            </span>
+
+            {% elif step.state == "cancelled" %}
+
+            <span class="product-tracking-status cancelled">
+
+                Cancelled
+
+            </span>
+
+            {% else %}
+
+            <span class="product-tracking-status pending">
+
+                Pending
+
+            </span>
+
+            {% endif %}
+
+            <p class="product-tracking-date">
+
+                {% if step.state == "pending" %}
+
+                    Awaiting update
+
+                {% elif step.date %}
+
+                    {{ step.date|date:"d M Y, h:i A" }}
+
+                {% else %}
+
+                    Date not recorded
+
+                {% endif %}
+
+            </p>
+
+        </div>
+
+    </li>
+
+    {% empty %}
+
+    <li class="text-muted">
+
+        Order tracking information is unavailable.
+
+    </li>
+
+    {% endfor %}
+
+</ol>

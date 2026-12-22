@@ -1,0 +1,63 @@
+{% if not post.is_private %}
+
+<div class="community-post-reactions">
+
+    <form method="POST" action="{% url 'community:post_like_action' post.pk %}" class="community-like-form">
+
+        {% csrf_token %}
+
+        <button type="submit" name="action" value="{% if post.liked_by_user %}unlike{% else %}like{% endif %}"
+            class="community-like-btn {% if post.liked_by_user %}is-liked{% endif %}"
+            aria-pressed="{% if post.liked_by_user %}true{% else %}false{% endif %}">
+
+            <i class="bi {% if post.liked_by_user %}bi-hand-thumbs-up-fill{% else %}bi-hand-thumbs-up{% endif %}"></i>
+
+            <span class="community-like-label">
+
+                {% if post.liked_by_user %}
+
+                Liked
+
+                {% else %}
+
+                Like
+
+                {% endif %}
+
+            </span>
+
+            <span class="community-like-count">
+
+                {{ post.like_count }}
+
+            </span>
+
+        </button>
+
+    </form>
+    <a href="{% url 'community:post_discussion' post.pk %}" class="community-like-btn community-comment-btn">
+
+        <i class="bi bi-chat"></i>
+
+        Comment
+
+        <span>{{ post.comment_count }}</span>
+
+    </a>
+    {% if post.author.user_id != request.user.pk %}
+
+    <a href="{% url 'community:report_post' post.pk %}" class="community-like-btn community-report-btn">
+
+        <i class="bi bi-flag"></i>
+
+        Report
+
+    </a>
+
+    {% endif %}
+
+    <small class="community-like-error text-danger" role="status" hidden></small>
+
+</div>
+
+{% endif %}

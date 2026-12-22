@@ -1,0 +1,255 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Notifications | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/notifications.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="notification-page">
+
+    <!-- HEADER -->
+
+    <div class="notification-header">
+
+        <div>
+
+            <h1>
+
+                <i class="bi bi-bell"></i>
+                Notifications
+
+            </h1>
+
+            <p>Stay updated with your AgriSetu activities.</p>
+
+        </div>
+
+        {% if unread_notifications %}
+
+        <form method="POST"
+              action="{% url 'accounts:notifications_read_all' %}">
+
+            {% csrf_token %}
+
+            <button type="submit"
+                    class="btn btn-outline-success">
+
+                <i class="bi bi-check2-all"></i>
+                Mark All as Read
+
+            </button>
+
+        </form>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- STATISTICS -->
+
+    <div class="notification-stats">
+
+        <div class="notification-stat-card">
+
+            <i class="bi bi-bell"></i>
+
+            <p>Total Notifications</p>
+
+            <h2>{{ total_notifications }}</h2>
+
+        </div>
+
+        <div class="notification-stat-card">
+
+            <i class="bi bi-envelope"></i>
+
+            <p>Unread Notifications</p>
+
+            <h2>{{ unread_notifications }}</h2>
+
+        </div>
+
+    </div>
+
+
+    <!-- FILTERS -->
+
+    <div class="notification-filters">
+
+        <a href="?status=all"
+           class="btn {% if selected_status == 'all' %}btn-success{% else %}btn-outline-success{% endif %}">
+
+            All Notifications
+
+        </a>
+
+        <a href="?status=unread"
+           class="btn {% if selected_status == 'unread' %}btn-success{% else %}btn-outline-success{% endif %}">
+
+            Unread
+
+        </a>
+
+    </div>
+
+
+    <!-- NOTIFICATION LIST -->
+
+    <div class="notification-list">
+
+        {% for notification in page_obj %}
+
+        <article class="notification-item {% if not notification.is_read %}notification-unread{% endif %}">
+
+            <div class="notification-icon">
+
+                {% if notification.event_type == "connection_request" %}
+
+                <i class="bi bi-person-plus"></i>
+
+                {% elif notification.event_type == "connection_accepted" %}
+
+                <i class="bi bi-person-check"></i>
+
+                {% elif notification.event_type == "group_invitation" or notification.event_type == "group_membership" %}
+
+                <i class="bi bi-people"></i>
+
+                {% elif notification.event_type == "crop_request" %}
+
+                <i class="bi bi-send"></i>
+
+                {% elif notification.event_type == "crop_order" or notification.event_type == "product_order" %}
+
+                <i class="bi bi-bag-check"></i>
+
+                {% else %}
+
+                <i class="bi bi-bell"></i>
+
+                {% endif %}
+
+            </div>
+
+            <div class="notification-details">
+
+                <h5>
+
+                    {{ notification.title }}
+
+                    {% if not notification.is_read %}
+
+                    <span class="notification-new-dot"></span>
+
+                    {% endif %}
+
+                </h5>
+
+                <p>{{ notification.message }}</p>
+
+                <small>
+
+                    {{ notification.created_at|date:"d M Y, h:i A" }}
+
+                </small>
+
+            </div>
+
+            {% if notification.target_url or not notification.is_read %}
+
+            <form method="POST"
+                  action="{% url 'accounts:notification_open' notification.pk %}">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="btn btn-sm btn-outline-success">
+
+                    {% if notification.target_url %}
+
+                    View
+                    <i class="bi bi-chevron-right"></i>
+
+                    {% else %}
+
+                    Mark as Read
+
+                    {% endif %}
+
+                </button>
+
+            </form>
+
+            {% endif %}
+
+        </article>
+
+        {% empty %}
+
+        <div class="notification-empty">
+
+            <i class="bi bi-bell-slash"></i>
+
+            <h4>No Notifications</h4>
+
+            <p>Your notifications will appear here.</p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- PAGINATION -->
+
+    {% if page_obj.paginator.num_pages > 1 %}
+
+    <div class="notification-pagination">
+
+        {% if page_obj.has_previous %}
+
+        <a data-partial-link="true" href="?status={{ selected_status }}&page={{ page_obj.previous_page_number }}"
+           class="btn btn-outline-success">
+
+            Previous
+
+        </a>
+
+        {% endif %}
+
+        <span>
+
+            Page {{ page_obj.number }}
+            of {{ page_obj.paginator.num_pages }}
+
+        </span>
+
+        {% if page_obj.has_next %}
+
+        <a data-partial-link="true" href="?status={{ selected_status }}&page={{ page_obj.next_page_number }}"
+           class="btn btn-outline-success">
+
+            Next
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

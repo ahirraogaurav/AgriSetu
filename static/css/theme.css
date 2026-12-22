@@ -1,0 +1,325 @@
+:root {
+    --agri-primary: #103C25;
+    --agri-secondary: #237A43;
+    --agri-success: #16803D;
+    --agri-bg: #F5F7F3;
+    --agri-light: #E8F5E9;
+    --agri-white: #FFFFFF;
+    --agri-text: #1F2937;
+    --agri-muted: #64748B;
+    --agri-border: #DCE7DC;
+
+    --bs-primary: #103C25;
+    --bs-primary-rgb: 16, 60, 37;
+
+    --bs-success: #16803D;
+    --bs-success-rgb: 22, 128, 61;
+
+    --bs-body-bg: #F5F7F3;
+    --bs-body-color: #1F2937;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    color: var(--agri-text);
+    background: var(--agri-bg);
+    font-family: "Segoe UI", Arial, sans-serif;
+    min-height: 100vh;
+}
+
+a {
+    text-decoration: none;
+}
+
+.text-primary {
+    color: var(--agri-primary) !important;
+}
+
+.text-muted {
+    color: var(--agri-muted) !important;
+}
+
+.btn {
+    border-radius: 10px;
+    font-weight: 500;
+    padding: 10px 20px;
+}
+
+.btn-primary {
+    --bs-btn-color: #FFFFFF;
+    --bs-btn-bg: #237A43;
+    --bs-btn-border-color: #237A43;
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: #103C25;
+    --bs-btn-hover-border-color: #103C25;
+    --bs-btn-active-bg: #103C25;
+    --bs-btn-active-border-color: #103C25;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #237A43;
+    --bs-btn-border-color: #237A43;
+    --bs-btn-hover-color: #FFFFFF;
+    --bs-btn-hover-bg: #237A43;
+    --bs-btn-hover-border-color: #237A43;
+}
+
+.card {
+    border: 1px solid var(--agri-border);
+    border-radius: 16px;
+    background: var(--agri-white);
+}
+
+.form-control,
+.form-select {
+    padding: 12px 15px;
+    border: 1px solid var(--agri-border);
+    border-radius: 10px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--agri-secondary);
+    box-shadow: 0 0 0 3px rgba(35, 122, 67, 0.12);
+}
+
+.form-label {
+    color: var(--agri-primary);
+    font-weight: 600;
+}
+
+.alert {
+    border-radius: 12px;
+}
+
+/* Navigation */
+
+.agri-navbar {
+    background: var(--agri-white);
+    border-bottom: 1px solid var(--agri-border);
+    padding: 14px 0;
+}
+
+.agri-brand {
+    color: var(--agri-primary);
+    font-size: 28px;
+    font-weight: 750;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.agri-brand:hover {
+    color: var(--agri-secondary);
+}
+
+.agri-navbar .nav-link {
+    color: var(--agri-text);
+    font-weight: 500;
+    padding: 10px 15px;
+}
+
+.agri-navbar .nav-link:hover,
+.agri-navbar .nav-link.active {
+    color: var(--agri-secondary);
+}
+
+/* Common sections */
+
+.section-padding {
+    padding: 70px 0;
+}
+
+.section-heading {
+    color: var(--agri-primary);
+    font-weight: 700;
+    margin-bottom: 15px;
+}
+
+.feature-card {
+    padding: 28px;
+    border-radius: 16px;
+    border: 1px solid var(--agri-border);
+    background: var(--agri-white);
+    height: 100%;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.feature-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(16, 60, 37, 0.07);
+}
+
+.feature-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    background: var(--agri-light);
+    color: var(--agri-secondary);
+    border-radius: 14px;
+    font-size: 27px;
+    margin-bottom: 18px;
+}
+
+/* Footer */
+
+.agri-footer {
+    background: var(--agri-primary);
+    color: #FFFFFF;
+    padding: 45px 0 20px;
+}
+
+.agri-footer a {
+    color: #D1E7D5;
+}
+
+.agri-footer a:hover {
+    color: #FFFFFF;
+}
+
+.agri-footer p {
+    color: #D1E7D5;
+}
+
+@media (max-width: 768px) {
+
+    .section-padding {
+        padding: 40px 0;
+    }
+
+    .agri-brand {
+        font-size: 24px;
+    }
+
+    .feature-card {
+        padding: 20px;
+    }
+}
+/* MARKETPLACE SUSPENSION WARNING */
+
+.listing-suspension-warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 15px;
+    margin: 16px 0;
+    background: #fff0f0;
+    border: 1px solid #f1c5c5;
+    border-left: 4px solid #c0392b;
+    border-radius: 8px;
+    color: #a52626;
+}
+
+.listing-suspension-warning i {
+    font-size: 21px;
+    flex-shrink: 0;
+}
+
+.listing-suspension-warning strong {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.listing-suspension-warning p {
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0;
+}
+/* AI DISCLAIMER NOTICE */
+
+.agri-ai-disclaimer {
+
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+
+    background: #fff8e6;
+    border: 1px solid #ead7a0;
+    border-left: 4px solid #d9a62e;
+
+    color: #785e24;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 18px 0;
+
+    font-size: 13px;
+    line-height: 1.6;
+
+}
+
+.agri-ai-disclaimer > i {
+
+    font-size: 17px;
+    flex-shrink: 0;
+
+}
+
+.agri-ai-disclaimer a {
+
+    color: #785e24;
+    font-weight: 600;
+    text-decoration: underline;
+
+}
+/* Responsive public navigation */
+
+.agri-navbar .nav-link {
+    border-radius: 8px;
+    transition: background-color 0.2s, color 0.2s;
+}
+
+.agri-navbar .nav-link:hover {
+    color: #237543;
+    background: #edf5ef;
+}
+
+.agri-navbar a:focus-visible,
+.agri-navbar button:focus-visible {
+    outline: 3px solid #75ad87;
+    outline-offset: 3px;
+}
+
+.agri-navbar .navbar-toggler {
+    border: 1px solid #d5e5da;
+    padding: 9px 12px;
+    border-radius: 9px;
+}
+
+@media (max-width: 1199.98px) {
+
+    .agri-navbar .navbar-collapse {
+        padding: 15px 0;
+        max-height: calc(100dvh - 85px);
+        overflow-y: auto;
+    }
+
+    .agri-navbar .navbar-nav {
+        gap: 4px;
+    }
+
+    .agri-navbar .nav-link {
+        padding: 12px 14px;
+    }
+
+    .agri-nav-actions {
+        border-top: 1px solid #e2ebe4;
+        padding-top: 15px;
+    }
+
+    .agri-nav-actions .btn {
+        flex: 1;
+    }
+
+}

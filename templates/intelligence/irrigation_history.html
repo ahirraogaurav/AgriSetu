@@ -1,0 +1,269 @@
+{% extends "intelligence/irrigation_base.html" %}
+
+{% load humanize %}
+
+{% block irrigation_content %}
+
+<div class="quality-header">
+
+    <div>
+
+        <h1>Irrigation Plan History</h1>
+
+        <p>Review your saved historical irrigation simulations.</p>
+
+    </div>
+
+    <a href="{% url 'intelligence:smart_irrigation' %}"
+       class="quality-btn quality-btn-primary">
+
+        <i class="bi bi-plus-circle"></i>
+
+        New Irrigation Plan
+
+    </a>
+
+</div>
+
+
+<section class="quality-card">
+
+    <h2>Total Saved Plans: {{ total_plans }}</h2>
+
+    <form data-partial-form="true" method="GET" class="quality-filters">
+
+        <div class="quality-field">
+
+            <label for="historyCrop">Crop</label>
+
+            <select name="crop"
+                    id="historyCrop"
+                    class="form-select"
+                    data-selected="{{ selected_crop }}">
+
+                <option value="">All Crops</option>
+
+                {% for value, label in crop_choices %}
+
+                    <option value="{{ value }}">
+
+                        {{ label }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <div class="quality-field">
+
+            <label for="historyDistrict">District</label>
+
+            <select name="district"
+                    id="historyDistrict"
+                    class="form-select"
+                    data-selected="{{ selected_district }}">
+
+                <option value="">All Districts</option>
+
+                {% for value, label in district_choices %}
+
+                    <option value="{{ value }}">
+
+                        {{ label }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <button type="submit"
+                class="quality-btn quality-btn-primary">
+
+            <i class="bi bi-funnel"></i>
+            Filter
+
+        </button>
+
+
+        <a href="{% url 'intelligence:irrigation_history' %}"
+           class="quality-btn quality-btn-outline">
+
+            Reset
+
+        </a>
+
+    </form>
+
+</section>
+
+
+<section class="quality-card">
+
+    <div class="quality-table-wrapper">
+
+        <table class="quality-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Crop</th>
+
+                    <th>District</th>
+
+                    <th>Planting Date</th>
+
+                    <th>Farm Area</th>
+
+                    <th>Total Water (L)</th>
+
+                    <th>Events</th>
+
+                    <th>Stress Days</th>
+
+                    <th>Actions</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for plan in plans %}
+
+                <tr>
+
+                    <td>{{ plan.crop|title }}</td>
+
+                    <td>{{ plan.district|title }}</td>
+
+                    <td>
+
+                        {{ plan.planting_date|date:"d M Y" }}
+
+                    </td>
+
+                    <td>{{ plan.area_acres }} acres</td>
+
+                    <td>
+
+                        {{ plan.total_water_litres|floatformat:0|intcomma }}
+
+                    </td>
+
+                    <td>{{ plan.irrigation_events }}</td>
+
+                    <td>{{ plan.water_stress_days }}</td>
+
+                    <td>
+
+                        <div class="quality-table-actions">
+
+                            <a href="{% url 'intelligence:irrigation_result' plan.pk %}"
+                               class="quality-icon-btn"
+                               aria-label="View plan">
+
+                                <i class="bi bi-eye"></i>
+
+                            </a>
+
+                            <form method="POST"
+                                  class="irrigation-delete-form"
+                                  action="{% url 'intelligence:delete_irrigation_plan' plan.pk %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="quality-icon-btn quality-delete"
+                                        aria-label="Delete plan">
+
+                                    <i class="bi bi-trash"></i>
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="8">
+
+                        <div class="quality-empty">
+
+                            <i class="bi bi-droplet"></i>
+
+                            <h3>No Irrigation Plans Found</h3>
+
+                            <p>Generate a new irrigation plan or change your filters.</p>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    {% if page_obj.paginator.num_pages %}
+
+        <div class="quality-pagination">
+
+            {% if page_obj.has_previous %}
+
+                <a data-partial-link="true" class="quality-btn quality-btn-outline"
+                   href="?page={{ page_obj.previous_page_number }}&crop={{ selected_crop|urlencode }}&district={{ selected_district|urlencode }}">
+
+                    Previous
+
+                </a>
+
+            {% endif %}
+
+            <span>
+
+                Page {{ page_obj.number }}
+
+                of {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+                <a data-partial-link="true" class="quality-btn quality-btn-outline"
+                   href="?page={{ page_obj.next_page_number }}&crop={{ selected_crop|urlencode }}&district={{ selected_district|urlencode }}">
+
+                    Next
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

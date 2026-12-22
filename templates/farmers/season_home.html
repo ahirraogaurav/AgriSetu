@@ -1,0 +1,392 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static %}
+{% block partial_navigation %}true{% endblock %}
+{% block title %}Crop Seasons | AgriSetu{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/farm_diary.css' %}">
+<link rel="stylesheet" href="{% static 'css/crop_season.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="diary-page">
+
+    <div class="diary-banner">
+
+        <div>
+            <h2>
+                <i class="bi bi-flower1 me-2"></i>
+                My Crop Seasons
+            </h2>
+
+            <p>Manage your crops from planning to harvesting.</p>
+        </div>
+
+        <a href="{% url 'farmers:season_create' %}"
+           class="btn btn-light">
+
+            <i class="bi bi-plus-lg"></i>
+            Add Crop Season
+
+        </a>
+
+    </div>
+
+
+    <div class="diary-statistics">
+
+        <div class="diary-stat">
+            <i class="bi bi-flower1"></i>
+            <span>Growing Crops</span>
+            <strong>{{ statistics.growing_seasons }}</strong>
+        </div>
+
+        <div class="diary-stat">
+            <i class="bi bi-calendar-check"></i>
+            <span>Planned Crops</span>
+            <strong>{{ statistics.planned_seasons }}</strong>
+        </div>
+
+        <div class="diary-stat">
+            <i class="bi bi-basket"></i>
+            <span>Harvested Crops</span>
+            <strong>{{ statistics.harvested_seasons }}</strong>
+        </div>
+
+        <div class="diary-stat">
+            <i class="bi bi-map"></i>
+            <span>Recorded Growing Area</span>
+            <strong>{{ statistics.growing_area }} acres</strong>
+        </div>
+
+    </div>
+
+
+    <!-- Upcoming harvests -->
+
+    {% if upcoming_harvests %}
+
+    <div class="diary-panel">
+
+        <h5>
+            <i class="bi bi-calendar-week me-2"></i>
+            Upcoming Expected Harvests
+        </h5>
+
+        {% for crop in upcoming_harvests %}
+
+        <div class="season-harvest-row">
+
+            <div>
+
+                <strong>{{ crop.crop_name }}</strong>
+
+                <div class="small text-muted">
+                    {{ crop.get_season_type_display }}
+                </div>
+
+            </div>
+
+            <span class="season-harvest-date">
+                {{ crop.expected_harvest_date|date:"d M Y" }}
+            </span>
+
+            <a href="{% url 'farmers:season_detail' crop.pk %}"
+               class="btn btn-sm btn-outline-success">
+                View
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- Filters -->
+
+    <div class="diary-panel">
+
+        <h5>
+            <i class="bi bi-funnel me-2"></i>
+            Filter Crop Seasons
+        </h5>
+
+        <form data-partial-form="true" method="GET">
+
+            {{ filter_form.non_field_errors }}
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-xl-4 col-md-6">
+
+                    <label for="{{ filter_form.q.id_for_label }}">
+                        Search
+                    </label>
+
+                    {{ filter_form.q }}
+                    {{ filter_form.q.errors }}
+
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+
+                    <label for="{{ filter_form.season_type.id_for_label }}">
+                        Growing Season
+                    </label>
+
+                    {{ filter_form.season_type }}
+                    {{ filter_form.season_type.errors }}
+
+                </div>
+
+                <div class="col-xl-3 col-md-6">
+
+                    <label for="{{ filter_form.status.id_for_label }}">
+                        Status
+                    </label>
+
+                    {{ filter_form.status }}
+                    {{ filter_form.status.errors }}
+
+                </div>
+
+                <div class="col-xl-2 col-md-6">
+
+                    <div class="d-flex gap-2">
+
+                        <button class="btn btn-success flex-grow-1"
+                                type="submit">
+
+                            Search
+
+                        </button>
+
+                        <a href="{% url 'farmers:season_home' %}"
+                           class="btn btn-outline-success">
+                            Reset
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <div class="diary-list-heading">
+
+        <h4>Crop Seasons</h4>
+
+        <span class="text-muted">
+            {{ filtered_count }} record{{ filtered_count|pluralize }}
+        </span>
+
+    </div>
+
+
+    <div class="season-grid">
+
+        {% for season in page_obj %}
+
+        <article class="season-card">
+
+            <div class="season-card-header">
+
+                <div class="diary-entry-icon">
+                    <i class="bi bi-flower1"></i>
+                </div>
+
+                <div class="season-card-title">
+
+                    <h5>{{ season.crop_name }}</h5>
+
+                    <span class="text-muted small">
+
+                        {{ season.get_season_type_display }}
+
+                        {% if season.variety %}
+                        | {{ season.variety }}
+                        {% endif %}
+
+                    </span>
+
+                </div>
+
+                <span class="season-status season-status-{{ season.status }}">
+
+                    {{ season.get_status_display }}
+
+                </span>
+
+            </div>
+
+
+            <div class="season-information">
+
+                <div>
+
+                    <span>Land Area</span>
+
+                    <strong>{{ season.area_acres }} acres</strong>
+
+                </div>
+
+                <div>
+
+                    <span>Field</span>
+
+                    <strong>{{ season.field_name|default:"Not provided" }}</strong>
+
+                </div>
+
+                <div>
+
+                    <span>Sowing Date</span>
+
+                    <strong>
+                        {{ season.sowing_date|date:"d M Y" }}
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <span>Expected Harvest</span>
+
+                    <strong>
+                        {{ season.expected_harvest_date|date:"d M Y"|default:"Not set" }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            {% if season.harvest_date_passed %}
+
+            <div class="season-countdown season-countdown-warning">
+
+                <i class="bi bi-calendar-event"></i>
+
+                Expected harvest date has passed.
+                Review your crop record.
+
+            </div>
+
+            {% elif season.days_until_harvest is not None %}
+
+            <div class="season-countdown">
+
+                <i class="bi bi-calendar-check"></i>
+
+                {{ season.days_until_harvest }}
+                day{{ season.days_until_harvest|pluralize }}
+                until expected harvest
+
+            </div>
+
+            {% endif %}
+
+
+            <div class="season-card-actions">
+
+                <a href="{% url 'farmers:season_detail' season.pk %}"
+                   class="btn btn-success">
+
+                    View Details
+
+                </a>
+
+                <a href="{% url 'farmers:season_edit' season.pk %}"
+                   class="btn btn-outline-success"
+                   aria-label="Edit crop season">
+
+                    <i class="bi bi-pencil-square"></i>
+
+                </a>
+
+            </div>
+
+        </article>
+
+        {% empty %}
+
+        <div class="diary-panel diary-empty">
+
+            <i class="bi bi-flower1"></i>
+
+            <h4>No crop seasons found</h4>
+
+            {% if statistics.total_seasons %}
+
+            <p>Try changing the search or filters.</p>
+
+            <a href="{% url 'farmers:season_home' %}"
+               class="btn btn-outline-success">
+                Clear Filters
+            </a>
+
+            {% else %}
+
+            <p>Start by adding your first crop season.</p>
+
+            <a href="{% url 'farmers:season_create' %}"
+               class="btn btn-success">
+                Add Crop Season
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    {% if page_obj.has_other_pages %}
+
+    <div class="diary-pagination">
+
+        {% if page_obj.has_previous %}
+
+        <a data-partial-link="true" class="btn btn-outline-success"
+           href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">
+
+            Previous
+
+        </a>
+
+        {% endif %}
+
+        <span>
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+
+        <a data-partial-link="true" class="btn btn-outline-success"
+           href="?{% if pagination_query %}{{ pagination_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}">
+
+            Next
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

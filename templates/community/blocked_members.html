@@ -1,0 +1,195 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Blocked Members | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/community.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="community-blocked-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="blocked-page-header">
+
+        <div>
+
+            <h1>
+
+                <i class="bi bi-person-slash"></i>
+
+                Blocked Members
+
+            </h1>
+
+            <p>Manage your blocked community accounts.</p>
+
+        </div>
+
+        <a href="{% url 'community:home' %}"
+           class="btn btn-outline-success">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Community
+
+        </a>
+
+    </div>
+
+
+    <!-- PRIVACY INFORMATION -->
+
+    <div class="blocked-info">
+
+        <i class="bi bi-shield-check"></i>
+
+        <div>
+
+            <strong>Blocking and Privacy</strong>
+
+            <p>
+
+                Blocked members cannot send you connection
+                requests. Shared community and group discussions
+                remain accessible according to their permissions.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- BLOCKED MEMBERS -->
+
+    <div class="blocked-list">
+
+        <h5>
+
+            Blocked Accounts ({{ total_blocked }})
+
+        </h5>
+
+        {% for block in page_obj %}
+
+        <div class="blocked-member-card">
+
+            <div class="blocked-member-avatar">
+
+                <i class="bi bi-person-slash"></i>
+
+            </div>
+
+            <div class="blocked-member-details">
+
+                <h5>{{ block.display_name }}</h5>
+
+                <p>{{ block.role_label }}</p>
+
+                <small>
+
+                    Blocked on
+                    {{ block.created_at|date:"d M Y" }}
+
+                </small>
+
+            </div>
+
+            <form method="POST"
+                  action="{% url 'community:unblock_blocked_member' block.pk %}">
+
+                {% csrf_token %}
+
+                <button type="submit"
+                        class="community-unblock-btn"
+                        onclick="return confirm('Unblock this member?');">
+
+                    <i class="bi bi-person-check"></i>
+
+                    Unblock
+
+                </button>
+
+            </form>
+
+        </div>
+
+        {% empty %}
+
+        <div class="blocked-empty">
+
+            <i class="bi bi-shield-check"></i>
+
+            <h4>No Blocked Members</h4>
+
+            <p>
+
+                You have not blocked any community members.
+
+            </p>
+
+            <a href="{% url 'community:members' %}"
+               class="btn btn-success">
+
+                Discover Members
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- PAGINATION -->
+
+    {% if page_obj.paginator.num_pages > 1 %}
+
+    <div class="blocked-pagination">
+
+        {% if page_obj.has_previous %}
+
+        <a data-partial-link="true" href="?page={{ page_obj.previous_page_number }}"
+           class="btn btn-outline-success">
+
+            Previous
+
+        </a>
+
+        {% endif %}
+
+        <span>
+
+            Page {{ page_obj.number }}
+            of {{ page_obj.paginator.num_pages }}
+
+        </span>
+
+        {% if page_obj.has_next %}
+
+        <a data-partial-link="true" href="?page={{ page_obj.next_page_number }}"
+           class="btn btn-outline-success">
+
+            Next
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

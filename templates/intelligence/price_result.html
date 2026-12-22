@@ -1,0 +1,334 @@
+{% extends "layouts/farmer_base.html" %}
+{% load static %}
+
+{% block title %}Price Forecast Result | AgriSetu{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/price.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="price-page">
+    {% include "components/ai_disclaimer_notice.html" %}
+    <div class="price-banner">
+
+        <div>
+            <h1>Price Forecast Result</h1>
+
+            <p>
+                {{ forecast.commodity|title }} ·
+                {{ forecast.market|title }},
+                {{ forecast.district|title }}
+            </p>
+        </div>
+
+        <a href="{% url 'intelligence:price_forecasting' %}" class="price-btn-light">
+
+            <i class="bi bi-arrow-left"></i>
+            New Forecast
+
+        </a>
+
+    </div>
+
+    <div class="price-card">
+
+        <span class="price-status">
+            Research Prototype
+        </span>
+
+        <h3 class="mt-3">
+            {{ forecast.commodity|title }} Price Estimate
+        </h3>
+
+        <p class="price-muted">
+
+            {{ forecast.horizon_days }}-day forecast ·
+            {{ forecast.forecast_date|date:"d M Y" }}
+
+        </p>
+
+        <div class="price-metrics">
+
+            <div class="price-metric">
+
+                <span>Entered Price</span>
+
+                <strong>
+                    {{ forecast.current_price|floatformat:2 }}
+                </strong>
+
+            </div>
+
+            <div class="price-metric">
+
+                <span>Reference Price</span>
+
+                <strong class="price-green">
+                    {{ forecast.reference_price|floatformat:2 }}
+                </strong>
+
+            </div>
+
+            <div class="price-metric">
+
+                <span>Lower Estimate</span>
+
+                <strong>
+                    {{ forecast.lower_price|floatformat:2 }}
+                </strong>
+
+            </div>
+
+            <div class="price-metric">
+
+                <span>Upper Estimate</span>
+
+                <strong>
+                    {{ forecast.upper_price|floatformat:2 }}
+                </strong>
+
+            </div>
+
+        </div>
+
+        <p class="price-muted">
+
+            All prices are displayed in dataset price units.
+
+            {% if not forecast.price_unit_verified %}
+            The measurement unit has not been verified.
+            {% endif %}
+
+        </p>
+
+        <div class="price-range-bar"></div>
+
+        <div class="price-range-labels">
+
+            <span>
+                Lower: {{ forecast.lower_price|floatformat:2 }}
+            </span>
+
+            <span>
+                Upper: {{ forecast.upper_price|floatformat:2 }}
+            </span>
+
+        </div>
+
+        <p class="price-muted mt-3">
+            Estimated range based on the historical
+            90th-percentile absolute error.
+            Future coverage has not yet been independently verified.
+        </p>
+
+    </div>
+
+    <section class="price-card">
+
+        <h3>
+            <i class="bi bi-graph-up"></i>
+            Historical Price Trend
+        </h3>
+
+        <p class="price-muted">
+
+            {{ forecast.market|title }} ·
+            {{ forecast.variety|title }} ·
+            {{ forecast.grade|upper }}
+
+        </p>
+
+        {% if price_history %}
+
+        <div class="price-chart-container">
+
+            <canvas id="historicalPriceChart" role="img" aria-label="Historical mandi modal price by observation date">
+            </canvas>
+
+        </div>
+
+        {{ price_history|json_script:"historical-price-data" }}
+
+        <p class="price-muted mt-3">
+            Showing {{ history_count }} recorded observations.
+            Lines connect observed prices, not predicted values.
+        </p>
+
+        <details class="price-details">
+
+            <summary>View historical price records</summary>
+
+            <div class="table-responsive mt-3">
+
+                <table class="price-table">
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Modal Price</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for point in price_history %}
+
+                        <tr>
+                            <td>{{ point.date }}</td>
+                            <td>{{ point.modal_price|floatformat:2 }}</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </details>
+
+        {% elif history_unavailable %}
+
+        <p class="price-error">
+            Unable to load historical price records.
+        </p>
+
+        {% else %}
+
+        <p class="price-muted">
+            No historical observations available.
+        </p>
+
+        {% endif %}
+
+    </section>
+
+    <div class="price-layout">
+
+        <section class="price-card">
+
+            <h3>Forecast Information</h3>
+
+            <div class="price-info-row">
+                <span>Crop</span>
+                <strong>{{ forecast.commodity|title }}</strong>
+            </div>
+
+            <div class="price-info-row">
+                <span>District</span>
+                <strong>{{ forecast.district|title }}</strong>
+            </div>
+
+            <div class="price-info-row">
+                <span>Mandi</span>
+                <strong>{{ forecast.market|title }}</strong>
+            </div>
+
+            <div class="price-info-row">
+                <span>Variety</span>
+                <strong>{{ forecast.variety|title }}</strong>
+            </div>
+
+            <div class="price-info-row">
+                <span>Grade</span>
+                <strong>{{ forecast.grade|upper }}</strong>
+            </div>
+
+            <div class="price-info-row">
+                <span>Observation date</span>
+                <strong>
+                    {{ forecast.price_date|date:"d M Y" }}
+                </strong>
+            </div>
+
+            <div class="price-info-row">
+                <span>Last historical observation</span>
+                <strong>
+                    {{ forecast.last_historical_date|date:"d M Y" }}
+                </strong>
+            </div>
+
+        </section>
+
+        <section class="price-card">
+
+            <h3>Model Reliability</h3>
+
+            <div class="price-info-row">
+                <span>Method</span>
+                <strong>{{ forecast.method }}</strong>
+            </div>
+
+            <div class="price-info-row">
+                <span>Crop-level historical pairs</span>
+                <strong>{{ forecast.historical_records }}</strong>
+            </div>
+
+            <div class="price-info-row">
+                <span>Historical error</span>
+                <strong>
+                    {{ forecast.historical_error_90|floatformat:2 }}
+                </strong>
+            </div>
+
+            <div class="price-info-row">
+
+                <span>Previous 2026 crop evaluation</span>
+
+                <strong>
+
+                    {% if forecast.independently_evaluated_crop %}
+                    Completed
+                    {% else %}
+                    Not evaluated
+                    {% endif %}
+
+                </strong>
+
+            </div>
+
+            <div class="price-info-row">
+
+                <span>Updated range validation</span>
+
+                <strong>
+
+                    {% if forecast.updated_range_independently_validated %}
+                    Completed
+                    {% else %}
+                    Pending
+                    {% endif %}
+
+                </strong>
+
+            </div>
+
+            <div class="price-warning-box mt-3">
+
+                {{ forecast.warning }}
+
+            </div>
+
+        </section>
+
+    </div>
+
+    <a href="{% url 'intelligence:price_history' %}" class="price-btn-primary">
+
+        <i class="bi bi-clock-history"></i>
+        View Forecast History
+
+    </a>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+
+{% endblock %}

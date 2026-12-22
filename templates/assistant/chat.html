@@ -1,0 +1,554 @@
+{% extends layout_template %}
+{% load static assistant_format %}
+
+{% block title %}
+AI Assistant | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/assistant.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="assistant-page">
+
+    <div class="assistant-page-header">
+
+        <div class="assistant-heading">
+
+            <div class="assistant-brand-icon">
+                <i class="bi bi-robot"></i>
+            </div>
+
+            <div>
+                <h1>AgriSetu AI Assistant</h1>
+                <p>Your agricultural guidance assistant</p>
+            </div>
+
+        </div>
+
+        <span class="assistant-role">
+            {{ request.user.get_role_display }}
+        </span>
+
+    </div>
+
+    <div class="assistant-layout">
+
+        <!-- CONVERSATION SIDEBAR -->
+
+        <aside class="assistant-sidebar">
+
+            <form method="POST" id="assistantNewForm" action="{% url 'assistant:create_chat' %}">
+
+                {% csrf_token %}
+
+                <label for="newChatLanguage">Conversation Language</label>
+
+                <select name="language" id="newChatLanguage" class="assistant-language-select">
+
+                    {% for value, label in create_form.language.field.choices %}
+
+                    <option value="{{ value }}">{{ label }}</option>
+
+                    {% endfor %}
+
+                </select>
+
+                <button type="submit" class="assistant-btn assistant-primary assistant-full">
+                    <i class="bi bi-plus-lg"></i>
+                    New Chat
+                </button>
+
+            </form>
+
+            <!-- SEARCH -->
+
+            <form data-partial-form="true" method="GET" class="assistant-search-form">
+
+                <div class="assistant-search-wrapper">
+
+                    <input type="search" name="q" value="{{ search_query }}" maxlength="100"
+                        placeholder="Search conversations..." aria-label="Search conversations">
+
+                    <button type="submit" aria-label="Search">
+                        <i class="bi bi-search"></i>
+                    </button>
+
+                </div>
+
+            </form>
+
+            {% if search_query %}
+
+            <div class="assistant-search-result">
+
+                <span>
+                    {{ matching_conversations }} result{{ matching_conversations|pluralize }}
+                </span>
+
+                {% if conversation %}
+
+                <a href="{% url 'assistant:conversation_detail' conversation.pk %}">
+                    Clear Search
+                </a>
+
+                {% else %}
+
+                <a href="{% url 'assistant:home' %}">
+                    Clear Search
+                </a>
+
+                {% endif %}
+
+            </div>
+
+            {% endif %}
+
+            <div class="assistant-history-heading">
+                <h3>Conversations</h3>
+                <span>{{ total_conversations }}</span>
+            </div>
+
+            <div class="assistant-history">
+
+                {% for item in conversation_page %}
+
+                <a href="{% url 'assistant:conversation_detail' item.pk %}?q={{ search_query|urlencode }}&amp;chats={{ conversation_page.number }}"
+                    class="assistant-history-link {% if item.pk == conversation.pk %}active{% endif %}">
+
+                    <i class="bi bi-chat-left-text"></i>
+
+                    <div>
+                        <strong>{{ item.title }}</strong>
+                        <small>{{ item.updated_at|date:"d M Y" }}</small>
+                    </div>
+
+                </a>
+
+                {% empty %}
+
+                <p class="assistant-no-history">
+
+                    {% if search_query %}
+                    No matching conversations found.
+                    {% else %}
+                    No conversations yet.
+                    {% endif %}
+
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+            {% if conversation_page.has_other_pages %}
+
+            <div class="assistant-pagination">
+
+                {% if conversation_page.has_previous %}
+
+                <a data-partial-link="true"
+                    href="?chats={{ conversation_page.previous_page_number }}&amp;messages={{ message_page.number|default:1 }}&amp;q={{ search_query|urlencode }}">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+
+                {% endif %}
+
+                <span>
+                    {{ conversation_page.number }} /
+                    {{ conversation_page.paginator.num_pages }}
+                </span>
+
+                {% if conversation_page.has_next %}
+
+                <a data-partial-link="true"
+                    href="?chats={{ conversation_page.next_page_number }}&amp;messages={{ message_page.number|default:1 }}&amp;q={{ search_query|urlencode }}">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+
+                {% endif %}
+
+            </div>
+
+            {% endif %}
+
+        </aside>
+
+        <!-- MAIN CHAT PANEL -->
+
+        <section class="assistant-chat-panel">
+
+            {% if conversation %}
+
+            <div class="assistant-chat-header">
+
+                <div class="assistant-chat-title">
+
+                    <h2 id="assistantConversationTitle">
+                        {{ conversation.title }}
+                    </h2>
+
+                    <span>
+                        <i class="bi bi-translate"></i>
+                        {{ conversation.get_language_display }}
+                    </span>
+
+                </div>
+
+                <details class="assistant-settings">
+
+                    <summary class="assistant-btn assistant-outline">
+                        <i class="bi bi-gear"></i>
+                        Chat Settings
+                    </summary>
+
+                    <div class="assistant-settings-body">
+
+                        <!-- CHANGE LANGUAGE -->
+
+                        <form method="POST" action="{% url 'assistant:change_language' conversation.pk %}">
+
+                            {% csrf_token %}
+
+                            <label for="{{ language_form.language.id_for_label }}">
+                                Language
+                            </label>
+
+                            {{ language_form.language }}
+
+                            <button type="submit" class="assistant-btn assistant-primary assistant-full">
+                                Save Language
+                            </button>
+
+                        </form>
+
+                        <!-- RENAME CHAT -->
+
+                        <form method="POST" action="{% url 'assistant:rename_chat' conversation.pk %}">
+
+                            {% csrf_token %}
+
+                            <label for="{{ rename_form.title.id_for_label }}">
+                                Conversation Name
+                            </label>
+
+                            {{ rename_form.title }}
+
+                            <button type="submit" class="assistant-btn assistant-outline assistant-full">
+                                <i class="bi bi-pencil"></i>
+                                Rename Chat
+                            </button>
+
+                        </form>
+
+                        <!-- DELETE CHAT -->
+
+                        <form method="POST" action="{% url 'assistant:delete_chat' conversation.pk %}"
+                            onsubmit="return confirm('Delete this conversation and all its messages?');">
+
+                            {% csrf_token %}
+
+                            <button type="submit" class="assistant-btn assistant-danger assistant-full">
+                                <i class="bi bi-trash"></i>
+                                Delete Chat
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </details>
+
+            </div>
+
+            <!-- MESSAGE PAGINATION -->
+
+            {% if message_page.has_other_pages %}
+
+            <div class="assistant-pagination">
+
+                {% if message_page.has_next %}
+
+                <a data-partial-link="true"
+                    href="?messages={{ message_page.next_page_number }}&amp;chats={{ conversation_page.number }}&amp;q={{ search_query|urlencode }}">
+                    <i class="bi bi-arrow-up"></i>
+                    Older Messages
+                </a>
+
+                {% endif %}
+
+                {% if message_page.has_previous %}
+
+                <a data-partial-link="true"
+                    href="?messages={{ message_page.previous_page_number }}&amp;chats={{ conversation_page.number }}&amp;q={{ search_query|urlencode }}">
+                    Newer Messages
+                    <i class="bi bi-arrow-down"></i>
+                </a>
+
+                {% endif %}
+
+            </div>
+
+            {% endif %}
+
+            <!-- CHAT MESSAGES -->
+
+            <div class="assistant-messages" id="assistantChatMessages"
+                data-latest-page="{% if message_page.has_previous %}false{% else %}true{% endif %}">
+
+                {% for chat_message in chat_messages %}
+
+                <article
+                    class="assistant-message {% if chat_message.role == 'user' %}user-message{% else %}ai-message{% endif %}">
+
+                    <div class="assistant-message-avatar">
+
+                        {% if chat_message.role == "user" %}
+
+                        <i class="bi bi-person"></i>
+
+                        {% else %}
+
+                        <i class="bi bi-robot"></i>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="assistant-message-body">
+
+                        <strong>
+
+                            {% if chat_message.role == "user" %}
+                            You
+                            {% else %}
+                            AgriSetu Assistant
+                            {% endif %}
+
+                        </strong>
+
+                        {% if chat_message.role == "assistant" %}
+
+                        <div class="assistant-message-text assistant-rich-text">
+                            {{ chat_message.content|ai_markdown }}
+                        </div>
+
+                        <div class="assistant-response-actions">
+
+                            <button type="button" class="assistant-copy-btn" data-copy-response
+                                data-copy-text="{{ chat_message.content }}">
+
+                                <i class="bi bi-copy"></i>
+                                <span class="assistant-copy-label">Copy</span>
+
+                            </button>
+
+                        </div>
+
+                        {% else %}
+
+                        <div class="assistant-message-text">{{ chat_message.content }}</div>
+
+                        {% endif %}
+
+                        <small>
+                            {{ chat_message.created_at|date:"h:i A" }}
+                        </small>
+
+                    </div>
+
+                </article>
+
+                {% empty %}
+
+                <div class="assistant-welcome" id="assistantWelcome">
+
+                    <div class="assistant-welcome-icon">
+                        <i class="bi bi-robot"></i>
+                    </div>
+
+                    <h2>How can I help you today?</h2>
+
+                    <p>Ask a question about agriculture.</p>
+
+                    <div class="assistant-suggestions">
+
+                        {% if request.user.role == "farmer" %}
+
+                        <button type="submit" form="assistantSuggestionOne" class="assistant-suggestion">
+                            <i class="bi bi-flower1"></i>
+                            How can I improve soil health?
+                        </button>
+
+                        <button type="submit" form="assistantSuggestionTwo" class="assistant-suggestion">
+                            <i class="bi bi-droplet"></i>
+                            Explain drip irrigation.
+                        </button>
+
+                        {% elif request.user.role == "buyer" %}
+
+                        <button type="submit" form="assistantSuggestionOne" class="assistant-suggestion">
+                            <i class="bi bi-basket"></i>
+                            How do I check crop quality?
+                        </button>
+
+                        <button type="submit" form="assistantSuggestionTwo" class="assistant-suggestion">
+                            <i class="bi bi-box-seam"></i>
+                            How should I store vegetables?
+                        </button>
+
+                        {% else %}
+
+                        <button type="submit" form="assistantSuggestionOne" class="assistant-suggestion">
+                            <i class="bi bi-shop"></i>
+                            How can I improve product listings?
+                        </button>
+
+                        <button type="submit" form="assistantSuggestionTwo" class="assistant-suggestion">
+                            <i class="bi bi-boxes"></i>
+                            How can I manage my inventory?
+                        </button>
+
+                        {% endif %}
+
+                    </div>
+
+                    <form method="POST" id="assistantSuggestionOne"
+                        action="{% url 'assistant:send_message' conversation.pk %}">
+
+                        {% csrf_token %}
+
+                        {% if request.user.role == "farmer" %}
+
+                        <input type="hidden" name="content" value="How can I improve soil health?">
+
+                        {% elif request.user.role == "buyer" %}
+
+                        <input type="hidden" name="content" value="How do I check crop quality?">
+
+                        {% else %}
+
+                        <input type="hidden" name="content" value="How can I improve product listings?">
+
+                        {% endif %}
+
+                    </form>
+
+                    <form method="POST" id="assistantSuggestionTwo"
+                        action="{% url 'assistant:send_message' conversation.pk %}">
+
+                        {% csrf_token %}
+
+                        {% if request.user.role == "farmer" %}
+
+                        <input type="hidden" name="content" value="Explain drip irrigation.">
+
+                        {% elif request.user.role == "buyer" %}
+
+                        <input type="hidden" name="content" value="How should I store vegetables?">
+
+                        {% else %}
+
+                        <input type="hidden" name="content" value="How can I manage my inventory?">
+
+                        {% endif %}
+
+                    </form>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- MESSAGE INPUT -->
+
+            <div class="assistant-composer">
+
+                <div id="assistantStatus" class="assistant-status" role="status" aria-live="polite"></div>
+
+                <form method="POST" id="assistantMessageForm"
+                    action="{% url 'assistant:send_message' conversation.pk %}">
+
+                    {% csrf_token %}
+
+                    <div class="assistant-input-wrapper">
+
+                        <label class="visually-hidden" for="{{ message_form.content.id_for_label }}">
+                            Your message
+                        </label>
+
+                        {{ message_form.content }}
+
+                        <button type="submit" id="assistantSendButton" class="assistant-send-button"
+                            aria-label="Send message">
+
+                            <i class="bi bi-send-fill"></i>
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+                {% include "components/ai_disclaimer_notice.html" %}
+                <p class="small text-muted mt-2 mb-3">
+
+                    <i class="bi bi-shield-lock me-1"></i>
+
+                    Your messages and recent conversation history are
+                    processed by an external AI provider to generate responses.
+                    Avoid sharing passwords, OTPs, bank details or other
+                    sensitive personal information.
+
+                </p>
+
+            </div>
+
+            {% else %}
+
+            <!-- NO ACTIVE CONVERSATION -->
+
+            <div class="assistant-welcome assistant-home-welcome">
+
+                <div class="assistant-welcome-icon">
+                    <i class="bi bi-robot"></i>
+                </div>
+
+                <h2>Welcome to AgriSetu AI Assistant</h2>
+
+                <p>
+                    Start a conversation to explore agricultural
+                    guidance in English, Hindi or Marathi.
+                </p>
+
+                <button type="submit" form="assistantNewForm" class="assistant-btn assistant-primary">
+
+                    <i class="bi bi-plus-lg"></i>
+                    Start New Conversation
+
+                </button>
+
+            </div>
+
+            {% endif %}
+
+            <p class="assistant-privacy-note">
+
+                <i class="bi bi-shield-lock"></i>
+
+                Your question and recent chat messages are sent to
+                Groq for processing. Do not share passwords,
+                banking information or sensitive personal details.
+
+            </p>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}

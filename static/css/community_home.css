@@ -1,0 +1,390 @@
+.ch-page {
+    --ch-primary: #267647;
+    --ch-dark: #123d29;
+    --ch-border: #dfe6df;
+    --ch-muted: #6b7972;
+
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+}
+
+/* BANNER */
+
+.ch-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding: 32px;
+    background: linear-gradient(120deg, #123d29, #267647);
+    color: #ffffff;
+    border-radius: 16px;
+    margin-bottom: 24px;
+}
+
+.ch-banner h1 {
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.ch-banner p {
+    margin: 0;
+    color: #e0eee4;
+}
+
+.ch-banner-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+/* BUTTONS */
+
+.ch-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.ch-primary {
+    background: #267647;
+    color: #ffffff;
+}
+
+.ch-primary:hover {
+    background: #185b35;
+    color: #ffffff;
+}
+
+.ch-light {
+    background: #ffffff;
+    color: #267647;
+}
+
+.ch-light:hover {
+    background: #e5f3e9;
+    color: #123d29;
+}
+
+.ch-light-outline {
+    border-color: #b8d8c3;
+    color: #ffffff;
+}
+
+.ch-light-outline:hover {
+    background: #ffffff;
+    color: #267647;
+}
+
+/* CARDS */
+
+.ch-card {
+    background: #ffffff;
+    border: 1px solid var(--ch-border);
+    border-radius: 14px;
+    padding: 22px;
+}
+
+.ch-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 26px;
+}
+
+.ch-stat {
+    text-decoration: none;
+    color: var(--ch-dark);
+    transition: 0.2s;
+}
+
+.ch-stat > i {
+    color: var(--ch-primary);
+    font-size: 24px;
+}
+
+.ch-stat p {
+    margin: 12px 0 5px;
+    font-size: 14px;
+    color: var(--ch-muted);
+}
+
+.ch-stat h2 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--ch-primary);
+    margin: 0;
+}
+
+/* MAIN LAYOUT */
+
+.ch-main-grid {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.ch-profile-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
+/* PROFILE */
+
+.ch-profile {
+    padding: 0 22px 24px;
+    overflow: hidden;
+    text-align: center;
+}
+
+.ch-profile-cover {
+    height: 100px;
+    margin: 0 -22px;
+    background: linear-gradient(120deg, #123d29, #75ab87);
+}
+
+.ch-profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100px;
+    height: 100px;
+    background: #e5f3e9;
+    border: 5px solid #ffffff;
+    border-radius: 50%;
+    overflow: hidden;
+    margin: -50px auto 15px;
+    position: relative;
+}
+
+.ch-profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ch-profile-avatar i {
+    font-size: 44px;
+    color: #267647;
+}
+
+.ch-profile h2 {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--ch-dark);
+    overflow-wrap: anywhere;
+    margin-bottom: 10px;
+}
+
+.ch-role,
+.ch-visible,
+.ch-hidden {
+    display: table;
+    margin: 8px auto;
+    border-radius: 20px;
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+.ch-role,
+.ch-visible {
+    background: #e5f3e9;
+    color: #267647;
+}
+
+.ch-hidden {
+    background: #fff3d6;
+    color: #946500;
+}
+
+.ch-location,
+.ch-bio {
+    color: var(--ch-muted);
+    font-size: 14px;
+    margin: 16px 0;
+    overflow-wrap: anywhere;
+}
+
+.ch-profile .ch-btn {
+    width: 100%;
+    margin-top: 8px;
+}
+
+/* LOCATION */
+
+.ch-location-card h3 {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ch-dark);
+    margin-bottom: 18px;
+}
+
+.ch-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #edf0ed;
+    padding: 12px 0;
+    font-size: 13px;
+}
+
+.ch-info-row span {
+    color: var(--ch-muted);
+}
+
+.ch-info-row strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.ch-privacy-note {
+    color: var(--ch-muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 16px 0 0;
+}
+
+/* COMMUNITY FEATURES */
+
+.ch-section-heading {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--ch-dark);
+    margin: 0 0 18px;
+}
+
+.ch-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.ch-feature {
+    color: var(--ch-dark);
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.ch-feature:hover,
+.ch-stat:hover {
+    border-color: #83b598;
+    box-shadow: 0 5px 16px rgba(18, 61, 41, 0.08);
+    color: var(--ch-dark);
+    transform: translateY(-2px);
+}
+
+.ch-feature-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #e5f3e9;
+    color: #267647;
+    font-size: 23px;
+    margin-bottom: 18px;
+}
+
+.ch-feature h3 {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.ch-feature p {
+    font-size: 14px;
+    color: var(--ch-muted);
+    line-height: 1.6;
+    margin: 0;
+}
+
+.ch-notice {
+    background: #fff5dc;
+    border: 1px solid #f2e3b9;
+    color: #80621c;
+    padding: 16px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    line-height: 1.6;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+
+    .ch-main-grid {
+        grid-template-columns: 240px minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .ch-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ch-feature-grid {
+        gap: 12px;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .ch-banner {
+        padding: 22px;
+    }
+
+    .ch-banner h1 {
+        font-size: 24px;
+    }
+
+    .ch-main-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ch-feature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 480px) {
+
+    .ch-feature-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ch-card {
+        padding: 16px;
+    }
+
+    .ch-profile {
+        padding: 0 16px 20px;
+    }
+
+    .ch-profile-cover {
+        margin: 0 -16px;
+    }
+
+    .ch-banner-actions {
+        width: 100%;
+    }
+
+    .ch-banner-actions .ch-btn {
+        width: 100%;
+    }
+}

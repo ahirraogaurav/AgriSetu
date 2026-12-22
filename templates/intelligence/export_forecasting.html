@@ -1,0 +1,291 @@
+{% extends "intelligence/export_base.html" %}
+
+{% block title %}Crop Export Forecasting | AgriSetu{% endblock %}
+
+{% block content %}
+
+<div class="price-page export-page">
+
+    <div class="price-banner">
+
+        <div>
+
+            <h1>
+                <i class="bi bi-globe2"></i>
+                Crop Export Forecasting
+            </h1>
+
+            <p>
+                Explore India's historical agricultural exports
+                and experimental annual forecasts.
+            </p>
+
+        </div>
+
+        <a href="{% url 'intelligence:export_history' %}"
+           class="price-btn-light">
+
+            <i class="bi bi-clock-history"></i>
+            My History
+
+        </a>
+
+    </div>
+
+    <div class="price-layout">
+
+        <section class="price-card">
+
+            <h3>Export Forecast Details</h3>
+
+            <p class="price-muted">
+
+                Select a commodity and forecast year.
+
+            </p>
+
+            {% if form %}
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+
+                    <div class="price-error">
+                        {{ form.non_field_errors }}
+                    </div>
+
+                {% endif %}
+
+                <div class="price-grid">
+
+                    <div class="price-field">
+
+                        <label>Country</label>
+
+                        <div class="price-static-field">
+                            India
+                        </div>
+
+                    </div>
+
+                    <div class="price-field">
+
+                        <label>Data Frequency</label>
+
+                        <div class="price-static-field">
+                            Annual
+                        </div>
+
+                    </div>
+
+                    {% for field in form %}
+
+                    <div class="price-field">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.errors %}
+
+                            <div class="price-field-error">
+                                {{ field.errors }}
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <button type="submit"
+                        class="price-btn-primary">
+
+                    <i class="bi bi-graph-up-arrow"></i>
+                    Generate Export Forecast
+
+                </button>
+
+            </form>
+
+            {% else %}
+
+            <div class="price-error">
+                Export forecasting is currently unavailable.
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        <aside>
+
+            <section class="price-card">
+
+                <h3>
+                    <i class="bi bi-database"></i>
+                    Dataset Information
+                </h3>
+
+                <div class="price-info-row">
+
+                    <span>Data source</span>
+
+                    <strong>{{ config.source|default:"FAOSTAT" }}</strong>
+
+                </div>
+
+                <div class="price-info-row">
+
+                    <span>Historical period</span>
+
+                    <strong>
+
+                        {{ config.first_data_year }} -
+
+                        {{ config.latest_data_year }}
+
+                    </strong>
+
+                </div>
+
+                <div class="price-info-row">
+
+                    <span>Supported commodities</span>
+
+                    <strong>
+                        {{ config.supported_commodities|length }}
+                    </strong>
+
+                </div>
+
+                <div class="price-info-row">
+
+                    <span>Historical records</span>
+
+                    <strong>{{ config.historical_records }}</strong>
+
+                </div>
+
+                <div class="price-info-row">
+
+                    <span>Saved forecasts</span>
+
+                    <strong>{{ config.forecast_records }}</strong>
+
+                </div>
+
+                <div class="price-info-row">
+
+                    <span>Measurement unit</span>
+
+                    <strong>Metric tonnes</strong>
+
+                </div>
+
+            </section>
+
+            <section class="price-card price-warning">
+
+                <h3>Model Limitations</h3>
+
+                <span class="price-status">
+                    Research Prototype
+                </span>
+
+                <p class="mt-3">
+
+                    These forecasts estimate national export
+                    quantities, not domestic crop demand.
+
+                </p>
+
+                <p>
+
+                    The model has limited forecasting reliability
+                    and does not provide planting or selling advice.
+
+                </p>
+
+            </section>
+
+        </aside>
+
+    </div>
+
+    {% if config.performance %}
+
+    <section class="price-card">
+
+        <h3>Historical Model Evaluation</h3>
+
+        <p class="price-muted">
+
+            Combined evaluation across the tested commodities.
+
+        </p>
+
+        <div class="table-responsive">
+
+            <table class="price-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Forecast Horizon</th>
+
+                        <th>MAE (tonnes)</th>
+
+                        <th>RMSE (tonnes)</th>
+
+                        <th>R²</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for row in config.performance %}
+
+                    <tr>
+
+                        <td>{{ row.horizon_label }}</td>
+
+                        <td>{{ row.MAE|floatformat:2 }}</td>
+
+                        <td>{{ row.RMSE|floatformat:2 }}</td>
+
+                        <td>{{ row.R2|floatformat:4 }}</td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="price-warning-box mt-3">
+
+            Low and negative R² scores indicate that the
+            experimental models have weak predictive performance.
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

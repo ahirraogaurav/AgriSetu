@@ -1,0 +1,548 @@
+{% extends "administration/base.html" %}
+
+{% block title %}
+Feedback Management | AgriSetu
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="mb-4">
+
+        <h2 class="fw-bold">
+
+            <i class="bi bi-chat-square-heart me-2"></i>
+
+            Feedback Management
+
+        </h2>
+
+        <p class="text-muted">
+
+            Review user experiences, platform ratings and suggestions.
+
+        </p>
+
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+
+            <div class="card rounded-4 p-3 h-100">
+
+                <i class="bi bi-chat-square-text text-success fs-3"></i>
+
+                <p class="text-muted mt-3 mb-1">Total Feedback</p>
+
+                <h3 class="fw-bold mb-0">{{ total_feedback }}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-lg-3">
+
+            <div class="card rounded-4 p-3 h-100">
+
+                <i class="bi bi-clock-history text-warning fs-3"></i>
+
+                <p class="text-muted mt-3 mb-1">Awaiting Review</p>
+
+                <h3 class="fw-bold mb-0">{{ pending_feedback }}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-lg-3">
+
+            <div class="card rounded-4 p-3 h-100">
+
+                <i class="bi bi-check-circle text-success fs-3"></i>
+
+                <p class="text-muted mt-3 mb-1">Reviewed</p>
+
+                <h3 class="fw-bold mb-0">{{ reviewed_feedback }}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-lg-3">
+
+            <div class="card rounded-4 p-3 h-100">
+
+                <i class="bi bi-lightbulb text-warning fs-3"></i>
+
+                <p class="text-muted mt-3 mb-1">Suggestions</p>
+
+                <h3 class="fw-bold mb-0">{{ suggestions }}</h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-4">
+
+            <div class="card rounded-4 p-4 h-100 text-center">
+
+                <h5>Average Platform Rating</h5>
+
+                {% if rated_count %}
+
+                <div class="display-4 fw-bold text-success mt-3">
+
+                    {{ average_rating|floatformat:1 }}
+
+                    <span class="fs-5 text-muted">/5</span>
+
+                </div>
+
+                <div class="text-warning fs-3">
+
+                    <i class="bi bi-star-fill"></i>
+
+                </div>
+
+                <p class="text-muted mt-2">
+
+                    Based on {{ rated_count }} submitted ratings
+
+                </p>
+
+                {% else %}
+
+                <i class="bi bi-star text-warning display-5 my-4"></i>
+
+                <p class="text-muted">
+
+                    No ratings received yet.
+
+                </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-8">
+
+            <div class="card rounded-4 p-4 h-100">
+
+                <h5 class="mb-4">Rating Distribution</h5>
+
+                {% for row in rating_distribution %}
+
+                <div class="d-flex align-items-center gap-3 mb-3">
+
+                    <span class="text-nowrap">
+
+                        {{ row.rating }}
+
+                        <i class="bi bi-star-fill text-warning"></i>
+
+                    </span>
+
+                    <div class="progress flex-grow-1"
+                         role="progressbar"
+                         aria-label="{{ row.rating }} star rating share"
+                         aria-valuenow="{{ row.percentage }}"
+                         aria-valuemin="0"
+                         aria-valuemax="100"
+                         style="height: 12px;">
+
+                        <div class="progress-bar bg-success"
+                             style="width: {{ row.percentage }}%;">
+
+                        </div>
+
+                    </div>
+
+                    <small class="text-muted text-nowrap">
+
+                        {{ row.count }} ({{ row.percentage }}%)
+
+                    </small>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card rounded-4 p-4">
+
+        <h5 class="mb-4">
+
+            User Feedback
+
+        </h5>
+
+        <form data-partial-form="true" method="GET" class="row g-3 mb-4">
+
+            <div class="col-12 col-lg-3">
+
+                <label for="feedback-search" class="form-label">
+
+                    Search
+
+                </label>
+
+                <input type="search"
+                       id="feedback-search"
+                       class="form-control"
+                       name="q"
+                       value="{{ search }}"
+                       placeholder="Search feedback">
+
+            </div>
+
+            <div class="col-md-4 col-lg-2">
+
+                <label for="feedback-status" class="form-label">
+
+                    Status
+
+                </label>
+
+                <select name="status"
+                        id="feedback-status"
+                        class="form-select">
+
+                    <option value="all">All Statuses</option>
+
+                    {% for value, label in status_choices %}
+
+                    <option value="{{ value }}"
+                        {% if selected_status == value %}selected{% endif %}>
+
+                        {{ label }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="col-md-4 col-lg-3">
+
+                <label for="feedback-category" class="form-label">
+
+                    Category
+
+                </label>
+
+                <select name="category"
+                        id="feedback-category"
+                        class="form-select">
+
+                    <option value="all">All Categories</option>
+
+                    {% for value, label in category_choices %}
+
+                    <option value="{{ value }}"
+                        {% if selected_category == value %}selected{% endif %}>
+
+                        {{ label }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="col-md-4 col-lg-2">
+
+                <label for="feedback-type" class="form-label">
+
+                    Type
+
+                </label>
+
+                <select name="type"
+                        id="feedback-type"
+                        class="form-select">
+
+                    <option value="all">All Types</option>
+
+                    {% for value, label in type_choices %}
+
+                    <option value="{{ value }}"
+                        {% if selected_type == value %}selected{% endif %}>
+
+                        {{ label }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="col-lg-2 d-flex align-items-end gap-2">
+
+                <button class="btn btn-success flex-grow-1"
+                        type="submit">
+
+                    Filter
+
+                </button>
+
+                <a href="{% url 'feedback:admin_dashboard' %}"
+                   class="btn btn-outline-secondary"
+                   aria-label="Reset filters">
+
+                    <i class="bi bi-arrow-counterclockwise"></i>
+
+                </a>
+
+            </div>
+
+        </form>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead class="table-light">
+
+                    <tr>
+
+                        <th>User</th>
+
+                        <th>Feedback</th>
+
+                        <th>Category</th>
+
+                        <th>Rating</th>
+
+                        <th>Status</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in page_obj %}
+
+                    <tr>
+
+                        <td>
+
+                            <strong>{{ item.user.username }}</strong>
+
+                            <div class="text-muted small">
+
+                                {{ item.user.get_role_display }}
+
+                            </div>
+
+                        </td>
+
+                        <td style="min-width: 200px; max-width: 400px;"
+                            class="text-break">
+
+                            <small class="text-muted">
+
+                                {{ item.feedback_number }}
+
+                            </small>
+
+                            <div class="fw-semibold">
+
+                                {{ item.subject }}
+
+                            </div>
+
+                            <details class="mt-2">
+
+                                <summary class="text-success">
+
+                                    View Message
+
+                                </summary>
+
+                                <p class="mt-2">
+
+                                    {{ item.message|linebreaksbr }}
+
+                                </p>
+
+                            </details>
+
+                            <small class="text-muted">
+
+                                {{ item.created_at|date:"d M Y" }}
+
+                            </small>
+
+                        </td>
+
+                        <td>
+
+                            {{ item.get_category_display }}
+
+                            <div class="text-muted small">
+
+                                {{ item.get_feedback_type_display }}
+
+                            </div>
+
+                        </td>
+
+                        <td class="text-nowrap">
+
+                            {% if item.rating %}
+
+                            <i class="bi bi-star-fill text-warning"></i>
+
+                            {{ item.rating }}/5
+
+                            {% else %}
+
+                            <small class="text-muted">
+
+                                Not rated
+
+                            </small>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if item.status == "reviewed" %}
+
+                            <span class="badge bg-success">
+
+                                Reviewed
+
+                            </span>
+
+                            {% else %}
+
+                            <span class="badge bg-warning text-dark">
+
+                                Submitted
+
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {% if item.status == "submitted" %}
+
+                            <form method="POST"
+                                  action="{% url 'feedback:admin_review' item.reference %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-success">
+
+                                    Mark Reviewed
+
+                                </button>
+
+                            </form>
+
+                            {% else %}
+
+                            <small class="text-muted">
+
+                                {{ item.reviewed_at|date:"d M Y" }}
+
+                            </small>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="6"
+                            class="text-center text-muted py-5">
+
+                            No feedback found.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% if page_obj.has_other_pages %}
+
+        <div class="d-flex justify-content-center align-items-center gap-3 mt-4">
+
+            {% if page_obj.has_previous %}
+
+            <a data-partial-link="true" class="btn btn-sm btn-outline-success"
+               href="?q={{ search|urlencode }}&amp;status={{ selected_status|urlencode }}&amp;category={{ selected_category|urlencode }}&amp;type={{ selected_type|urlencode }}&amp;page={{ page_obj.previous_page_number }}">
+
+                Previous
+
+            </a>
+
+            {% endif %}
+
+            <small class="text-muted">
+
+                Page {{ page_obj.number }} of
+                {{ page_obj.paginator.num_pages }}
+
+            </small>
+
+            {% if page_obj.has_next %}
+
+            <a data-partial-link="true" class="btn btn-sm btn-outline-success"
+               href="?q={{ search|urlencode }}&amp;status={{ selected_status|urlencode }}&amp;category={{ selected_category|urlencode }}&amp;type={{ selected_type|urlencode }}&amp;page={{ page_obj.next_page_number }}">
+
+                Next
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

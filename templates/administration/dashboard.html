@@ -1,0 +1,269 @@
+{% extends "administration/base.html" %}
+
+{% block title %}
+Admin Dashboard | AgriSetu
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-page">
+
+    <!-- ADMIN BANNER -->
+
+    <div class="admin-banner">
+
+        <div>
+
+            <h1>
+
+                <i class="bi bi-shield-check"></i>
+
+                AgriSetu Administration
+
+            </h1>
+
+            <p>
+
+                Monitor users, marketplace activities,
+                community interactions and AI usage.
+
+            </p>
+
+        </div>
+
+        <div class="admin-banner-badge">
+
+            <i class="bi bi-person-check-fill"></i>
+
+            Administrator
+
+        </div>
+
+    </div>
+
+
+    <!-- USER STATISTICS -->
+
+    <section class="admin-section">
+
+        <h2 class="admin-section-title">
+
+            <i class="bi bi-people"></i>
+
+            User Overview
+
+        </h2>
+
+        <div class="admin-stat-grid">
+
+            {% for item in user_statistics %}
+
+            <div class="admin-card admin-stat-card">
+
+                <div class="admin-stat-icon">
+
+                    <i class="bi {{ item.icon }}"></i>
+
+                </div>
+
+                <p>{{ item.label }}</p>
+
+                <h2>{{ item.value }}</h2>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+
+    <!-- ACCOUNT STATUS -->
+
+    <div class="admin-status-grid">
+
+        <div class="admin-card admin-account-status">
+
+            <div class="admin-status-icon active">
+
+                <i class="bi bi-person-check"></i>
+
+            </div>
+
+            <div>
+
+                <p>Active Accounts</p>
+
+                <h2>{{ active_users }}</h2>
+
+            </div>
+
+        </div>
+
+        <div class="admin-card admin-account-status">
+
+            <div class="admin-status-icon inactive">
+
+                <i class="bi bi-person-x"></i>
+
+            </div>
+
+            <div>
+
+                <p>Inactive Accounts</p>
+
+                <h2>{{ inactive_users }}</h2>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- PLATFORM OVERVIEW -->
+
+    <div class="admin-overview-grid">
+
+        <!-- MARKETPLACE -->
+
+        <section class="admin-card admin-overview-card">
+
+            <div class="admin-overview-heading">
+
+                <div class="admin-section-icon">
+
+                    <i class="bi bi-shop"></i>
+
+                </div>
+
+                <h2>Marketplace Overview</h2>
+
+            </div>
+
+            {% for item in marketplace_statistics %}
+
+            <div class="admin-info-row">
+
+                <span>{{ item.label }}</span>
+
+                <strong>{{ item.value }}</strong>
+
+            </div>
+
+            {% endfor %}
+
+        </section>
+
+
+        <!-- COMMUNITY -->
+
+        <section class="admin-card admin-overview-card">
+
+            <div class="admin-overview-heading">
+
+                <div class="admin-section-icon">
+
+                    <i class="bi bi-people-fill"></i>
+
+                </div>
+
+                <h2>Community Overview</h2>
+
+            </div>
+
+            {% for item in community_statistics %}
+
+            <div class="admin-info-row">
+
+                <span>{{ item.label }}</span>
+
+                <strong>{{ item.value }}</strong>
+
+            </div>
+
+            {% endfor %}
+
+        </section>
+
+
+        <!-- AI ASSISTANT -->
+
+        <section class="admin-card admin-overview-card">
+
+            <div class="admin-overview-heading">
+
+                <div class="admin-section-icon">
+
+                    <i class="bi bi-robot"></i>
+
+                </div>
+
+                <h2>AI Assistant Overview</h2>
+
+            </div>
+
+            {% for item in ai_statistics %}
+
+            <div class="admin-info-row">
+
+                <span>{{ item.label }}</span>
+
+                <strong>{{ item.value }}</strong>
+
+            </div>
+
+            {% endfor %}
+
+            <div class="admin-privacy-notice">
+
+                <i class="bi bi-shield-lock"></i>
+
+                AI usage is monitored without displaying
+                private conversation contents.
+
+            </div>
+
+        </section>
+
+
+        <!-- ADMINISTRATION TOOLS -->
+
+        <section class="admin-card admin-overview-card">
+
+            <div class="admin-overview-heading">
+
+                <div class="admin-section-icon">
+
+                    <i class="bi bi-database"></i>
+
+                </div>
+
+                <h2>Administration Tools</h2>
+
+            </div>
+
+            <p class="admin-tools-description">
+
+                Access the existing Django administration
+                interface to manage database records.
+
+            </p>
+
+            <a href="{% url 'admin:index' %}"
+               class="admin-primary-btn">
+
+                <i class="bi bi-box-arrow-up-right"></i>
+
+                Open Django Administration
+
+            </a>
+
+        </section>
+
+    </div>
+
+</div>
+
+{% endblock %}

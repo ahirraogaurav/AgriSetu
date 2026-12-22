@@ -1,0 +1,210 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static %}
+
+{% block title %}
+Fertilizer Analysis Result | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/fertilizer.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="fertilizer-page">
+    {% include "components/ai_disclaimer_notice.html" %}
+    <section class="fertilizer-banner">
+
+        <div>
+
+            <h2>Fertilizer Analysis Result</h2>
+
+            <p>
+                Review the predicted fertilizer categories
+                for your submitted parameters.
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <a href="{% url 'intelligence:fertilizer_recommendation' %}" class="btn btn-light">
+
+                    <i class="bi bi-plus-circle"></i>
+                    New Analysis
+
+                </a>
+
+                <a href="{% url 'intelligence:fertilizer_history' %}" class="btn btn-outline-light">
+
+                    <i class="bi bi-clock-history"></i>
+                    History
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <i class="bi bi-clipboard-check fertilizer-banner-icon"></i>
+
+    </section>
+
+    <!-- Primary prediction -->
+
+    <section class="fertilizer-result-card mb-4">
+
+        <div class="fertilizer-result-icon">
+
+            <i class="bi bi-droplet-half"></i>
+
+        </div>
+
+        <span class="text-muted">
+
+            Top Predicted Fertilizer Category
+
+        </span>
+
+        <h1>{{ prediction.recommended_fertilizer }}</h1>
+
+        <div class="fertilizer-confidence">
+
+            Model Confidence: {{ confidence_percent }}%
+
+        </div>
+
+        <progress class="fertilizer-progress" value="{{ confidence_percent|floatformat:'2u' }}" max="100">
+        </progress>
+
+        <div class="fertilizer-notice mt-4">
+
+            This experimental prediction is not a fertilizer
+            prescription or application quantity.
+
+        </div>
+
+    </section>
+
+    <!-- Crop and soil summary -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+
+            <div class="fertilizer-stat">
+
+                <i class="bi bi-flower1"></i>
+
+                <span>Crop Type</span>
+
+                <h4>{{ prediction.crop_type }}</h4>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="fertilizer-stat">
+
+                <i class="bi bi-layers"></i>
+
+                <span>Soil Type</span>
+
+                <h4>{{ prediction.soil_type }}</h4>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="fertilizer-stat">
+
+                <i class="bi bi-calendar3"></i>
+
+                <span>Analysis Date</span>
+
+                <h4>{{ prediction.created_at|date:"d M Y" }}</h4>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Alternative predictions -->
+
+        <div class="col-lg-6">
+
+            <section class="fertilizer-panel">
+
+                <h4>Top 3 Predictions</h4>
+
+                {% for item in top_predictions %}
+
+                <div class="fertilizer-prediction-item">
+
+                    <div class="d-flex
+                                justify-content-between
+                                align-items-center mb-2">
+
+                        <strong>{{ item.fertilizer }}</strong>
+
+                        <strong class="fertilizer-score">
+
+                            {{ item.percentage }}%
+
+                        </strong>
+
+                    </div>
+
+                    <progress class="fertilizer-progress" value="{{ item.percentage|floatformat:'2u' }}" max="100">
+                    </progress>
+
+                </div>
+
+                {% endfor %}
+
+                <div class="fertilizer-notice mt-3">
+
+                    Model confidence is not proof that a
+                    fertilizer is suitable for your farm.
+
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- Submitted parameters -->
+
+        <div class="col-lg-6">
+
+            <section class="fertilizer-panel">
+
+                <h4>Submitted Parameters</h4>
+
+                {% for name, value in readings %}
+
+                <div class="fertilizer-info-row">
+
+                    <span>{{ name }}</span>
+
+                    <strong>{{ value }}</strong>
+
+                </div>
+
+                {% endfor %}
+
+            </section>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

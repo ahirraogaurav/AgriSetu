@@ -1,0 +1,34 @@
+<div class="market-card-rating">
+
+    {% if rated_item.visible_review_count %}
+
+    <i class="bi bi-star-fill rating-star"
+       aria-hidden="true"></i>
+
+    <strong>
+
+        {{ rated_item.visible_average_rating|floatformat:1 }}/5
+
+    </strong>
+
+    <span class="rating-review-count">
+
+        ({{ rated_item.visible_review_count }}
+        review{{ rated_item.visible_review_count|pluralize }})
+
+    </span>
+
+    {% else %}
+
+    <i class="bi bi-star"
+       aria-hidden="true"></i>
+
+    <span class="rating-no-reviews">
+
+        No reviews yet
+
+    </span>
+
+    {% endif %}
+
+</div>

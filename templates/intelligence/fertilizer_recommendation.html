@@ -1,0 +1,260 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static %}
+
+{% block title %}
+Fertilizer Recommendation | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/fertilizer.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="fertilizer-page">
+
+    <!-- Page banner -->
+
+    <section class="fertilizer-banner">
+
+        <div>
+
+            <h2>AI Fertilizer Recommendation</h2>
+
+            <p>
+                Explore fertilizer categories using soil,
+                environmental and crop parameters.
+            </p>
+
+            <a href="{% url 'intelligence:fertilizer_history' %}"
+               class="btn btn-outline-light">
+
+                <i class="bi bi-clock-history"></i>
+                Recommendation History
+
+            </a>
+
+        </div>
+
+        <i class="bi bi-droplet-half fertilizer-banner-icon"></i>
+
+    </section>
+
+    <div class="row g-4">
+
+        <!-- Input form -->
+
+        <div class="col-lg-8">
+
+            <section class="fertilizer-panel">
+
+                <h4>Enter Farm Parameters</h4>
+
+                <div class="fertilizer-notice mb-4">
+
+                    Research demonstration only.
+                    Measurement units are not yet verified.
+                    Enter values matching the original dataset scale.
+
+                </div>
+
+                <form method="POST">
+
+                    {% csrf_token %}
+
+                    {{ form.non_field_errors }}
+
+                    <div class="row g-3">
+
+                        {% for field in form %}
+
+                        {% if field.name == "temperature" %}
+
+                        <div class="col-12">
+
+                            <h5 class="fertilizer-section-title">
+
+                                <i class="bi bi-cloud-sun"></i>
+                                Environmental Parameters
+
+                            </h5>
+
+                        </div>
+
+                        {% elif field.name == "nitrogen" %}
+
+                        <div class="col-12">
+
+                            <h5 class="fertilizer-section-title">
+
+                                <i class="bi bi-moisture"></i>
+                                Soil Nutrients
+
+                            </h5>
+
+                        </div>
+
+                        {% elif field.name == "soil_type" %}
+
+                        <div class="col-12">
+
+                            <h5 class="fertilizer-section-title">
+
+                                <i class="bi bi-flower1"></i>
+                                Crop and Soil Information
+
+                            </h5>
+
+                        </div>
+
+                        {% endif %}
+
+                        <div class="
+                            {% if field.name == 'soil_type' or field.name == 'crop_type' %}
+                                col-md-6
+                            {% else %}
+                                col-md-4
+                            {% endif %}
+                        ">
+
+                            <label for="{{ field.id_for_label }}"
+                                   class="form-label">
+
+                                {{ field.label }}
+
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.help_text %}
+
+                            <div class="form-text">
+
+                                {{ field.help_text }}
+
+                            </div>
+
+                            {% endif %}
+
+                            <div class="text-danger small">
+
+                                {{ field.errors }}
+
+                            </div>
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+
+                        <button type="submit"
+                                class="fertilizer-primary-btn">
+
+                            <i class="bi bi-cpu"></i>
+                            Analyze Fertilizer Options
+
+                        </button>
+
+                        <a href="{% url 'intelligence:fertilizer_recommendation' %}"
+                           class="btn btn-outline-secondary">
+
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                            Reset
+
+                        </a>
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        </div>
+
+        <!-- Information cards -->
+
+        <div class="col-lg-4">
+
+            <section class="fertilizer-panel mb-4">
+
+                <h5>Model Information</h5>
+
+                <div class="fertilizer-info-row">
+
+                    <span>Algorithm</span>
+
+                    <strong>Random Forest</strong>
+
+                </div>
+
+                <div class="fertilizer-info-row">
+
+                    <span>Dataset records</span>
+
+                    <strong>{{ dataset_records }}</strong>
+
+                </div>
+
+                <div class="fertilizer-info-row">
+
+                    <span>Supported crops</span>
+
+                    <strong>11</strong>
+
+                </div>
+
+                <div class="fertilizer-info-row">
+
+                    <span>Soil types</span>
+
+                    <strong>5</strong>
+
+                </div>
+
+                <div class="fertilizer-info-row">
+
+                    <span>Fertilizer categories</span>
+
+                    <strong>7</strong>
+
+                </div>
+
+            </section>
+
+            <section class="fertilizer-panel">
+
+                <h5>Supported Fertilizers</h5>
+
+                <div class="fertilizer-tags">
+
+                    <span>Urea</span>
+                    <span>DAP</span>
+                    <span>10-26-26</span>
+                    <span>14-35-14</span>
+                    <span>17-17-17</span>
+                    <span>20-20</span>
+                    <span>28-28</span>
+
+                </div>
+
+                <div class="fertilizer-notice mt-4">
+
+                    Consult an agricultural expert and use a
+                    verified soil test before selecting or
+                    applying any fertilizer.
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

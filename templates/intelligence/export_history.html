@@ -1,0 +1,206 @@
+{% extends "intelligence/export_base.html" %}
+
+{% block title %}Export Forecast History | AgriSetu{% endblock %}
+
+{% block content %}
+
+<div class="price-page export-page">
+
+    <div class="price-banner">
+
+        <div>
+
+            <h1>Export Forecast History</h1>
+
+            <p>View and manage your saved export forecasts.</p>
+
+        </div>
+
+        <a href="{% url 'intelligence:export_forecasting' %}"
+           class="price-btn-light">
+
+            <i class="bi bi-plus-lg"></i>
+            New Forecast
+
+        </a>
+
+    </div>
+
+    <section class="price-card">
+
+        <h3>Total Forecasts: {{ total_forecasts }}</h3>
+
+        {% if forecasts %}
+
+        <div class="table-responsive">
+
+            <table class="price-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Commodity</th>
+
+                        <th>Forecast Year</th>
+
+                        <th>Observed Exports (t)</th>
+
+                        <th>Estimated Exports (t)</th>
+
+                        <th>Method</th>
+
+                        <th>Change</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for forecast in forecasts %}
+
+                    <tr>
+
+                        <td>
+
+                            <strong>{{ forecast.commodity_name }}</strong>
+
+                            <small class="price-muted d-block">
+
+                                {{ forecast.created_at|date:"d M Y" }}
+
+                            </small>
+
+                        </td>
+
+                        <td>{{ forecast.forecast_year }}</td>
+
+                        <td>
+
+                            {{ forecast.last_observed_exports_tonnes|floatformat:2 }}
+
+                        </td>
+
+                        <td>
+
+                            {{ forecast.predicted_exports_tonnes|floatformat:2 }}
+
+                        </td>
+
+                        <td>{{ forecast.method_name }}</td>
+
+                        <td>
+
+                            {{ forecast.expected_change_percent|floatformat:2 }}%
+
+                        </td>
+
+                        <td>
+
+                            <div class="price-actions">
+
+                                <a href="{% url 'intelligence:export_result' forecast.pk %}"
+                                   class="price-btn-view"
+                                   title="View forecast"
+                                   aria-label="View forecast">
+
+                                    <i class="bi bi-eye"></i>
+
+                                </a>
+
+                                <form method="post"
+                                      class="export-delete-form"
+                                      action="{% url 'intelligence:delete_export_forecast' forecast.pk %}">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="price-btn-delete"
+                                            title="Delete forecast"
+                                            aria-label="Delete forecast">
+
+                                        <i class="bi bi-trash"></i>
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% if page_obj.has_other_pages %}
+
+        <div class="price-pagination">
+
+            {% if page_obj.has_previous %}
+
+            <a data-partial-link="true" href="?page={{ page_obj.previous_page_number }}">
+
+                Previous
+
+            </a>
+
+            {% endif %}
+
+            <span>
+
+                Page {{ page_obj.number }}
+
+                of {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+            <a data-partial-link="true" href="?page={{ page_obj.next_page_number }}">
+
+                Next
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+        {% else %}
+
+        <div class="price-empty">
+
+            <i class="bi bi-globe2"></i>
+
+            <h3>No Export Forecasts Yet</h3>
+
+            <p>Generate your first experimental export forecast.</p>
+
+            <a href="{% url 'intelligence:export_forecasting' %}"
+               class="price-btn-primary">
+
+                Generate Forecast
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

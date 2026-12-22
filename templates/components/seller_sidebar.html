@@ -1,0 +1,177 @@
+<aside class="dashboard-sidebar" id="farmerSidebar" data-dashboard-sidebar>
+
+    <a href="{% url 'core:home' %}" class="sidebar-brand">
+
+        <i class="bi bi-flower1"></i>
+
+        AgriSetu
+
+    </a>
+
+
+    <!-- MAIN MENU -->
+
+    <div class="sidebar-label">MAIN MENU</div>
+
+    <a href="{% url 'sellers:dashboard' %}" class="sidebar-link {% if seller_dashboard_active %}active{% endif %}">
+
+        <i class="bi bi-grid"></i>
+
+        Dashboard
+
+    </a>
+
+
+    <!-- PRODUCT MANAGEMENT -->
+
+    <div class="sidebar-label">PRODUCT MANAGEMENT</div>
+
+    <a href="{% url 'sellers:my_products' %}" class="sidebar-link {% if my_products_active %}active{% endif %}">
+
+        <i class="bi bi-box-seam"></i>
+
+        My Products
+
+    </a>
+
+    <a href="{% url 'sellers:add_product' %}" class="sidebar-link {% if add_product_active %}active{% endif %}">
+
+        <i class="bi bi-plus-circle"></i>
+
+        Add Product
+
+    </a>
+
+    <a href="{% url 'sellers:inventory' %}" class="sidebar-link {% if inventory_active %}active{% endif %}">
+
+        <i class="bi bi-boxes"></i>
+
+        Inventory Management
+
+    </a>
+
+    <div class="sidebar-label">ORDER MANAGEMENT</div>
+
+    <a href="{% url 'sellers:product_orders' %}" class="sidebar-link {% if product_orders_active %}active{% endif %}">
+
+        <i class="bi bi-bag-check"></i>
+
+        Product Orders
+
+    </a>
+
+    <a href="{% url 'sellers:sales_reports' %}" data-partial-link="true"
+        class="sidebar-link {% if sales_reports_active %}active{% endif %}">
+
+        <i class="bi bi-bar-chart-line"></i>
+
+        <span>Sales Reports</span>
+
+    </a>
+
+
+    <!-- AI BUSINESS TOOLS -->
+
+    <div class="sidebar-label">AI BUSINESS TOOLS</div>
+
+    <a href="{% url 'sellers:demand_forecasting' %}" data-partial-link="true"
+        class="sidebar-link {% if demand_forecasting_active %}active{% endif %}">
+
+        <i class="bi bi-graph-up-arrow"></i>
+
+        <span>Demand Forecasting</span>
+
+    </a>
+
+    <a href="{% url 'sellers:product_recommendations' %}" data-partial-link="true"
+        class="sidebar-link {% if product_recommendations_active %}active{% endif %}">
+
+        <i class="bi bi-lightbulb"></i>
+
+        <span>Product Recommendations</span>
+
+    </a>
+
+    <!-- CONNECT -->
+
+    <div class="sidebar-label">CONNECT</div>
+
+    <a href="{% url 'community:home' %}"
+        class="sidebar-link {% if community_active and not messages_active %}active{% endif %}">
+
+        <i class="bi bi-people"></i>
+
+        Community
+
+
+    </a>
+    {% include "components/assistant_sidebar_link.html" %}
+    {% include "components/community_messages_link.html" %}
+
+
+    <!-- ACCOUNT -->
+
+    <div class="sidebar-label">ACCOUNT</div>
+    <a href="{% url 'accounts:personal_profile' %}"
+        class="sidebar-link {% if personal_profile_active %}active{% endif %}">
+
+        <i class="bi bi-person-circle"></i>
+
+        My Profile
+
+    </a>
+    <a href="{% url 'sellers:profile' %}" class="sidebar-link {% if seller_profile_active %}active{% endif %}">
+
+        <i class="bi bi-shop"></i>
+
+        Business Profile
+
+    </a>
+
+    <a href="{% url 'sellers:settings' %}" data-partial-link="true"
+        class="sidebar-link {% if settings_active %}active{% endif %}">
+
+        <i class="bi bi-gear"></i>
+
+        <span>Settings</span>
+
+    </a>
+
+
+    <a href="{% url 'core:home' %}" data-full-navigation="true" class="sidebar-link">
+
+        <i class="bi bi-house"></i>
+
+        Visit Website
+
+    </a>
+    <a href="{% url 'support:dashboard' %}" class="sidebar-link {% if support_active %}active{% endif %}">
+
+        <i class="bi bi-headset"></i>
+
+        <span>Help & Support</span>
+
+    </a>
+    <a href="{% url 'feedback:dashboard' %}" class="sidebar-link {% if feedback_active %}active{% endif %}">
+
+        <i class="bi bi-chat-square-heart"></i>
+
+        <span>Feedback & Suggestions</span>
+
+    </a>
+
+    <form method="POST" action="{% url 'accounts:logout' %}">
+
+        {% csrf_token %}
+
+        <button type="submit" class="sidebar-link sidebar-logout">
+
+            <i class="bi bi-box-arrow-right"></i>
+
+            Logout
+
+        </button>
+
+    </form>
+
+</aside>

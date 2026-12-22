@@ -1,0 +1,705 @@
+{% extends "layouts/seller_base.html" %}
+{% load static l10n %}
+
+{% block title %}
+Sales Analytics | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/seller_sales.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="seller-page">
+
+    <!-- Header -->
+
+    <div class="seller-header">
+
+        <div>
+
+            <h1>
+
+                <i class="bi bi-bar-chart-line me-2"></i>
+
+                Sales Analytics
+
+            </h1>
+
+            <p>
+
+                Track product orders and business performance.
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'sellers:product_orders' %}" data-partial-link="true" class="btn btn-outline-success">
+
+            <i class="bi bi-bag-check me-1"></i>
+
+            View Orders
+
+        </a>
+
+    </div>
+
+    <!-- Date Filters -->
+
+    <div class="seller-card mb-4">
+
+        <h5 class="mb-3">
+
+            <i class="bi bi-calendar-range me-2"></i>
+
+            Report Period
+
+        </h5>
+
+        <form method="get" data-partial-form="true">
+
+            <div class="row g-3 align-items-end">
+
+                {% for field in filter_form %}
+
+                <div class="col-md-4">
+
+                    <label for="{{ field.id_for_label }}" class="form-label">
+
+                        {{ field.label }}
+
+                    </label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+
+                    <div class="text-danger small mt-2">
+
+                        {{ error }}
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% endfor %}
+
+                <div class="col-md-4">
+
+                    <div class="d-flex flex-wrap gap-2">
+
+                        <button type="submit" class="btn btn-success seller-button">
+
+                            <i class="bi bi-funnel me-1"></i>
+
+                            Apply Filters
+
+                        </button>
+
+                        <a href="{% url 'sellers:sales_reports' %}" data-partial-link="true"
+                            class="btn btn-outline-success">
+
+                            Reset
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {{ filter_form.non_field_errors }}
+
+        </form>
+
+    </div>
+
+    {% if report %}
+    <div class="d-flex justify-content-end flex-wrap gap-2 mb-3">
+
+        <a href="{% url 'sellers:download_sales_csv' %}?{{ filter_query }}" data-full-navigation="true"
+            class="btn btn-outline-success">
+
+            <i class="bi bi-file-earmark-spreadsheet me-1"></i>
+
+            Download CSV
+
+        </a>
+
+        <a href="{% url 'sellers:download_sales_pdf' %}?{{ filter_query }}" data-full-navigation="true"
+            class="btn btn-success seller-button">
+
+            <i class="bi bi-file-earmark-pdf me-1"></i>
+
+            Download PDF
+
+        </a>
+
+    </div>
+
+    <div class="sales-period-label mb-3">
+
+        <i class="bi bi-calendar-check me-2"></i>
+
+        {{ report.date_from|date:"d M Y" }}
+
+        to
+
+        {{ report.date_to|date:"d M Y" }}
+
+    </div>
+
+    <!-- Sales Statistics -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="seller-card sales-stat-card h-100">
+
+                <div class="sales-stat-icon">
+
+                    <i class="bi bi-bag"></i>
+
+                </div>
+
+                <p>Total Orders</p>
+
+                <h3>{{ report.stats.total }}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="seller-card sales-stat-card h-100">
+
+                <div class="sales-stat-icon">
+
+                    <i class="bi bi-check-circle"></i>
+
+                </div>
+
+                <p>Completed Orders</p>
+
+                <h3>{{ report.stats.completed }}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="seller-card sales-stat-card h-100">
+
+                <div class="sales-stat-icon sales-danger">
+
+                    <i class="bi bi-x-circle"></i>
+
+                </div>
+
+                <p>Cancelled Orders</p>
+
+                <h3>{{ report.stats.cancelled }}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="seller-card sales-stat-card h-100">
+
+                <div class="sales-stat-icon">
+
+                    <i class="bi bi-boxes"></i>
+
+                </div>
+
+                <p>Packages Sold</p>
+
+                <h3>{{ report.total_packages_sold }}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="seller-card sales-stat-card h-100">
+
+                <div class="sales-stat-icon">
+
+                    <i class="bi bi-wallet2"></i>
+
+                </div>
+
+                <p>Completed Order Value</p>
+
+                <h3>
+
+                    ₹{{ report.stats.completed_value|floatformat:2 }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="seller-card sales-stat-card h-100">
+
+                <div class="sales-stat-icon">
+
+                    <i class="bi bi-bag-check"></i>
+
+                </div>
+
+                <p>Active Order Value</p>
+
+                <h3>
+
+                    ₹{{ report.stats.active_value|floatformat:2 }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="seller-card sales-stat-card h-100">
+
+                <div class="sales-stat-icon">
+
+                    <i class="bi bi-graph-up-arrow"></i>
+
+                </div>
+
+                <p>Average Completed Order Value</p>
+
+                <h3>
+
+                    ₹{{ report.average_order_value|floatformat:2 }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="seller-card sales-stat-card h-100">
+
+                <div class="sales-stat-icon">
+
+                    <i class="bi bi-box-seam"></i>
+
+                </div>
+
+                <p>Different Products Sold</p>
+
+                <h3>{{ report.total_products_sold }}</h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Monthly Analytics -->
+
+    <div class="row g-4 mb-4">
+
+        <!-- Monthly Order Value -->
+
+        <div class="col-xl-8">
+
+            <div class="seller-card sales-chart-card h-100">
+
+                <h5>
+
+                    <i class="bi bi-bar-chart me-2"></i>
+
+                    Monthly Completed Order Value
+
+                </h5>
+
+                <p class="text-muted small mb-4">
+
+                    Completed orders grouped by order placement month.
+
+                </p>
+
+                {% for month in report.monthly_sales %}
+
+                <div class="sales-chart-row">
+
+                    <div class="sales-chart-heading">
+
+                        <strong>{{ month.month }}</strong>
+
+                        <strong class="text-success">
+
+                            ₹{{ month.completed_value|floatformat:2 }}
+
+                        </strong>
+
+                    </div>
+
+                    <progress class="sales-progress monthly-progress" value="{{ month.completed_value|unlocalize }}"
+                        max="{{ report.max_monthly_value|unlocalize }}"
+                        aria-label="Completed order value for {{ month.month }}">
+
+                    </progress>
+
+                    <div class="sales-chart-meta">
+
+                        <span>
+
+                            {{ month.total_orders }} total orders
+
+                        </span>
+
+                        <span>
+
+                            {{ month.completed_orders }} completed
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+                {% if not report.stats.total %}
+
+                <div class="sales-chart-empty mt-3">
+
+                    No orders found in the selected date range.
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <!-- Order Status Distribution -->
+
+        <div class="col-xl-4">
+
+            <div class="seller-card sales-chart-card h-100">
+
+                <h5>
+
+                    <i class="bi bi-pie-chart me-2"></i>
+
+                    Order Distribution
+
+                </h5>
+
+                <p class="text-muted small mb-4">
+
+                    Current status of orders in this period.
+
+                </p>
+
+                <div class="sales-distribution-total">
+
+                    <h2>{{ report.stats.total }}</h2>
+
+                    <span>Total Orders</span>
+
+                </div>
+
+                {% for item in report.status_breakdown %}
+
+                <div class="sales-status-row">
+
+                    <div class="sales-chart-heading">
+
+                        <span>
+
+                            <span class="sales-status-dot {{ item.color }}">
+
+                            </span>
+
+                            {{ item.label }}
+
+                        </span>
+
+                        <strong>
+
+                            {{ item.count }}
+
+                        </strong>
+
+                    </div>
+
+                    <progress class="sales-progress status-progress {{ item.color }}"
+                        value="{{ item.count|unlocalize }}" max="{{ report.status_chart_max|unlocalize }}"
+                        aria-label="{{ item.label }}">
+
+                    </progress>
+
+                    <div class="text-end small text-muted mt-1">
+
+                        {{ item.percentage|floatformat:1 }}%
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Best Selling Products -->
+
+    <div class="seller-card mb-4">
+
+        <div class="sales-product-header">
+
+            <div>
+
+                <h5>
+
+                    <i class="bi bi-trophy me-2"></i>
+
+                    Best-Selling Products
+
+                </h5>
+
+                <p class="text-muted mb-0 small">
+
+                    Top 10 product entries ranked by packages sold
+                    in completed orders during the selected period.
+
+                </p>
+
+            </div>
+
+            <a href="{% url 'sellers:my_products' %}" data-partial-link="true" class="btn btn-outline-success">
+
+                <i class="bi bi-box-seam me-1"></i>
+
+                Manage Products
+
+            </a>
+
+        </div>
+
+        {% if report.top_products %}
+
+        <div class="table-responsive">
+
+            <table class="table sales-product-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Rank</th>
+
+                        <th>Product Details</th>
+
+                        <th>Packages Sold</th>
+
+                        <th>Completed Orders</th>
+
+                        <th>Order Value</th>
+
+                        <th>Value Share</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for product in report.top_products %}
+
+                    <tr>
+
+                        <td>
+
+                            <span class="sales-product-rank
+                            {% if forloop.first %}first-rank{% endif %}">
+
+                                {{ forloop.counter }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            <strong>
+
+                                {{ product.product_name }}
+
+                            </strong>
+
+                            <div class="small text-muted mt-1">
+
+                                SKU: {{ product.sku }}
+
+                            </div>
+
+                            <div class="small text-muted">
+
+                                {{ product.package_size }}
+
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            <strong>
+
+                                {{ product.packages_sold }}
+
+                            </strong>
+
+                        </td>
+
+                        <td>
+
+                            {{ product.total_orders }}
+
+                        </td>
+
+                        <td>
+
+                            <strong class="text-success">
+
+                                ₹{{ product.order_value|floatformat:2 }}
+
+                            </strong>
+
+                        </td>
+
+                        <td>
+
+                            <div class="sales-product-share">
+
+                                <progress class="sales-progress" max="100" value="{{ product.value_share|unlocalize }}"
+                                    aria-label="{{ product.product_name }} value share">
+
+                                </progress>
+
+                                <small>
+
+                                    {{ product.value_share|floatformat:1 }}%
+
+                                </small>
+
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'sellers:product_detail' product.product_id %}" data-partial-link="true"
+                                class="btn btn-sm btn-outline-success">
+
+                                <i class="bi bi-eye me-1"></i>
+
+                                View
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="small text-muted mb-0 mt-3">
+
+            Product details are taken from saved order records.
+            Changes to product names or package details may result
+            in separate historical entries.
+
+        </p>
+
+        {% else %}
+
+        <div class="sales-product-empty">
+
+            <i class="bi bi-bar-chart"></i>
+
+            <h5>No Completed Product Orders</h5>
+
+            <p class="text-muted">
+
+                Product performance will appear after orders
+                are completed within the selected date range.
+
+            </p>
+
+            <a href="{% url 'sellers:product_orders' %}" data-partial-link="true" class="btn btn-outline-success">
+
+                View Product Orders
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- Report Notice -->
+
+    <div class="sales-report-notice">
+
+        <i class="bi bi-info-circle"></i>
+
+        <div>
+
+            <strong>About This Report</strong>
+
+            <p class="mb-0">
+
+                Reports use the order placement date and current
+                order status. Completed order values do not
+                represent verified payments or business profit.
+
+            </p>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

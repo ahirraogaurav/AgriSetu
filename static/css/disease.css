@@ -1,0 +1,383 @@
+/* AgriSetu Disease Detection */
+
+.disease-page {
+    --disease-green: #237a43;
+    --disease-dark: #103c25;
+    --disease-light: #eef6ef;
+    --disease-border: #dfe8e0;
+    --disease-muted: #68776d;
+
+    color: var(--disease-dark);
+}
+
+/* Banner */
+
+.disease-banner {
+    background: linear-gradient(
+        130deg,
+        #103c25,
+        #237a43
+    );
+
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 30px;
+    margin-bottom: 26px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.disease-banner h2 {
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.disease-banner p {
+    max-width: 650px;
+    opacity: 0.95;
+    margin-bottom: 18px;
+}
+
+.disease-banner-icon {
+    font-size: 65px;
+    opacity: 0.75;
+}
+
+/* Cards */
+
+.disease-panel {
+    background: #ffffff;
+    border: 1px solid var(--disease-border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 18px rgba(16, 60, 37, 0.04);
+}
+
+.disease-panel h4,
+.disease-panel h5 {
+    color: var(--disease-dark);
+    font-weight: 650;
+    margin-bottom: 14px;
+}
+
+/* Image upload */
+
+.leaf-upload-area {
+    border: 2px dashed #a5c7ad;
+    background: #f7faf7;
+    padding: 30px;
+    text-align: center;
+    border-radius: 14px;
+}
+
+.upload-icon {
+    color: var(--disease-green);
+    font-size: 55px;
+    display: block;
+    margin-bottom: 14px;
+}
+
+.leaf-preview {
+    display: block;
+    width: 100%;
+    max-width: 380px;
+    max-height: 320px;
+    object-fit: contain;
+    border-radius: 12px;
+    margin: 0 auto 15px;
+}
+
+.leaf-preview[hidden],
+.analysis-loading[hidden],
+#uploadPlaceholder[hidden] {
+    display: none !important;
+}
+
+.leaf-upload-area .form-control {
+    max-width: 450px;
+    margin: auto;
+    background: #ffffff;
+    border-color: #c8d9cc;
+}
+
+.leaf-upload-area .form-control:focus {
+    border-color: var(--disease-green);
+    box-shadow: 0 0 0 3px rgba(35, 122, 67, 0.12);
+}
+
+/* Buttons */
+
+.disease-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    background: var(--disease-green);
+    color: #ffffff;
+    border: none;
+    border-radius: 9px;
+    padding: 12px 22px;
+
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+.disease-primary-btn:hover {
+    background: var(--disease-dark);
+    color: #ffffff;
+}
+
+.disease-primary-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.analysis-loading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--disease-green);
+}
+
+/* Instructions */
+
+.disease-guidelines {
+    padding-left: 20px;
+    margin-bottom: 0;
+    color: var(--disease-muted);
+}
+
+.disease-guidelines li {
+    margin-bottom: 12px;
+}
+
+.disease-process {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid #edf1ed;
+}
+
+.disease-process i {
+    color: var(--disease-green);
+    font-size: 20px;
+}
+
+.disease-notice {
+    background: #fff8e6;
+    color: #765816;
+    border-left: 4px solid #e8b84d;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Result summary */
+
+.disease-stat {
+    background: #ffffff;
+    border: 1px solid var(--disease-border);
+    border-radius: 14px;
+    padding: 22px;
+    height: 100%;
+}
+
+.disease-stat > i {
+    display: block;
+    font-size: 28px;
+    color: var(--disease-green);
+    margin-bottom: 14px;
+}
+
+.disease-stat span {
+    display: block;
+    color: var(--disease-muted);
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.disease-stat h4 {
+    font-size: 23px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* Image comparison */
+
+.comparison-image {
+    background: #f1f5f1;
+    border: 1px solid var(--disease-border);
+    border-radius: 14px;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.comparison-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.image-unavailable {
+    color: var(--disease-muted);
+    text-align: center;
+}
+
+.image-unavailable i {
+    display: block;
+    font-size: 45px;
+    margin-bottom: 10px;
+}
+
+/* Top predictions */
+
+.prediction-item {
+    padding: 15px 0;
+    border-bottom: 1px solid #edf1ed;
+}
+
+.prediction-item:last-child {
+    border-bottom: none;
+}
+
+.prediction-percentage {
+    color: var(--disease-green);
+    white-space: nowrap;
+}
+
+.disease-progress {
+    display: block;
+    width: 100%;
+    height: 8px;
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    appearance: none;
+    background: #e7eee7;
+    margin-top: 10px;
+}
+
+.disease-progress::-webkit-progress-bar {
+    background: #e7eee7;
+    border-radius: 20px;
+}
+
+.disease-progress::-webkit-progress-value {
+    background: var(--disease-green);
+    border-radius: 20px;
+}
+
+.disease-progress::-moz-progress-bar {
+    background: var(--disease-green);
+    border-radius: 20px;
+}
+
+.disease-advice {
+    color: #435348;
+    line-height: 1.8;
+    background: var(--disease-light);
+    padding: 17px;
+    border-radius: 10px;
+}
+
+/* History */
+
+.disease-table {
+    min-width: 720px;
+    margin-bottom: 0;
+}
+
+.disease-table thead th {
+    background: #eef6ef;
+    color: var(--disease-dark);
+    padding: 15px;
+    white-space: nowrap;
+}
+
+.disease-table td {
+    padding: 13px;
+    vertical-align: middle;
+}
+
+.history-leaf-image {
+    width: 65px;
+    height: 65px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.condition-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 6px;
+    padding: 6px 10px;
+}
+
+.condition-healthy {
+    background: #e2f3e5;
+    color: #237a43;
+}
+
+.condition-warning {
+    background: #fff0d9;
+    color: #8a5b0a;
+}
+
+.disease-empty-state {
+    text-align: center;
+    padding: 50px 15px;
+}
+
+.disease-empty-state > i {
+    display: block;
+    font-size: 55px;
+    margin-bottom: 18px;
+    color: #a0bba5;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 767px) {
+
+    .disease-banner {
+        padding: 22px;
+        border-radius: 14px;
+    }
+
+    .disease-banner h2 {
+        font-size: 24px;
+    }
+
+    .disease-banner-icon {
+        display: none;
+    }
+
+    .disease-panel {
+        padding: 18px;
+    }
+
+    .leaf-upload-area {
+        padding: 20px 12px;
+    }
+
+    .disease-primary-btn {
+        width: 100%;
+    }
+
+    .comparison-image {
+        aspect-ratio: 1;
+    }
+
+}

@@ -1,0 +1,410 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Community Feed | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/community.css' %}">
+
+<link rel="stylesheet" href="{% static 'css/community_feed.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="community-page">
+
+    <div class="community-header">
+
+        <div>
+
+            <h2>
+
+                <i class="bi bi-chat-square-text"></i>
+
+                Community Feed
+
+            </h2>
+
+            <p>
+
+                Discuss agricultural problems, experiences and ideas.
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'community:home' %}" class="btn btn-outline-success">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Community
+
+        </a>
+
+    </div>
+
+    <div class="community-feed-layout">
+
+        <div class="community-feed-main">
+
+            <div class="community-card community-padding">
+
+                {% if can_publish %}
+
+                <div class="feed-create-post">
+
+                    <div class="feed-avatar">
+
+                        <i class="bi bi-person"></i>
+
+                    </div>
+
+                    <a href="{% url 'community:create_post' %}" class="feed-create-placeholder">
+
+                        What would you like to share?
+
+                    </a>
+
+                </div>
+
+                <div class="feed-create-actions">
+
+                    <a href="{% url 'community:create_post' %}" class="btn btn-outline-success">
+
+                        <i class="bi bi-image"></i>
+
+                        Add Photo
+
+                    </a>
+
+                    <a href="{% url 'community:create_post' %}" class="feed-primary">
+
+                        <i class="bi bi-plus-circle"></i>
+
+                        Create Post
+
+                    </a>
+
+                </div>
+
+                {% else %}
+
+                <p>
+
+                    Enable your community profile visibility
+                    before publishing posts.
+
+                </p>
+
+                <a href="{% url 'community:edit_profile' %}" class="feed-primary">
+
+                    Update Community Profile
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+            <div class="feed-tabs">
+
+                <a href="?mode=all" class="feed-tab {% if all_active %}active{% endif %}">
+
+                    All Posts
+
+                </a>
+
+                <a href="?mode=mine" class="feed-tab {% if mine_active %}active{% endif %}">
+
+                    My Posts
+
+                </a>
+
+            </div>
+
+            {% for post in page_obj %}
+
+            <article class="community-card feed-post">
+
+                <div class="feed-post-header">
+
+                    <div class="feed-avatar">
+
+                        <i class="bi bi-person"></i>
+
+                    </div>
+
+                    <div class="feed-author">
+
+                        <strong>
+
+                            {{ post.author.display_name }}
+
+                        </strong>
+
+                        <span>
+
+                            {{ post.author.user.get_role_display }}
+
+                            ·
+
+                            {{ post.created_at|date:"d M Y, h:i A" }}
+
+                        </span>
+
+                    </div>
+                    
+
+                    {% if post.is_owner %}
+
+                    <div class="feed-owner-actions">
+
+                        {% if post.can_edit %}
+
+                        <a href="{% url 'community:edit_post' post.pk %}" class="btn btn-outline-success btn-sm">
+
+                            <i class="bi bi-pencil-square"></i>
+
+                            Edit
+
+                        </a>
+
+                        {% endif %}
+
+                        <form method="POST" action="{% url 'community:delete_post' post.pk %}" class="delete-post-form">
+
+                            {% csrf_token %}
+
+                            <button type="submit" class="btn btn-outline-danger btn-sm">
+
+                                <i class="bi bi-trash"></i>
+
+                                Delete
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+                <span class="feed-category">
+
+                    {{ post.get_category_display }}
+
+                </span>
+
+                {% if post.is_private %}
+
+                <div class="alert alert-warning mt-3">
+
+                    This post is not visible to other community members.
+
+                </div>
+
+                {% endif %}
+
+                <div class="feed-post-content">
+
+                    {{ post.content|linebreaksbr }}
+
+                </div>
+
+                {% if post.image %}
+
+                <div class="feed-post-image-wrapper">
+
+                    <img src="{% url 'community:post_image' post.pk %}" class="feed-post-image" loading="lazy"
+                        alt="Community post photo">
+
+                </div>
+
+                {% endif %}
+                {% include "community/post_like_button.html" %}
+
+            </article>
+
+            {% empty %}
+
+            <div class="community-card feed-empty">
+
+                <i class="bi bi-chat-square-text"></i>
+
+                <h4>No posts found</h4>
+
+                <p>
+
+                    Try another search or create a community post.
+
+                </p>
+
+                {% if can_publish %}
+
+                <a href="{% url 'community:create_post' %}" class="feed-primary">
+
+                    Create Post
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+            {% endfor %}
+
+            <div class="community-pagination">
+
+                {% if page_obj.has_previous %}
+
+                <a data-partial-link="true" href="?mode={{ mode }}&q={{ query|urlencode }}&category={{ selected_category|urlencode }}&page={{ page_obj.previous_page_number }}"
+                    class="btn btn-outline-success">
+
+                    Previous
+
+                </a>
+
+                {% endif %}
+
+                <span>
+
+                    Page {{ page_obj.number }}
+
+                    of {{ page_obj.paginator.num_pages }}
+
+                </span>
+
+                {% if page_obj.has_next %}
+
+                <a data-partial-link="true" href="?mode={{ mode }}&q={{ query|urlencode }}&category={{ selected_category|urlencode }}&page={{ page_obj.next_page_number }}"
+                    class="btn btn-outline-success">
+
+                    Next
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        <div class="community-feed-sidebar">
+
+            <div class="community-card community-padding">
+
+                <h4>
+
+                    <i class="bi bi-search"></i>
+
+                    Search Discussions
+
+                </h4>
+
+                <form data-partial-form="true" method="GET">
+
+                    <input type="hidden" name="mode" value="{{ mode }}">
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+
+                            Search Posts
+
+                        </label>
+
+                        <input type="search" name="q" value="{{ query }}" class="form-control"
+                            placeholder="Search crops, topics or members">
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label">
+
+                            Category
+
+                        </label>
+
+                        <select name="category" class="form-select">
+
+                            <option value="">
+
+                                All Categories
+
+                            </option>
+
+                            {% for option in category_options %}
+
+                            <option value="{{ option.value }}" {% if option.selected %}selected{% endif %}>
+
+                                {{ option.label }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                    <button type="submit" class="feed-primary w-100">
+
+                        Search
+
+                    </button>
+
+                </form>
+
+            </div>
+
+            <div class="community-card community-padding">
+
+                <h4>Community Network</h4>
+
+                <a href="{% url 'community:members' %}" class="feed-network-link">
+
+                    <i class="bi bi-people"></i>
+
+                    Discover Members
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+                <a href="{% url 'community:connections' %}" class="feed-network-link">
+
+                    <i class="bi bi-person-check"></i>
+
+                    My Connections
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+                <a href="{% url 'community:edit_profile' %}" class="feed-network-link">
+
+                    <i class="bi bi-person-gear"></i>
+
+                    Community Profile
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+

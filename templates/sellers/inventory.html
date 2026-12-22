@@ -1,0 +1,453 @@
+{% extends "layouts/seller_base.html" %}
+
+{% block title %}
+Inventory Management | AgriSetu
+{% endblock %}
+
+{% block content %}
+
+<div class="seller-page">
+
+    <div class="seller-header">
+
+        <div>
+
+            <h1>Inventory Management</h1>
+
+            <p>Track stock levels and manage stock adjustments.</p>
+
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a href="{% url 'sellers:stock_history' %}" data-partial-link="true" class="btn btn-outline-success">
+
+                <i class="bi bi-clock-history"></i>
+
+                Stock History
+
+            </a>
+
+            <a href="{% url 'sellers:export_inventory_csv' %}{% if filter_query %}?{{ filter_query }}{% endif %}"
+                data-full-navigation="true" download class="btn btn-success seller-button">
+
+                <i class="bi bi-file-earmark-spreadsheet"></i>
+
+                Export CSV
+
+            </a>
+
+        </div>
+    </div>
+
+
+    <!-- INVENTORY STATISTICS -->
+
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-xl-5 g-3 mb-4">
+
+        <div class="col">
+
+            <div class="seller-card h-100">
+
+                <i class="bi bi-box-seam fs-3 text-success"></i>
+
+                <p class="mt-3 text-muted">Total Products</p>
+
+                <h3>{{ total_products }}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="col">
+
+            <div class="seller-card h-100">
+
+                <i class="bi bi-boxes fs-3 text-success"></i>
+
+                <p class="mt-3 text-muted">Total Packages</p>
+
+                <h3>{{ total_packages }}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="col">
+
+            <div class="seller-card h-100">
+
+                <i class="bi bi-currency-rupee fs-3 text-success"></i>
+
+                <p class="mt-3 text-muted">Stock Value</p>
+
+                <h3>₹{{ total_stock_value|floatformat:2 }}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="col">
+
+            <div class="seller-card h-100">
+
+                <i class="bi bi-exclamation-triangle fs-3 text-warning"></i>
+
+                <p class="mt-3 text-muted">Low Stock</p>
+
+                <h3>{{ low_stock_count }}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="col">
+
+            <div class="seller-card h-100">
+
+                <i class="bi bi-x-circle fs-3 text-danger"></i>
+
+                <p class="mt-3 text-muted">Out of Stock</p>
+
+                <h3>{{ out_of_stock_count }}</h3>
+
+            </div>
+
+        </div>
+
+    </div>
+    <!-- Smart Inventory Alerts -->
+
+    {% if stock_attention_count %}
+
+    <div class="seller-notice">
+
+        <div>
+
+            <h3>
+
+                <i class="bi bi-exclamation-triangle"></i>
+
+                Inventory Attention Required
+
+            </h3>
+
+            <p>
+
+                {{ stock_attention_count }} products require attention:
+
+                {{ low_stock_count }} low-stock and
+
+                {{ out_of_stock_count }} out-of-stock.
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'sellers:inventory' %}?stock=attention" data-partial-link="true"
+            class="btn btn-outline-success">
+
+            View Products
+
+            <i class="bi bi-arrow-right"></i>
+
+        </a>
+
+    </div>
+
+    {% endif %}
+
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+
+        <a href="{% url 'sellers:inventory' %}" data-partial-link="true" class="btn btn-outline-success">
+
+            All Products
+
+        </a>
+
+        <a href="{% url 'sellers:inventory' %}?stock=attention" data-partial-link="true"
+            class="btn btn-outline-warning">
+
+            <i class="bi bi-exclamation-circle"></i>
+
+            Needs Attention ({{ stock_attention_count }})
+
+        </a>
+
+        <a href="{% url 'sellers:inventory' %}?stock=low" data-partial-link="true" class="btn btn-outline-warning">
+
+            Low Stock ({{ low_stock_count }})
+
+        </a>
+
+        <a href="{% url 'sellers:inventory' %}?stock=out" data-partial-link="true" class="btn btn-outline-danger">
+
+            Out of Stock ({{ out_of_stock_count }})
+
+        </a>
+
+        <a href="{% url 'sellers:inventory' %}?stock=available" data-partial-link="true"
+            class="btn btn-outline-success">
+
+            Sufficient Stock
+
+        </a>
+
+    </div>
+
+    <!-- ADVANCED INVENTORY FILTERS -->
+
+    <div class="seller-card mb-4">
+
+        <form method="get" data-partial-form="true">
+
+            <div class="row g-3">
+
+                {% for field in filter_form %}
+
+                <div class="col-xl-4 col-md-6">
+
+                    <div class="seller-form-field">
+
+                        {{ field.label_tag }}
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+
+                        <div class="small text-danger mt-1">
+
+                            {{ error }}
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="seller-form-actions">
+
+                <a href="{% url 'sellers:inventory' %}" data-partial-link="true" class="btn btn-outline-success">
+
+                    <i class="bi bi-arrow-clockwise"></i>
+
+                    Reset Filters
+
+                </a>
+
+                <button type="submit" class="btn btn-success seller-button">
+
+                    <i class="bi bi-search"></i>
+
+                    Apply Filters
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+        <h2 class="fs-4 mb-0">
+
+            Inventory Products
+
+        </h2>
+
+        <span class="text-muted">
+
+            {{ filtered_count }} product{{ filtered_count|pluralize }} found
+
+        </span>
+
+    </div>
+
+
+    <!-- INVENTORY TABLE -->
+
+    <div class="seller-card">
+
+        <div class="table-responsive">
+
+            <table class="table align-middle mb-0">
+
+                <thead class="table-light">
+
+                    <tr>
+
+                        <th>Product</th>
+
+                        <th>SKU</th>
+
+                        <th>Stock</th>
+
+                        <th>Low Stock Limit</th>
+
+                        <th>Stock Value</th>
+
+                        <th>Stock Status</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for product in page_obj %}
+
+                    <tr>
+
+                        <td>
+                            <a href="{% url 'sellers:product_detail' product.pk %}" data-partial-link="true"
+                                class="text-success text-decoration-none fw-semibold">
+
+                                {{ product.product_name }}
+
+                            </a>
+
+                            <div class="small text-muted">
+
+                                {{ product.package_size }}
+
+                            </div>
+
+                        </td>
+
+                        <td>{{ product.sku }}</td>
+
+                        <td>{{ product.stock_quantity }}</td>
+
+                        <td>{{ product.low_stock_threshold }}</td>
+
+                        <td>
+
+                            ₹{{ product.stock_value|floatformat:2 }}
+
+                        </td>
+
+                        <td>
+
+                            {% if product.is_out_of_stock %}
+
+                            <span class="badge text-bg-danger">
+
+                                Out of Stock
+
+                            </span>
+
+                            {% elif product.is_low_stock %}
+
+                            <span class="badge text-bg-warning">
+
+                                Low Stock
+
+                            </span>
+
+                            {% else %}
+
+                            <span class="badge text-bg-success">
+
+                                Sufficient
+
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <div class="d-flex flex-wrap gap-2">
+
+                                <a href="{% url 'sellers:adjust_stock' product.pk %}?return_to={{ request.get_full_path|urlencode }}"
+                                    class="btn btn-sm btn-success seller-button">
+
+                                    Adjust Stock
+
+                                </a>
+
+                                <a href="{% url 'sellers:product_stock_history' product.pk %}"
+                                    class="btn btn-sm btn-outline-success">
+
+                                    History
+
+                                </a>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="7" class="text-center py-5">
+
+                            No inventory products found.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+
+    <!-- PAGINATION -->
+
+    <div class="d-flex justify-content-center
+                align-items-center gap-3 mt-4">
+
+        {% if page_obj.has_previous %}
+
+        <a data-partial-link="true"
+            href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+            class="btn btn-outline-success">
+
+            Previous
+
+        </a>
+
+        {% endif %}
+
+        <span>
+
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+
+        </span>
+
+        {% if page_obj.has_next %}
+
+        <a data-partial-link="true"
+            href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}" Next
+            </a>
+
+            {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

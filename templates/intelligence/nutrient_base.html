@@ -1,0 +1,23 @@
+{% extends "layouts/farmer_base.html" %}
+{% load static %}
+
+{% block extra_css %}
+
+{{ block.super }}
+
+<link rel="stylesheet" href="{% static 'css/quality.css' %}">
+
+<link rel="stylesheet" href="{% static 'css/nutrient.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="quality-page nutrient-page" data-quality-module>
+
+    {% block nutrient_content %}
+    {% endblock %}
+
+</div>
+
+{% endblock %}

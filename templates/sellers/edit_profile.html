@@ -1,0 +1,142 @@
+{% extends "layouts/seller_base.html" %}
+{% load static %}
+
+{% block title %}
+Edit Business Profile | AgriSetu
+{% endblock %}
+
+{% block content %}
+
+<div class="seller-page">
+
+    <div class="seller-header">
+
+        <div>
+
+            <h1>Edit Business Profile</h1>
+
+            <p>Update your shop, location and business details.</p>
+
+        </div>
+
+        <a href="{% url 'sellers:profile' %}"
+           class="btn btn-outline-success">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Profile
+
+        </a>
+
+    </div>
+
+    <div class="seller-card">
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <h4 class="mb-3 text-success">
+
+                <i class="bi bi-shop"></i>
+
+                Business Information
+
+            </h4>
+
+            <div class="seller-form-grid">
+
+                <div class="seller-form-field">
+
+                    {{ form.business_name.label_tag }}
+                    {{ form.business_name }}
+                    {{ form.business_name.errors }}
+
+                </div>
+
+                <div class="seller-form-field">
+
+                    {{ form.business_type.label_tag }}
+                    {{ form.business_type }}
+                    {{ form.business_type.errors }}
+
+                </div>
+
+                <div class="seller-form-field">
+
+                    {{ form.contact_phone.label_tag }}
+                    {{ form.contact_phone }}
+                    {{ form.contact_phone.errors }}
+
+                </div>
+
+            </div>
+
+            <hr class="my-4">
+
+            <h4 class="mb-3 text-success">
+
+                <i class="bi bi-geo-alt"></i>
+
+                Store Location
+
+            </h4>
+
+            {% include "components/location_fields.html" with location_form=form %}
+
+            <div class="seller-form-grid mt-3">
+
+                <div class="seller-form-field">
+
+                    {{ form.business_address.label_tag }}
+                    {{ form.business_address }}
+                    {{ form.business_address.errors }}
+
+                </div>
+
+                <div class="seller-form-field">
+
+                    {{ form.description.label_tag }}
+                    {{ form.description }}
+                    {{ form.description.errors }}
+
+                </div>
+
+            </div>
+
+            <div class="seller-form-actions">
+
+                <a href="{% url 'sellers:profile' %}"
+                   class="btn btn-outline-success">
+
+                    Cancel
+
+                </a>
+
+                <button type="submit"
+                        class="btn btn-success seller-button">
+
+                    <i class="bi bi-check-circle"></i>
+
+                    Save Business Profile
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block extra_js %}
+
+
+
+{% endblock %}

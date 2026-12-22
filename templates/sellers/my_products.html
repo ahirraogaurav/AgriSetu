@@ -1,0 +1,442 @@
+{% extends "layouts/seller_base.html" %}
+
+{% block title %}
+My Products | AgriSetu
+{% endblock %}
+
+{% block content %}
+
+<div class="seller-page">
+
+    <div class="seller-header">
+
+        <div>
+
+            <h1>My Products</h1>
+
+            <p>Manage your agricultural products and stock.</p>
+
+        </div>
+
+        <a href="{% url 'sellers:add_product' %}" class="btn btn-success seller-button">
+
+            <i class="bi bi-plus-circle"></i>
+
+            Add Product
+
+        </a>
+
+    </div>
+
+
+    <!-- PRODUCT STATISTICS -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="seller-card h-100">
+
+                <i class="bi bi-box-seam text-success fs-3"></i>
+
+                <p class="text-muted mt-3">Total Products</p>
+
+                <h2>{{ total_products }}</h2>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="seller-card h-100">
+
+                <i class="bi bi-check-circle text-success fs-3"></i>
+
+                <p class="text-muted mt-3">Active Products</p>
+
+                <h2>{{ active_products }}</h2>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="seller-card h-100">
+
+                <i class="bi bi-exclamation-triangle text-warning fs-3"></i>
+
+                <p class="text-muted mt-3">Low Stock</p>
+
+                <h2>{{ low_stock_products }}</h2>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+
+            <div class="seller-card h-100">
+
+                <i class="bi bi-x-circle text-danger fs-3"></i>
+
+                <p class="text-muted mt-3">Out of Stock</p>
+
+                <h2>{{ out_of_stock_products }}</h2>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ADVANCED PRODUCT FILTERS -->
+
+    <div class="seller-card mb-4">
+
+        <form method="get" data-partial-form="true">
+
+            <div class="row g-3">
+
+                {% for field in filter_form %}
+
+                <div class="col-xl-3 col-md-6">
+
+                    <div class="seller-form-field">
+
+                        {{ field.label_tag }}
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+
+                        <div class="small text-danger mt-1">
+
+                            {{ error }}
+
+                        </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% for error in filter_form.non_field_errors %}
+
+            <div class="text-danger mt-2">
+
+                {{ error }}
+
+            </div>
+
+            {% endfor %}
+
+            <div class="seller-form-actions">
+
+                <a href="{% url 'sellers:my_products' %}" data-partial-link="true" class="btn btn-outline-success">
+
+                    <i class="bi bi-arrow-clockwise"></i>
+
+                    Reset Filters
+
+                </a>
+
+                <button type="submit" class="btn btn-success seller-button">
+
+                    <i class="bi bi-search"></i>
+
+                    Apply Filters
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+        <h2 class="fs-4 mb-0">
+
+            Product Listings
+
+        </h2>
+
+        <span class="text-muted">
+
+            {{ filtered_count }} product{{ filtered_count|pluralize }} found
+
+        </span>
+
+    </div>
+
+    <!-- PRODUCT CARDS -->
+
+    <div class="row g-4">
+
+        {% for product in page_obj %}
+
+        <div class="col-md-6 col-xl-4">
+
+            <div class="seller-card h-100 d-flex flex-column">
+
+                {% if product.image %}
+
+                <img src="{{ product.image.url }}" class="w-100 rounded mb-3" loading="lazy" decoding="async"
+                    style="height: 220px; object-fit: contain; background: #ffffff;" alt="{{ product.product_name }}">
+
+                {% else %}
+
+                <div class="bg-light rounded d-flex
+                                    align-items-center justify-content-center mb-3" style="height: 220px;">
+
+                    <i class="bi bi-box-seam fs-1 text-success"></i>
+
+                </div>
+
+                {% endif %}
+
+
+                <div class="d-flex gap-2 flex-wrap mb-3">
+
+                    <span
+                        class="badge rounded-pill {% if product.is_active %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+
+                        {{ product.get_status_display }}
+
+                    </span>
+
+                    {% if product.is_low_stock %}
+
+                    <span class="badge text-bg-warning">
+
+                        Low Stock
+
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+
+                <h4>{{ product.product_name }}</h4>
+
+                <p class="text-muted">
+
+                    {{ product.get_category_display }}
+
+                </p>
+
+                <p>
+
+                    SKU: <strong>{{ product.sku }}</strong>
+
+                </p>
+
+                <p>
+
+                    Brand: {{ product.brand|default:"Not specified" }}
+
+                </p>
+
+                <p>
+
+                    Package: {{ product.package_size }}
+
+                </p>
+
+                <h3 class="text-success">
+
+                    ₹{{ product.price_per_unit|floatformat:2 }}
+
+                </h3>
+
+                <p>
+
+                    <i class="bi bi-boxes"></i>
+
+                    {{ product.stock_quantity }} packages available
+
+                </p>
+
+                <hr>
+
+                <div class="d-flex justify-content-between">
+
+                    <span>Stock Value</span>
+
+                    <strong class="text-success">
+
+                        ₹{{ product.stock_value|floatformat:2 }}
+
+                    </strong>
+
+                </div>
+
+                {% if product.is_admin_suspended %}
+
+                <div class="listing-suspension-warning">
+
+                    <i class="bi bi-shield-exclamation"></i>
+
+                    <div>
+
+                        <strong>Product Suspended</strong>
+
+                        <p>
+                            This product has been suspended by the administrator.
+                            Publishing is disabled until the suspension is removed.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                {% endif %}
+                <div class="d-flex flex-wrap gap-2
+                                pt-4 mt-auto">
+
+                    <a href="{% url 'sellers:product_detail' product.pk %}" data-partial-link="true"
+                        class="btn btn-outline-success">
+
+                        <i class="bi bi-eye"></i>
+
+                        View Details
+
+                    </a>
+                    <a href="{% url 'sellers:edit_product' product.pk %}" class="btn btn-outline-success">
+
+                        <i class="bi bi-pencil-square"></i>
+
+                        Edit
+
+                    </a>
+
+                    {% if product.can_publish %}
+
+                    <form method="post" action="{% url 'sellers:publish_product' product.pk %}">
+
+                        {% csrf_token %}
+                        <input type="hidden" name="return_to" value="{{ request.get_full_path }}">
+
+                        <button type="submit" class="btn btn-success seller-button">
+
+                            <i class="bi bi-check-circle"></i>
+
+                            Publish
+
+                        </button>
+
+                    </form>
+
+                    {% endif %}
+
+                    {% if product.is_active %}
+
+                    <form method="post" action="{% url 'sellers:deactivate_product' product.pk %}">
+
+                        {% csrf_token %}
+                        <input type="hidden" name="return_to" value="{{ request.get_full_path }}">
+
+                        <button type="submit" class="btn btn-outline-danger">
+
+                            <i class="bi bi-eye-slash"></i>
+
+                            Deactivate
+
+                        </button>
+
+                    </form>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+
+            <div class="seller-card text-center py-5">
+
+                <i class="bi bi-box-seam fs-1 text-success"></i>
+
+                <h3 class="mt-3">
+
+                    No Products Found
+
+                </h3>
+
+                <p class="text-muted">
+
+                    Add a product or change your search filters.
+
+                </p>
+
+                <a href="{% url 'sellers:add_product' %}" class="btn btn-success seller-button">
+
+                    Add Product
+
+                </a>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- PAGINATION -->
+
+    <div class="d-flex justify-content-center
+                align-items-center gap-3 mt-4">
+
+        {% if page_obj.has_previous %}
+
+        <a data-partial-link="true"
+            href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+            class="btn btn-outline-success">
+
+            Previous
+
+        </a>
+
+        {% endif %}
+
+        <span>
+
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+
+        </span>
+
+        {% if page_obj.has_next %}
+
+        <a data-partial-link="true"
+            href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+            class="btn btn-outline-success">
+
+            Next
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

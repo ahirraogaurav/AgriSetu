@@ -1,0 +1,177 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+{{ page_title }} | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/community.css' %}">
+
+<link rel="stylesheet"
+      href="{% static 'css/community_groups.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="community-groups-page">
+
+    <div class="groups-header">
+
+        <div>
+
+            <h1>
+
+                <i class="bi bi-pencil-square"></i>
+
+                {{ page_title }}
+
+            </h1>
+
+            <p>{{ group.name }}</p>
+
+        </div>
+
+        <a href="{% url 'community:group_detail' group.pk %}"
+           class="groups-btn groups-outline">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Group
+
+        </a>
+
+    </div>
+
+    <div class="groups-card groups-form-card">
+
+        <div class="groups-form-notice">
+
+            <div class="groups-avatar">
+
+                <i class="bi bi-lock-fill"></i>
+
+            </div>
+
+            <div>
+
+                <h3>Private Group Post</h3>
+
+                <p>
+
+                    Only accepted members of {{ group.name }}
+                    will be able to view this post and its photo.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <form method="POST"
+              enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+
+                <div class="alert alert-danger">
+
+                    {{ form.non_field_errors }}
+
+                </div>
+
+            {% endif %}
+
+            {% for field in form %}
+
+            <div class="groups-form-field">
+
+                <label for="{{ field.id_for_label }}">
+
+                    {{ field.label }}
+
+                    {% if field.field.required %}
+
+                    <span class="text-danger">*</span>
+
+                    {% endif %}
+
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+
+                <small class="text-muted d-block mt-2">
+
+                    {{ field.help_text }}
+
+                </small>
+
+                {% endif %}
+
+                {% for error in field.errors %}
+
+                <small class="text-danger d-block mt-2">
+
+                    {{ error }}
+
+                </small>
+
+                {% endfor %}
+
+            </div>
+
+            {% endfor %}
+
+            {% if post.image %}
+
+            <div class="groups-form-field">
+
+                <label>Current Photo</label>
+
+                <img src="{% url 'community:post_image' post.pk %}"
+                     class="group-current-photo"
+                     alt="Current group post photo">
+
+                <small class="text-muted d-block mt-2">
+
+                    Upload a new photo to replace the current photo.
+
+                </small>
+
+            </div>
+
+            {% endif %}
+
+            <div class="groups-form-actions">
+
+                <a href="{% url 'community:group_detail' group.pk %}"
+                   class="groups-btn groups-outline">
+
+                    Cancel
+
+                </a>
+
+                <button type="submit"
+                        class="groups-btn groups-primary">
+
+                    <i class="bi bi-send"></i>
+
+                    {{ button_text }}
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

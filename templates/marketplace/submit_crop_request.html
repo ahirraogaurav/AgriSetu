@@ -1,0 +1,171 @@
+{% extends "layouts/buyer_base.html" %}
+{% load static l10n %}
+
+{% block title %}
+Purchase Request | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/marketplace.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="market-page">
+
+    <div class="market-header">
+
+        <div>
+
+            <h1>
+                <i class="bi bi-send"></i>
+                Purchase Request
+            </h1>
+
+            <p>Send your crop requirements directly to the farmer.</p>
+
+        </div>
+
+        <a href="{% url 'marketplace:crop_detail' listing.pk %}"
+           class="market-btn market-outline">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to Crop
+
+        </a>
+
+    </div>
+
+    <div class="market-detail-grid">
+
+        <div class="market-card">
+
+            {% if listing.image %}
+
+                <img src="{{ listing.image.url }}"
+                     alt="{{ listing.crop_name }}"
+                     class="request-crop-image">
+
+            {% endif %}
+
+            <h2>{{ listing.crop_name }}</h2>
+
+            <p>{{ listing.get_category_display }}</p>
+
+            <h2 class="market-price">
+
+                ₹{{ listing.price_per_kg|floatformat:2 }}/kg
+
+            </h2>
+
+            <div class="market-info-row">
+
+                <span>Available Stock</span>
+
+                <strong>{{ listing.quantity_kg }} kg</strong>
+
+            </div>
+
+            <div class="market-info-row">
+
+                <span>Variety</span>
+
+                <strong>{{ listing.variety|default:"Not specified" }}</strong>
+
+            </div>
+
+            <div class="market-info-row">
+
+                <span>Location</span>
+
+                <strong>
+
+                    {{ listing.village }}, {{ listing.district }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+        <div class="market-card">
+
+            <h2>Purchase Requirements</h2>
+
+            <form method="post" id="purchaseRequestForm">
+
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                {% for hidden in form.hidden_fields %}
+
+                    {{ hidden }}
+
+                    {{ hidden.errors }}
+
+                {% endfor %}
+
+                {% for field in form.visible_fields %}
+
+                    <div class="market-field request-form-field">
+
+                        {{ field.label_tag }}
+
+                        {{ field }}
+
+                        {% for error in field.errors %}
+
+                            <p class="market-error">{{ error }}</p>
+
+                        {% endfor %}
+
+                    </div>
+
+                {% endfor %}
+
+                <div class="request-amount"
+                     id="purchaseEstimate"
+                     data-price="{{ listing.price_per_kg|unlocalize }}">
+
+                    <small>Estimated Total Amount</small>
+
+                    <h2 id="estimatedAmount">₹0.00</h2>
+
+                </div>
+
+                <p class="market-muted">
+
+                    Sending a request does not complete a payment.
+                    The farmer must accept your request before stock
+                    is reserved.
+
+                </p>
+
+                <button type="submit"
+                        class="market-btn market-primary market-full">
+
+                    <i class="bi bi-send"></i>
+
+                    Send Purchase Request
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+
+
+
+{% endblock %}

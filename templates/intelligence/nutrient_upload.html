@@ -1,0 +1,229 @@
+{% extends "intelligence/nutrient_base.html" %}
+
+{% load static %}
+
+{% block nutrient_content %}
+
+<div class="quality-header">
+
+    <div>
+
+        <h1>
+            <i class="bi bi-camera"></i>
+            Maize Nutrient Deficiency Scan
+        </h1>
+
+        <p>
+            Upload a maize leaf image for experimental
+            nutrient symptom classification.
+        </p>
+
+    </div>
+
+    <a href="{% url 'intelligence:nutrient_history' %}"
+       class="quality-btn quality-btn-outline">
+
+        <i class="bi bi-clock-history"></i>
+        Scan History
+
+    </a>
+
+</div>
+
+
+<div class="quality-notice nutrient-warning">
+
+    <i class="bi bi-exclamation-triangle"></i>
+
+    <div>
+
+        <strong>Research Mode</strong>
+
+        <p>
+            Unsupported images and diseases may be classified
+            incorrectly. This result is not a confirmed diagnosis.
+        </p>
+
+    </div>
+
+</div>
+
+
+<div class="quality-layout">
+
+    <section class="quality-card">
+
+        <h2>Upload Maize Leaf</h2>
+
+        <form method="POST"
+              enctype="multipart/form-data"
+              id="qualityForm">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div class="quality-field">
+
+                <label>Selected Crop</label>
+
+                <input class="form-control"
+                       value="Maize"
+                       readonly>
+
+            </div>
+
+
+            <div class="quality-upload">
+
+                <i class="bi bi-cloud-arrow-up"></i>
+
+                <h3>Choose Leaf Image</h3>
+
+                <p>
+                    JPG or PNG. Maximum size 5 MB.
+                </p>
+
+                {{ form.image }}
+
+                {{ form.image.errors }}
+
+                <p id="imageError"
+                   class="quality-error"
+                   role="alert"></p>
+
+            </div>
+
+
+            <div class="quality-preview"
+                 id="previewContainer"
+                 hidden>
+
+                <img id="imagePreview"
+                     alt="Selected maize leaf">
+
+                <div>
+
+                    <p id="imageName"></p>
+
+                    <button type="button"
+                            id="removeImage"
+                            class="quality-btn quality-btn-outline">
+
+                        Remove Image
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="form-check mb-3">
+
+                {{ form.confirm_maize }}
+
+                <label for="{{ form.confirm_maize.id_for_label }}"
+                       class="form-check-label">
+
+                    {{ form.confirm_maize.label }}
+
+                </label>
+
+                {{ form.confirm_maize.errors }}
+
+            </div>
+
+
+            <div class="form-check mb-4">
+
+                {{ form.confirm_research }}
+
+                <label for="{{ form.confirm_research.id_for_label }}"
+                       class="form-check-label">
+
+                    {{ form.confirm_research.label }}
+
+                </label>
+
+                {{ form.confirm_research.errors }}
+
+            </div>
+
+
+            <button type="submit"
+                    id="qualitySubmit"
+                    class="quality-btn quality-btn-primary quality-full">
+
+                <i class="bi bi-stars"></i>
+
+                Analyze Leaf
+
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <aside class="quality-card">
+
+        <h2>Supported Classes</h2>
+
+        <div class="quality-detail">
+            <span>Healthy</span>
+            <i class="bi bi-check-circle"></i>
+        </div>
+
+        <div class="quality-detail">
+            <span>Magnesium Deficiency</span>
+            <strong>Mg</strong>
+        </div>
+
+        <div class="quality-detail">
+            <span>Nitrogen Deficiency</span>
+            <strong>N</strong>
+        </div>
+
+        <div class="quality-detail">
+            <span>Phosphorus Deficiency</span>
+            <strong>P</strong>
+        </div>
+
+        <div class="quality-detail">
+            <span>Potassium Deficiency</span>
+            <strong>K</strong>
+        </div>
+
+
+        <h2 class="nutrient-subheading">
+            Image Guidelines
+        </h2>
+
+        <ul class="quality-guidelines">
+
+            <li>Upload only maize leaf images.</li>
+
+            <li>Use a clear image in good lighting.</li>
+
+            <li>Keep visible leaf symptoms in focus.</li>
+
+            <li>Avoid multiple leaves and complex backgrounds.</li>
+
+        </ul>
+
+
+        <a href="{% url 'intelligence:nutrient_deficiency' %}"
+           class="quality-btn quality-btn-outline quality-full">
+
+            Explore Test Samples
+
+        </a>
+
+    </aside>
+
+</div>
+
+
+
+{% endblock %}

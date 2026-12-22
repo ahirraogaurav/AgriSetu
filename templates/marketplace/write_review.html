@@ -1,0 +1,218 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Write a Review | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/marketplace.css' %}">
+
+<link rel="stylesheet" href="{% static 'css/reviews.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="market-page">
+
+    <div class="market-header">
+
+        <div>
+
+            <h1>
+
+                <i class="bi bi-star"></i>
+
+                Write a Review
+
+            </h1>
+
+            <p>
+
+                Share your experience with this purchase.
+
+            </p>
+
+        </div>
+
+        <a href="{{ back_url }}" class="market-btn market-outline" data-partial-link="true">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Order
+
+        </a>
+
+    </div>
+
+    <div class="market-card review-form-card mx-auto">
+
+        <div class="mb-4">
+
+            <span class="badge text-bg-success mb-3">
+
+                <i class="bi bi-patch-check"></i>
+
+                Verified Purchase
+
+            </span>
+
+            <h2>{{ subject_name }}</h2>
+
+            <p class="text-muted">
+
+                Order: {{ order.order_number }}
+
+            </p>
+
+        </div>
+
+        <hr>
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            {% for error in form.non_field_errors %}
+
+            <div class="alert alert-danger">
+
+                {{ error }}
+
+            </div>
+
+            {% endfor %}
+
+            <fieldset class="mb-4">
+
+                <legend class="form-label fw-semibold">
+
+                    Your Rating
+
+                </legend>
+
+                <div class="review-star-options">
+
+                    {% for option in form.rating %}
+
+                    {{ option.tag }}
+
+                    <label for="{{ option.id_for_label }}" class="review-star-label" title="{{ option.choice_label }}">
+
+                        <i class="bi bi-star-fill" aria-hidden="true"></i>
+
+                        <span class="visually-hidden">
+
+                            {{ option.choice_label }}
+
+                        </span>
+
+                    </label>
+
+                    {% endfor %}
+
+                    <div class="review-rating-description">
+
+                        <span class="rating-default">
+
+                            Select your rating
+
+                        </span>
+
+                        <span class="rating-1">
+
+                            Very Poor
+
+                        </span>
+
+                        <span class="rating-2">
+
+                            Poor
+
+                        </span>
+
+                        <span class="rating-3">
+
+                            Average
+
+                        </span>
+
+                        <span class="rating-4">
+
+                            Good
+
+                        </span>
+
+                        <span class="rating-5">
+
+                            Excellent
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                {% for error in form.rating.errors %}
+
+                <p class="text-danger small">
+
+                    {{ error }}
+
+                </p>
+
+                {% endfor %}
+
+            </fieldset>
+
+            <div class="mb-4">
+
+                {{ form.comment.label_tag }}
+
+                {{ form.comment }}
+
+                <small class="text-muted">
+
+                    Optional. Maximum 1,000 characters.
+
+                </small>
+
+                {% for error in form.comment.errors %}
+
+                <p class="text-danger small">
+
+                    {{ error }}
+
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="d-flex justify-content-end flex-wrap gap-3">
+
+                <a href="{{ back_url }}" class="market-btn market-outline">
+
+                    Cancel
+
+                </a>
+
+                <button type="submit" class="market-btn market-primary">
+
+                    <i class="bi bi-check-circle"></i>
+
+                    Submit Review
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

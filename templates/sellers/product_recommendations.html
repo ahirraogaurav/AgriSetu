@@ -1,0 +1,580 @@
+{% extends "layouts/seller_base.html" %}
+{% load static %}
+
+{% block title %}
+Product Recommendations | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/seller_recommendations.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="seller-page">
+
+    <!-- Header -->
+
+    <div class="seller-header">
+
+        <div>
+
+            <h1>
+
+                <i class="bi bi-lightbulb me-2"></i>
+
+                Product Recommendations
+
+            </h1>
+
+            <p>
+
+                Discover products that require inventory
+                or business performance attention.
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'sellers:my_products' %}" data-partial-link="true" class="btn btn-outline-success">
+
+            <i class="bi bi-box-seam me-1"></i>
+
+            Manage Products
+
+        </a>
+
+    </div>
+
+    <!-- Recommendation Statistics -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-sm-6 col-xl-4">
+
+            <div class="seller-card recommendation-stat h-100">
+
+                <i class="bi bi-box-seam"></i>
+
+                <p>Products Evaluated</p>
+
+                <h3>
+
+                    {{ report.statistics.evaluated_products }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-6 col-xl-4">
+
+            <div class="seller-card recommendation-stat h-100">
+
+                <i class="bi bi-lightbulb"></i>
+
+                <p>Total Recommendations</p>
+
+                <h3>
+
+                    {{ report.statistics.total_recommendations }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-6 col-xl-4">
+
+            <div class="seller-card recommendation-stat h-100">
+
+                <i class="bi bi-exclamation-triangle"></i>
+
+                <p>Stock Attention</p>
+
+                <h3>
+
+                    {{ report.statistics.stock_attention }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-6 col-xl-4">
+
+            <div class="seller-card recommendation-stat h-100">
+
+                <i class="bi bi-graph-up-arrow"></i>
+
+                <p>Growing Demand</p>
+
+                <h3>
+
+                    {{ report.statistics.growing_products }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-6 col-xl-4">
+
+            <div class="seller-card recommendation-stat h-100">
+
+                <i class="bi bi-hourglass-split"></i>
+
+                <p>Products to Review</p>
+
+                <h3>
+
+                    {{ report.statistics.slow_products }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-6 col-xl-4">
+
+            <div class="seller-card recommendation-stat h-100">
+
+                <i class="bi bi-bag-check"></i>
+
+                <p>Recent Order Activity</p>
+
+                <h3>
+
+                    {{ report.statistics.recent_activity_products }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Analysis Period -->
+
+    <div class="recommendation-period mb-4">
+
+        <i class="bi bi-calendar-range"></i>
+
+        <div>
+
+            <strong>Recent Analysis Period</strong>
+
+            <p class="mb-0">
+
+                {{ report.recent_start|date:"d M Y" }}
+
+                to
+
+                {{ report.recent_end|date:"d M Y" }}
+
+            </p>
+
+            <small>
+
+                Comparison period:
+
+                {{ report.previous_start|date:"d M Y" }}
+
+                to
+
+                {{ report.previous_end|date:"d M Y" }}
+
+            </small>
+
+        </div>
+
+    </div>
+
+    <!-- Recommendation Filters -->
+
+    <div class="seller-card mb-4">
+
+        <h5 class="mb-3">
+
+            <i class="bi bi-funnel me-2"></i>
+
+            Search and Filter Recommendations
+
+        </h5>
+
+        <form method="get" data-partial-form="true">
+
+            <div class="row g-3">
+
+                {% for field in filter_form %}
+
+                <div class="col-md-6 col-xl-3">
+
+                    <label class="form-label" for="{{ field.id_for_label }}">
+
+                        {{ field.label }}
+
+                    </label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+
+                    <div class="text-danger small mt-2">
+
+                        {{ error }}
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            {{ filter_form.non_field_errors }}
+
+            <div class="d-flex justify-content-end
+                    flex-wrap gap-2 mt-3">
+
+                <a href="{% url 'sellers:product_recommendations' %}" data-partial-link="true"
+                    class="btn btn-outline-success">
+
+                    <i class="bi bi-arrow-counterclockwise"></i>
+
+                    Reset Filters
+
+                </a>
+
+                <button type="submit" class="btn btn-success seller-button">
+
+                    <i class="bi bi-search me-1"></i>
+
+                    Apply Filters
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <!-- Recommendation List -->
+
+    <div class="d-flex justify-content-between
+                align-items-center flex-wrap gap-2 mb-3">
+
+        <h4 class="mb-0">
+
+            Your Recommendations
+
+        </h4>
+
+        <span class="text-muted small">
+
+            Showing {{ report.displayed_count }}
+
+            of {{ report.filtered_count }}
+
+            matching recommendations
+
+        </span>
+
+    </div>
+
+    <div class="row g-3">
+
+        {% for item in report.recommendations %}
+
+        <div class="col-xl-6">
+
+            <article class="seller-card recommendation-card h-100">
+
+                <!-- Recommendation Header -->
+
+                <div class="recommendation-card-header">
+
+                    <div class="recommendation-icon {{ item.kind }}">
+
+                        <i class="bi {{ item.icon }}"></i>
+
+                    </div>
+
+                    <div class="flex-grow-1">
+
+                        <h5 class="mb-1">
+
+                            {{ item.product.product_name }}
+
+                        </h5>
+
+                        <small class="text-muted">
+
+                            SKU: {{ item.product.sku }}
+
+                            |
+
+                            {{ item.product.package_size }}
+
+                        </small>
+
+                    </div>
+
+                    <span class="recommendation-priority priority-{{ item.priority }}">
+
+                        {{ item.priority_label }} Priority
+
+                    </span>
+
+                </div>
+
+                <!-- Recommendation Description -->
+
+                <h6 class="recommendation-title">
+
+                    {{ item.title }}
+
+                </h6>
+
+                <p class="recommendation-description">
+
+                    {{ item.description }}
+
+                </p>
+
+                <!-- Product Metrics -->
+
+                <div class="recommendation-metrics">
+
+                    <div>
+
+                        <small>Available Stock</small>
+
+                        <strong>
+
+                            {{ item.product.stock_quantity }}
+
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <small>Recent Packages</small>
+
+                        <strong>
+
+                            {{ item.recent_packages }}
+
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <small>Previous Packages</small>
+
+                        <strong>
+
+                            {{ item.previous_packages }}
+
+                        </strong>
+
+                    </div>
+
+                    <div>
+
+                        <small>Recent Orders</small>
+
+                        <strong>
+
+                            {{ item.recent_orders }}
+
+                        </strong>
+
+                    </div>
+
+                </div>
+
+                {% if item.growth_percentage is not None %}
+
+                <div class="recommendation-growth">
+
+                    <span>Recorded demand change</span>
+
+                    <strong>
+
+                        {{ item.growth_percentage|floatformat:1 }}%
+
+                    </strong>
+
+                </div>
+
+                {% endif %}
+
+                <!-- Recommendation Actions -->
+
+                <div class="recommendation-actions mt-auto">
+
+                    <a href="{% url 'sellers:product_detail' item.product.pk %}" data-partial-link="true"
+                        class="btn btn-outline-success">
+
+                        <i class="bi bi-eye me-1"></i>
+
+                        View Product
+
+                    </a>
+
+                    {% if item.action == "inventory" %}
+
+                    <a href="{% url 'sellers:adjust_stock' item.product.pk %}" data-partial-link="true"
+                        class="btn btn-success seller-button">
+
+                        <i class="bi bi-boxes me-1"></i>
+
+                        Adjust Stock
+
+                    </a>
+
+                    {% elif item.action == "forecast" %}
+
+                    <a href="{% url 'sellers:demand_forecasting' %}?product={{ item.product.pk }}"
+                        data-partial-link="true" class="btn btn-success seller-button">
+
+                        <i class="bi bi-graph-up-arrow me-1"></i>
+
+                        Forecast Demand
+
+                    </a>
+
+                    {% elif item.action == "product" %}
+
+                    <a href="{% url 'sellers:edit_product' item.product.pk %}" data-partial-link="true"
+                        class="btn btn-success seller-button">
+
+                        <i class="bi bi-pencil-square me-1"></i>
+
+                        Review Listing
+
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+
+            <div class="seller-card text-center py-5">
+
+                <i class="bi bi-lightbulb fs-1 text-success"></i>
+
+                <h4 class="mt-3">
+
+                    No Recommendations Available
+
+                </h4>
+
+                <p class="text-muted">
+
+                    No products currently match the
+                    recommendation rules.
+
+                </p>
+
+                <a href="{% url 'sellers:my_products' %}" data-partial-link="true" class="btn btn-outline-success">
+
+                    Manage Products
+
+                </a>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+    <!-- Recommendation Pagination -->
+
+    {% if page_obj.has_other_pages %}
+
+    <div class="d-flex justify-content-center
+            align-items-center flex-wrap gap-3 mt-4">
+
+        {% if page_obj.has_previous %}
+
+        <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+            data-partial-link="true" class="btn btn-outline-success">
+
+            Previous
+
+        </a>
+
+        {% endif %}
+
+        <span class="text-muted">
+
+            Page {{ page_obj.number }}
+
+            of {{ page_obj.paginator.num_pages }}
+
+        </span>
+
+        {% if page_obj.has_next %}
+
+        <a href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}"
+            data-partial-link="true" class="btn btn-outline-success">
+
+            Next
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+    <!-- Information Notice -->
+
+    <div class="recommendation-notice mt-4">
+
+        <i class="bi bi-info-circle"></i>
+
+        <div>
+
+            <strong>About These Recommendations</strong>
+
+            <p class="mb-0">
+
+                Suggestions use your recorded marketplace orders,
+                current stock levels and product history.
+                Recommendations do not guarantee future sales
+                and do not automatically update your products.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

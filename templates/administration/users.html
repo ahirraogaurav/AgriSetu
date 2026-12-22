@@ -1,0 +1,283 @@
+{% extends "administration/base.html" %}
+
+{% block title %}
+User Management | AgriSetu Admin
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-page">
+
+    <div class="admin-list-header">
+
+        <div>
+
+            <h1>
+                <i class="bi bi-people"></i>
+                User Management
+            </h1>
+
+            <p>Manage farmers, buyers and sellers.</p>
+
+        </div>
+
+        <span class="badge text-bg-success">
+
+            {{ total_users }} Users
+
+        </span>
+
+    </div>
+
+
+    <!-- SEARCH AND FILTERS -->
+
+    <form data-partial-form="true" method="GET" class="admin-card admin-filter-grid">
+
+        <div>
+
+            <label>Search Users</label>
+
+            {{ filter_form.q }}
+
+        </div>
+
+        <div>
+
+            <label>Role</label>
+
+            {{ filter_form.role }}
+
+        </div>
+
+        <div>
+
+            <label>Account Status</label>
+
+            {{ filter_form.status }}
+
+        </div>
+        <div>
+
+            <label for="{{ filter_form.verification.id_for_label }}">
+
+                Email Verification
+
+            </label>
+
+            {{ filter_form.verification }}
+
+        </div>
+
+        <div class="admin-filter-actions">
+
+            <button type="submit" class="admin-primary-btn border-0">
+
+                <i class="bi bi-search"></i>
+                Search
+
+            </button>
+
+            <a href="{% url 'administration:users' %}" class="btn btn-outline-success">
+
+                Clear
+
+            </a>
+
+        </div>
+
+    </form>
+
+
+    <!-- USER TABLE -->
+
+    <div class="admin-card mt-4">
+
+        <div class="table-responsive">
+
+            <table class="table admin-user-table align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>User</th>
+
+                        <th>Email</th>
+                        <th>Verification</th>
+                        <th>Role</th>
+
+                        <th>Status</th>
+
+                        <th>Joined</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for member in page_obj %}
+
+                    <tr>
+
+                        <td>
+
+                            <div class="admin-user-identity">
+
+                                <div class="admin-user-avatar">
+
+                                    <i class="bi bi-person"></i>
+
+                                </div>
+
+                                <div>
+
+                                    <strong>{{ member.username }}</strong>
+
+                                    <small>
+
+                                        {{ member.get_full_name|default:"" }}
+
+                                    </small>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+                        <td>{{ member.email }}</td>
+
+                        <td>
+
+                            {% if member.is_email_verified %}
+
+                            <span class="admin-status-badge active">
+
+                                <i class="bi bi-patch-check"></i>
+
+                                Verified
+
+                            </span>
+
+                            {% else %}
+
+                            <span class="admin-status-badge inactive">
+
+                                <i class="bi bi-exclamation-circle"></i>
+
+                                Not Verified
+
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>{{ member.get_role_display }}</td>
+
+                        <td>
+
+                            {% if member.is_active %}
+
+                            <span class="admin-status-badge active">
+
+                                Active
+
+                            </span>
+
+                            {% else %}
+
+                            <span class="admin-status-badge inactive">
+
+                                Inactive
+
+                            </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>{{ member.date_joined|date:"d M Y" }}</td>
+
+                        <td>
+
+                            <a href="{% url 'administration:user_detail' member.pk %}"
+                                class="btn btn-sm btn-outline-success">
+
+                                <i class="bi bi-eye"></i>
+
+                                View Details
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="7" class="text-center text-secondary py-5">
+
+                            No matching users found.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        {% if page_obj.has_other_pages %}
+
+        <div class="admin-pagination">
+
+            {% if page_obj.has_previous %}
+
+            <a data-partial-link="true" href="?{{ filter_query }}&amp;page={{ page_obj.previous_page_number }}"
+                class="btn btn-sm btn-outline-success">
+
+                Previous
+
+            </a>
+
+            {% endif %}
+
+            <span>
+
+                Page {{ page_obj.number }}
+                of {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+            <a data-partial-link="true" href="?{{ filter_query }}&amp;page={{ page_obj.next_page_number }}"
+                class="btn btn-sm btn-outline-success">
+
+                Next
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

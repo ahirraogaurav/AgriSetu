@@ -1,0 +1,140 @@
+/* Shared product order tracking */
+
+.product-tracking-timeline {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0 0;
+}
+
+.product-tracking-step {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    padding-bottom: 28px;
+}
+
+.product-tracking-step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 44px;
+    bottom: 0;
+    left: 21px;
+    width: 2px;
+    background: #dce5df;
+}
+
+.product-tracking-step.completed:not(:last-child)::before {
+    background: #28794c;
+}
+
+.product-tracking-icon {
+    position: relative;
+    z-index: 1;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #f1f4f2;
+    color: #849289;
+    border: 1px solid #dce5df;
+    font-size: 19px;
+}
+
+.product-tracking-step.completed .product-tracking-icon {
+    background: #e4f3e8;
+    color: #28794c;
+    border-color: #b8dcc5;
+}
+
+.product-tracking-step.current .product-tracking-icon {
+    color: #216c43;
+    background: #edf7ef;
+    border: 2px solid #28794c;
+}
+
+.product-tracking-step.cancelled .product-tracking-icon {
+    background: #fce8e8;
+    color: #b42323;
+    border-color: #efb8b8;
+}
+
+.product-tracking-content {
+    flex: 1;
+    min-width: 0;
+    padding-top: 3px;
+}
+
+.product-tracking-content strong {
+    display: block;
+    color: #123e28;
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.product-tracking-step.pending .product-tracking-content strong {
+    color: #77837b;
+}
+
+.product-tracking-status {
+    display: inline-block;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.product-tracking-status.completed {
+    color: #28794c;
+    background: #e4f3e8;
+}
+
+.product-tracking-status.current {
+    color: #216c43;
+    background: #dcefe2;
+}
+
+.product-tracking-status.pending {
+    color: #657269;
+    background: #edf1ee;
+}
+
+.product-tracking-status.cancelled {
+    color: #b42323;
+    background: #fce8e8;
+}
+
+.product-tracking-date {
+    color: #718078;
+    font-size: 13px;
+    margin: 7px 0 0;
+}
+
+.product-tracking-updated {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #f4f7f4;
+    color: #68786e;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 576px) {
+
+    .product-tracking-step {
+        gap: 12px;
+    }
+
+    .product-tracking-content strong {
+        font-size: 14px;
+    }
+
+}

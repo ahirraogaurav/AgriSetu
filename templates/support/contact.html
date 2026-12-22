@@ -1,0 +1,194 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block title %}
+Contact Us | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/support.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<section class="support-contact-section">
+
+    <div class="container">
+
+        <div class="support-contact-heading">
+
+            <i class="bi bi-headset"></i>
+
+            <h1>Contact Us</h1>
+
+            <p>
+
+                Need help with AgriSetu?
+                Send us your question or report a problem.
+
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-lg-4">
+
+                <div class="support-info-card">
+
+                    <i class="bi bi-person-circle"></i>
+
+                    <h5>Account Support</h5>
+
+                    <p>
+
+                        Get help with registration, login,
+                        password recovery and account settings.
+
+                    </p>
+
+                </div>
+
+                <div class="support-info-card">
+
+                    <i class="bi bi-shop"></i>
+
+                    <h5>Marketplace Support</h5>
+
+                    <p>
+
+                        Report problems with crop listings,
+                        agricultural products and orders.
+
+                    </p>
+
+                </div>
+
+                <div class="support-info-card">
+
+                    <i class="bi bi-cpu"></i>
+
+                    <h5>AI and Technical Support</h5>
+
+                    <p>
+
+                        Report issues with agricultural AI tools,
+                        community features or the AI Assistant.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-8">
+
+                <div class="support-contact-card">
+
+                    <h3>Send a Message</h3>
+
+                    {% if account_contact %}
+
+                    <div class="support-account-notice">
+
+                        <i class="bi bi-person-check"></i>
+
+                        Submitting as {{ request.user.username }}
+
+                        <div class="small text-break">
+
+                            {{ request.user.email }}
+
+                        </div>
+
+                    </div>
+
+                    {% endif %}
+
+                    {% if rate_limited %}
+
+                    <div class="alert alert-danger">
+
+                        Too many support requests.
+                        Please try again later.
+
+                    </div>
+
+                    {% endif %}
+
+                    {% if form.non_field_errors %}
+
+                    <div class="alert alert-danger">
+
+                        {{ form.non_field_errors }}
+
+                    </div>
+
+                    {% endif %}
+
+                    <form method="POST">
+
+                        {% csrf_token %}
+
+                        {% for field in form %}
+
+                        <div class="mb-4">
+
+                            <label for="{{ field.id_for_label }}"
+                                   class="form-label">
+
+                                {{ field.label }}
+
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.errors %}
+
+                            <div class="text-danger small mt-1">
+
+                                {{ field.errors }}
+
+                            </div>
+
+                            {% endif %}
+
+                        </div>
+
+                        {% endfor %}
+
+                        <div class="support-security-note">
+
+                            <i class="bi bi-shield-lock"></i>
+
+                            Do not include passwords, verification
+                            codes or sensitive payment details.
+
+                        </div>
+
+                        <button type="submit"
+                                class="btn support-submit-btn w-100"
+                                {% if rate_limited %}disabled{% endif %}>
+
+                            <i class="bi bi-send me-2"></i>
+
+                            Send Message
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

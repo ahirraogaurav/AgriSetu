@@ -1,0 +1,121 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Edit Comment | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/community.css' %}">
+
+<link rel="stylesheet"
+      href="{% static 'css/community_groups.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="community-groups-page">
+
+    <div class="groups-header">
+
+        <div>
+
+            <h1>
+
+                <i class="bi bi-pencil-square"></i>
+
+                {% if comment.parent_id %}
+
+                    Edit Reply
+
+                {% else %}
+
+                    Edit Comment
+
+                {% endif %}
+
+            </h1>
+
+            <p>Update your contribution to the discussion.</p>
+
+        </div>
+
+        <a href="{% url 'community:post_discussion' post_id %}"
+           class="groups-btn groups-outline">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Discussion
+
+        </a>
+
+    </div>
+
+    <div class="groups-card groups-form-card">
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+
+            <div class="alert alert-danger">
+
+                {{ form.non_field_errors }}
+
+            </div>
+
+            {% endif %}
+
+            <div class="groups-form-field">
+
+                <label for="{{ form.content.id_for_label }}">
+
+                    Your Comment
+
+                </label>
+
+                {{ form.content }}
+
+                {% for error in form.content.errors %}
+
+                <small class="text-danger d-block">
+
+                    {{ error }}
+
+                </small>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="groups-form-actions">
+
+                <a href="{% url 'community:post_discussion' post_id %}"
+                   class="groups-btn groups-outline">
+
+                    Cancel
+
+                </a>
+
+                <button type="submit"
+                        class="groups-btn groups-primary">
+
+                    <i class="bi bi-check-circle"></i>
+
+                    Save Changes
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

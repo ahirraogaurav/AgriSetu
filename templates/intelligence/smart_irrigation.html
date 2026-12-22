@@ -1,0 +1,246 @@
+{% extends "intelligence/irrigation_base.html" %}
+
+{% block irrigation_content %}
+
+<div class="quality-header">
+
+    <div>
+
+        <span class="quality-eyebrow">
+            AgriSetu AI Tools
+        </span>
+
+        <h1>
+
+            <i class="bi bi-droplet-half"></i>
+
+            Smart Irrigation Planning
+
+        </h1>
+
+        <p>
+            Simulate crop water requirements using historical weather,
+            soil properties and available irrigation capacity.
+        </p>
+
+    </div>
+
+    <a href="{% url 'intelligence:irrigation_history' %}"
+       class="quality-btn quality-btn-outline">
+
+        <i class="bi bi-clock-history"></i>
+        Plan History
+
+    </a>
+
+</div>
+
+
+<div class="quality-stats">
+
+    <div class="quality-stat">
+
+        <i class="bi bi-geo-alt"></i>
+
+        <h2>{{ options.district_count }}</h2>
+
+        <p>Supported Districts</p>
+
+    </div>
+
+    <div class="quality-stat">
+
+        <i class="bi bi-flower1"></i>
+
+        <h2>{{ options.crops|length }}</h2>
+
+        <p>Supported Crops</p>
+
+    </div>
+
+    <div class="quality-stat">
+
+        <i class="bi bi-cloud-sun"></i>
+
+        <h2>{{ options.weather_records }}</h2>
+
+        <p>Weather Records</p>
+
+    </div>
+
+    <div class="quality-stat">
+
+        <i class="bi bi-calendar-check"></i>
+
+        <h2>{{ total_plans }}</h2>
+
+        <p>Your Irrigation Plans</p>
+
+    </div>
+
+</div>
+
+
+<div class="quality-notice irrigation-notice">
+
+    <i class="bi bi-info-circle"></i>
+
+    <div>
+
+        <strong>Historical Simulation Mode</strong>
+
+        <p>
+
+            Weather data is available from
+            {{ options.first_date }} to {{ options.last_date }}.
+
+            The prefilled values represent our original maize
+            test scenario. Change all relevant inputs to match
+            the historical scenario you want to simulate.
+
+        </p>
+
+    </div>
+
+</div>
+
+
+<form method="POST" id="irrigationForm">
+
+    {% csrf_token %}
+
+    {{ form.non_field_errors }}
+
+
+    <div class="irrigation-form-grid">
+
+        {% for section in form_sections %}
+
+        <section class="quality-card">
+
+            <h2>{{ section.title }}</h2>
+
+            <div class="irrigation-fields">
+
+                {% for field in section.fields %}
+
+                <div class="quality-field"
+                     data-field="{{ field.name }}">
+
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+
+                        <small class="irrigation-help">
+
+                            {{ field.help_text }}
+
+                        </small>
+
+                    {% endif %}
+
+                    {{ field.errors }}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            {% if forloop.first %}
+
+                <div class="irrigation-info-box"
+                     id="cropReference">
+
+                    Select a crop to view its reference root depth.
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        {% endfor %}
+
+    </div>
+
+
+    <section class="quality-card">
+
+        <h2>Season Duration</h2>
+
+        <div class="irrigation-stage-bar">
+
+            <div id="initialStageBar"></div>
+
+            <div id="developmentStageBar"></div>
+
+            <div id="midStageBar"></div>
+
+            <div id="lateStageBar"></div>
+
+        </div>
+
+
+        <div class="irrigation-stage-legend">
+
+            <span>Initial</span>
+
+            <span>Development</span>
+
+            <span>Mid-season</span>
+
+            <span>Late-season</span>
+
+        </div>
+
+
+        <div class="quality-detail">
+
+            <span>Total Season Duration</span>
+
+            <strong id="totalSeasonDays">--</strong>
+
+        </div>
+
+
+        <div class="quality-detail">
+
+            <span>Estimated Season End Date</span>
+
+            <strong id="seasonEndDate">--</strong>
+
+        </div>
+
+
+        <div class="quality-detail">
+
+            <span>Reference Soil Information</span>
+
+            <strong id="soilReference">--</strong>
+
+        </div>
+
+    </section>
+
+
+    <button type="submit"
+            class="quality-btn quality-btn-primary quality-full">
+
+        <i class="bi bi-calculator"></i>
+
+        Generate Irrigation Plan
+
+    </button>
+
+</form>
+
+
+{{ crop_parameters|json_script:"irrigation-crop-parameters" }}
+
+{{ soil_parameters|json_script:"irrigation-soil-parameters" }}
+
+{% endblock %}

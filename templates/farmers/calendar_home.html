@@ -1,0 +1,435 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static %}
+{% block partial_navigation %}true{% endblock %}
+{% block title %}Farm Calendar | AgriSetu{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/farm_diary.css' %}">
+<link rel="stylesheet" href="{% static 'css/farm_calendar.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="diary-page">
+
+    <div class="diary-banner">
+
+        <div>
+
+            <h2>
+                <i class="bi bi-calendar3 me-2"></i>
+                Smart Farm Calendar
+            </h2>
+
+            <p>
+                Manage crop seasons, farming activities and reminders.
+            </p>
+
+        </div>
+
+        <div class="calendar-header-actions">
+
+            {% if can_schedule_activity %}
+
+            <a href="{% url 'farmers:calendar_task_create' %}{% if selected_crop %}?crop_season={{ selected_crop.pk }}{% endif %}"
+                class="btn btn-light">
+
+                <i class="bi bi-plus-lg me-2"></i>
+
+                Schedule Activity
+
+            </a>
+
+            {% endif %}
+
+            <a href="{% url 'farmers:crop_schedule_generate' %}" class="btn btn-success">
+
+                <i class="bi bi-calendar-plus me-2"></i>
+
+                Generate Crop Schedule
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Monthly statistics -->
+
+    <div class="diary-statistics">
+
+        <div class="diary-stat">
+
+            <i class="bi bi-calendar-week"></i>
+
+            <span>Calendar Events</span>
+
+            <strong>{{ event_count }}</strong>
+
+        </div>
+
+        <div class="diary-stat">
+
+            <i class="bi bi-clock"></i>
+
+            <span>Pending Activities</span>
+
+            <strong>{{ statistics.pending_tasks }}</strong>
+
+        </div>
+
+        <div class="diary-stat">
+
+            <i class="bi bi-check-circle"></i>
+
+            <span>Completed Activities</span>
+
+            <strong>{{ statistics.completed_tasks }}</strong>
+
+        </div>
+
+        <div class="diary-stat">
+
+            <i class="bi bi-exclamation-circle"></i>
+
+            <span>Overdue Activities</span>
+
+            <strong class="text-danger">
+                {{ statistics.overdue_tasks }}
+            </strong>
+
+        </div>
+
+    </div>
+
+
+    <!-- Calendar filters -->
+
+    <div class="diary-panel">
+
+        <form data-partial-form="true" method="GET">
+
+            {{ filter_form.non_field_errors }}
+
+            <div class="row g-3 align-items-end">
+
+                <div class="col-md-4">
+
+                    <label for="{{ filter_form.month.id_for_label }}">
+
+                        Month
+
+                    </label>
+
+                    {{ filter_form.month }}
+
+                    {{ filter_form.month.errors }}
+
+                </div>
+
+                <div class="col-md-5">
+
+                    <label for="{{ filter_form.crop_season.id_for_label }}">
+
+                        Crop Season
+
+                    </label>
+
+                    {{ filter_form.crop_season }}
+
+                    {{ filter_form.crop_season.errors }}
+
+                </div>
+
+                <div class="col-md-3">
+
+                    <div class="d-flex gap-2">
+
+                        <button type="submit" class="btn btn-success flex-grow-1">
+
+                            View Calendar
+
+                        </button>
+
+                        <a href="{% url 'farmers:calendar_home' %}" class="btn btn-outline-success">
+
+                            Reset
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    {% if not filter_form.errors %}
+
+    {% if selected_crop %}
+
+    <div class="calendar-selected-crop">
+
+        <div>
+
+            <h5>
+
+                <i class="bi bi-flower1"></i>
+
+                {{ selected_crop.crop_name }}
+
+            </h5>
+
+            <span>
+
+                {{ selected_crop.get_season_type_display }}
+
+                | {{ selected_crop.area_acres }} acres
+
+                | {{ selected_crop.get_status_display }}
+
+            </span>
+
+        </div>
+
+        <a href="{% url 'farmers:season_detail' selected_crop.pk %}" class="btn btn-outline-success">
+
+            View Crop Season
+
+        </a>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- Calendar -->
+
+    <div class="diary-panel">
+
+        <div class="calendar-navigation">
+
+            <div>
+
+                {% if previous_url %}
+
+                <a href="{{ previous_url }}" class="btn btn-outline-success" aria-label="Previous month">
+
+                    <i class="bi bi-chevron-left"></i>
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+            <h4>{{ month|date:"F Y" }}</h4>
+
+            <div>
+
+                {% if next_url %}
+
+                <a href="{{ next_url }}" class="btn btn-outline-success" aria-label="Next month">
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- Calendar legend -->
+
+        <div class="calendar-legend">
+
+            <span><i class="legend-sowing"></i>Sowing</span>
+
+            <span><i class="legend-harvest"></i>Harvest</span>
+
+            <span><i class="legend-task"></i>Scheduled Activity</span>
+
+            <span><i class="legend-reminder"></i>Reminder</span>
+
+            <span><i class="legend-diary"></i>Diary</span>
+
+        </div>
+
+
+        <div class="calendar-scroll">
+
+            <div class="calendar-grid">
+
+                <div class="calendar-weekday">Mon</div>
+
+                <div class="calendar-weekday">Tue</div>
+
+                <div class="calendar-weekday">Wed</div>
+
+                <div class="calendar-weekday">Thu</div>
+
+                <div class="calendar-weekday">Fri</div>
+
+                <div class="calendar-weekday">Sat</div>
+
+                <div class="calendar-weekday">Sun</div>
+
+
+                {% for week in weeks %}
+
+                {% for cell in week %}
+
+                {% if cell.day %}
+
+                <div class="calendar-day {% if cell.is_today %}calendar-today{% endif %}">
+
+                    <div class="calendar-day-header">
+
+                        <strong>{{ cell.day }}</strong>
+
+                        {% if can_schedule_activity %}
+
+                        <a href="{% url 'farmers:calendar_task_create' %}?date={{ cell.date|date:'Y-m-d' }}{% if selected_crop %}&amp;crop_season={{ selected_crop.pk }}{% endif %}"
+                            class="calendar-add-day" aria-label="Schedule activity for {{ cell.date|date:'d M Y' }}">
+
+                            <i class="bi bi-plus-lg"></i>
+
+                        </a>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    {% for event in cell.events|slice:":3" %}
+
+                    <a href="{{ event.url }}"
+                        class="calendar-event calendar-event-{{ event.kind }} calendar-status-{{ event.status }}"
+                        title="{{ event.title }}">
+
+                        {{ event.title }}
+
+                    </a>
+
+                    {% endfor %}
+
+
+                    {% if cell.events|length > 3 %}
+
+                    <a href="#calendarAgenda" class="calendar-more-events">
+
+                        +{{ cell.events|length|add:"-3" }} more
+
+                    </a>
+
+                    {% endif %}
+
+                </div>
+
+                {% else %}
+
+                <div class="calendar-day calendar-empty-day"></div>
+
+                {% endif %}
+
+                {% endfor %}
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <p class="small text-muted mt-3 mb-0">
+
+            Select the plus icon on a date to schedule a farming activity.
+
+        </p>
+
+    </div>
+
+
+    <!-- Monthly activity agenda -->
+
+    <div class="diary-panel" id="calendarAgenda">
+
+        <h5>
+
+            <i class="bi bi-list-task me-2"></i>
+
+            Monthly Activity Agenda
+
+        </h5>
+
+        {% for event in agenda %}
+
+        <a href="{{ event.url }}" class="calendar-agenda-row">
+
+            <div class="calendar-agenda-date">
+
+                <strong>{{ event.date|date:"d" }}</strong>
+
+                <small>{{ event.date|date:"M" }}</small>
+
+            </div>
+
+            <div class="calendar-agenda-title">
+
+                <strong>{{ event.title }}</strong>
+
+                <span>{{ event.label }}</span>
+
+                {% if event.crop_name %}
+
+                <small>{{ event.crop_name }}</small>
+
+                {% endif %}
+
+            </div>
+
+            {% if event.status %}
+
+            <span class="calendar-status-badge calendar-status-{{ event.status }}">
+
+                {{ event.status|title }}
+
+            </span>
+
+            {% endif %}
+
+            <i class="bi bi-chevron-right"></i>
+
+        </a>
+
+        {% empty %}
+
+        <div class="text-center text-muted py-4">
+
+            <i class="bi bi-calendar-x fs-1"></i>
+
+            <p class="mt-2 mb-0">
+
+                No farming activities scheduled or recorded for this month.
+
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

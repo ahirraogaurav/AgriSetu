@@ -1,0 +1,89 @@
+.export-page .export-metrics {
+
+    grid-template-columns:
+
+        repeat(2, minmax(0, 1fr));
+
+}
+
+.export-page .price-metric small {
+
+    display: block;
+
+    color: #68776d;
+
+    font-size: 12px;
+
+    margin-top: 5px;
+
+}
+
+.export-page .export-chart-header {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: flex-start;
+
+    gap: 20px;
+
+    margin-bottom: 15px;
+
+}
+
+.export-chart-header .price-field {
+
+    min-width: 200px;
+
+}
+
+.export-chart-header .price-field span {
+
+    display: block;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    margin-bottom: 6px;
+
+}
+
+#exportHistoryChart {
+
+    display: block;
+
+    width: 100%;
+
+    height: 100%;
+
+}
+
+@media (max-width: 600px) {
+
+    .export-page .export-chart-header {
+
+        flex-direction: column;
+
+    }
+
+    .export-chart-header .price-field {
+
+        width: 100%;
+
+    }
+
+    .export-page .price-metric strong {
+
+        font-size: 19px;
+
+    }
+
+    .export-page .price-chart-container {
+
+        height: 280px;
+
+    }
+
+}

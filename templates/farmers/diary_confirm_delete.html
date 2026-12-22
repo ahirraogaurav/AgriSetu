@@ -1,0 +1,71 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static %}
+
+{% block title %}
+Delete Diary Entry | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet"
+      href="{% static 'css/farm_diary.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="diary-delete-card">
+
+    <div class="diary-delete-icon">
+
+        <i class="bi bi-trash"></i>
+
+    </div>
+
+    <h3>Delete Diary Entry?</h3>
+
+    <p>
+
+        Are you sure you want to delete
+
+        <strong>{{ entry.title }}</strong>
+
+        recorded on
+
+        {{ entry.activity_date|date:"d M Y" }}?
+
+    </p>
+
+    <div class="alert alert-warning">
+
+        This action cannot be undone.
+
+    </div>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <div class="diary-delete-actions">
+
+            <a href="{% url 'farmers:diary_home' %}"
+               class="btn btn-outline-secondary">
+
+                Cancel
+
+            </a>
+
+            <button type="submit"
+                    class="btn btn-danger">
+
+                <i class="bi bi-trash"></i>
+                Delete Entry
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

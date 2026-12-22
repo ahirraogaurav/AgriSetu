@@ -1,0 +1,45 @@
+<div class="row g-3"
+     data-profile-location
+     data-location-url="{% url 'accounts:profile_location_options' %}">
+
+    {% for field in location_form %}
+
+        {% if field.name == "state" or field.name == "district" or field.name == "village" %}
+
+            <div class="col-md-4">
+
+                {{ field.label_tag }}
+
+                {{ field }}
+
+                {{ field.errors }}
+
+            </div>
+
+        {% elif field.name == "other_state" or field.name == "other_district" or field.name == "other_village" %}
+
+            <div class="col-md-4"
+                 data-custom-location="{{ field.name }}">
+
+                {{ field.label_tag }}
+
+                {{ field }}
+
+                {{ field.errors }}
+
+            </div>
+
+        {% endif %}
+
+    {% endfor %}
+
+    <div class="col-12">
+
+        <small class="text-muted"
+               data-location-status
+               aria-live="polite">
+        </small>
+
+    </div>
+
+</div>

@@ -1,0 +1,217 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static %}
+
+{% block title %}
+Disease Detection | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/disease.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="disease-page">
+
+    <section class="disease-banner">
+
+        <div>
+            <h2>AI Crop Disease Detection</h2>
+
+            <p>
+                Upload a clear crop leaf image to identify
+                possible diseases and leaf conditions.
+            </p>
+
+            <a href="{% url 'intelligence:disease_history' %}"
+               class="btn btn-outline-light">
+
+                <i class="bi bi-clock-history"></i>
+                Scan History
+
+            </a>
+        </div>
+
+        <i class="bi bi-camera disease-banner-icon"></i>
+
+    </section>
+
+    <div class="row g-4">
+
+        <div class="col-lg-8">
+
+            <section class="disease-panel">
+
+                <h4>Upload Crop Leaf</h4>
+
+                <p class="text-muted">
+                    Choose a clear photograph of the affected leaf.
+                </p>
+
+                <form method="POST"
+                      enctype="multipart/form-data"
+                      id="diseaseForm">
+
+                    {% csrf_token %}
+
+                    {{ form.non_field_errors }}
+
+                    <div class="leaf-upload-area">
+
+                        <div id="uploadPlaceholder">
+
+                            <i class="bi bi-cloud-arrow-up
+                                      upload-icon"></i>
+
+                            <h5>Select a leaf image</h5>
+
+                            <p class="text-muted">
+                                JPEG, PNG or WebP. Maximum 8 MB.
+                            </p>
+
+                        </div>
+
+                        <img id="leafPreview"
+                             class="leaf-preview"
+                             alt="Selected leaf image"
+                             hidden>
+
+                        <label for="{{ form.image.id_for_label }}"
+                               class="form-label mt-3">
+
+                            Choose image
+
+                        </label>
+
+                        {{ form.image }}
+
+                        <p id="fileInformation"
+                           class="small text-muted mt-2"
+                           aria-live="polite">
+                        </p>
+
+                        <div class="text-danger">
+
+                            {{ form.image.errors }}
+
+                        </div>
+
+                        {% if leaf_percentage != None %}
+                        <p class="small text-muted">
+                            Leaf model score:
+                            {{ leaf_percentage|floatformat:2 }}%
+                        </p>
+                        {% endif %}
+
+                    </div>
+
+                    <button type="submit"
+                            id="analyzeButton"
+                            class="disease-primary-btn mt-4">
+
+                        <i class="bi bi-search"></i>
+
+                        <span id="analyzeButtonText">
+                            Analyze Leaf
+                        </span>
+
+                    </button>
+
+                    <div id="analysisLoading"
+                         class="analysis-loading mt-3"
+                         role="status"
+                         hidden>
+
+                        <div class="spinner-border
+                                    spinner-border-sm">
+                        </div>
+
+                        Analyzing your image. Please wait.
+
+                    </div>
+
+                </form>
+
+            </section>
+
+        </div>
+
+        <div class="col-lg-4">
+
+            <section class="disease-panel mb-4">
+
+                <h5>
+                    <i class="bi bi-camera"></i>
+                    Image Guidelines
+                </h5>
+
+                <ul class="disease-guidelines">
+
+                    <li>Use natural lighting.</li>
+
+                    <li>Capture a single leaf clearly.</li>
+
+                    <li>Keep affected areas visible.</li>
+
+                    <li>Avoid blurry images.</li>
+
+                    <li>Avoid unrelated objects.</li>
+
+                </ul>
+
+            </section>
+
+            <section class="disease-panel">
+
+                <h5>How it works</h5>
+
+                <div class="disease-process">
+
+                    <i class="bi bi-image"></i>
+                    Image validation
+
+                </div>
+
+                <div class="disease-process">
+
+                    <i class="bi bi-cpu"></i>
+                    AI disease classification
+
+                </div>
+
+                <div class="disease-process">
+
+                    <i class="bi bi-eye"></i>
+                    Grad-CAM visualization
+
+                </div>
+
+                <div class="disease-process">
+
+                    <i class="bi bi-clipboard-check"></i>
+                    Analysis report
+
+                </div>
+
+                <div class="disease-notice mt-3">
+
+                    This research prototype provides possible
+                    findings, not confirmed diagnoses.
+
+                </div>
+
+            </section>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+
+{% endblock %}

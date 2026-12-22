@@ -1,0 +1,23 @@
+{% extends "layouts/farmer_base.html" %}
+{% load static %}
+
+{% block extra_css %}
+
+{{ block.super }}
+
+<link rel="stylesheet" href="{% static 'css/quality.css' %}">
+
+<link rel="stylesheet" href="{% static 'css/irrigation.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="quality-page irrigation-page">
+
+    {% block irrigation_content %}
+    {% endblock %}
+
+</div>
+
+{% endblock %}

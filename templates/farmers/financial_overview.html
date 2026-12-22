@@ -1,0 +1,474 @@
+{% load humanize %}
+
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+
+    <h4 class="farmer-section-title mb-0">
+
+        <i class="bi bi-wallet2"></i>
+
+        Farm Financial Overview
+
+    </h4>
+
+    <a href="{% url 'farmers:finance_home' %}"
+       class="btn btn-outline-success">
+
+        Manage Finance
+
+    </a>
+
+</div>
+
+<!-- All-time financial statistics -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-lg-4">
+
+        <div class="stat-card h-100">
+
+            <div class="stat-icon mb-3">
+
+                <i class="bi bi-cash-stack"></i>
+
+            </div>
+
+            <p class="text-muted mb-2">Total Recorded Income</p>
+
+            <h3 class="text-success fw-bold financial-amount">
+
+                ₹{{ financial_overview.totals.income|floatformat:2|intcomma }}
+
+            </h3>
+
+        </div>
+
+    </div>
+
+    <div class="col-lg-4">
+
+        <div class="stat-card h-100">
+
+            <div class="stat-icon mb-3">
+
+                <i class="bi bi-credit-card"></i>
+
+            </div>
+
+            <p class="text-muted mb-2">Total Recorded Expenses</p>
+
+            <h3 class="text-danger fw-bold financial-amount">
+
+                ₹{{ financial_overview.totals.expenses|floatformat:2|intcomma }}
+
+            </h3>
+
+        </div>
+
+    </div>
+
+    <div class="col-lg-4">
+
+        <div class="stat-card h-100">
+
+            <div class="stat-icon mb-3">
+
+                <i class="bi bi-wallet2"></i>
+
+            </div>
+
+            <p class="text-muted mb-2">Net Recorded Income</p>
+
+            {% if financial_overview.totals.net_income < 0 %}
+
+            <h3 class="text-danger fw-bold financial-amount">
+
+            {% else %}
+
+            <h3 class="text-success fw-bold financial-amount">
+
+            {% endif %}
+
+                ₹{{ financial_overview.totals.net_income|floatformat:2|intcomma }}
+
+            </h3>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Current month summary -->
+
+<div class="farmer-overview-panel mb-4">
+
+    <h5>
+
+        <i class="bi bi-calendar-month"></i>
+
+        {{ financial_overview.month_label }} Summary
+
+    </h5>
+
+    <div class="row g-3">
+
+        <div class="col-md-4">
+
+            <p class="text-muted mb-2">Income</p>
+
+            <h5 class="text-success financial-amount">
+
+                ₹{{ financial_overview.current_month.income|floatformat:2|intcomma }}
+
+            </h5>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <p class="text-muted mb-2">Expenses</p>
+
+            <h5 class="text-danger financial-amount">
+
+                ₹{{ financial_overview.current_month.expenses|floatformat:2|intcomma }}
+
+            </h5>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <p class="text-muted mb-2">Net Income</p>
+
+            <h5 class="financial-amount">
+
+                ₹{{ financial_overview.current_month.net_income|floatformat:2|intcomma }}
+
+            </h5>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Financial charts -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-xl-7">
+
+        <div class="farmer-overview-panel h-100">
+
+            <h5>
+
+                <i class="bi bi-bar-chart"></i>
+
+                Monthly Income and Expenses
+
+            </h5>
+
+            <div class="d-flex flex-wrap gap-3 mb-4">
+
+                <span class="finance-chart-legend">
+
+                    <span class="finance-income-color"></span>
+
+                    Income
+
+                </span>
+
+                <span class="finance-chart-legend">
+
+                    <span class="finance-expense-color"></span>
+
+                    Expenses
+
+                </span>
+
+            </div>
+
+            {% for row in financial_overview.monthly_chart %}
+
+            <div class="finance-chart-row">
+
+                <strong>{{ row.month }}</strong>
+
+                <div class="finance-chart-bars">
+
+                    <div class="finance-bar-label">
+
+                        Income: ₹{{ row.income|floatformat:2|intcomma }}
+
+                    </div>
+
+                    <div class="finance-bar-track">
+
+                        <div class="finance-income-color finance-bar"
+                             style="width: {{ row.income_percent }}%;">
+
+                        </div>
+
+                    </div>
+
+                    <div class="finance-bar-label">
+
+                        Expenses: ₹{{ row.expenses|floatformat:2|intcomma }}
+
+                    </div>
+
+                    <div class="finance-bar-track">
+
+                        <div class="finance-expense-color finance-bar"
+                             style="width: {{ row.expense_percent }}%;">
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- Expense breakdown -->
+
+    <div class="col-xl-5">
+
+        <div class="farmer-overview-panel h-100">
+
+            <h5>
+
+                <i class="bi bi-pie-chart"></i>
+
+                Monthly Expense Breakdown
+
+            </h5>
+
+            {% for item in financial_overview.expense_breakdown %}
+
+            <div class="mb-4">
+
+                <div class="d-flex justify-content-between flex-wrap gap-2 mb-2">
+
+                    <strong>{{ item.category }}</strong>
+
+                    <span>
+
+                        ₹{{ item.amount|floatformat:2|intcomma }}
+
+                    </span>
+
+                </div>
+
+                <div class="finance-bar-track">
+
+                    <div class="finance-expense-color finance-bar"
+                         style="width: {{ item.percentage }}%;">
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% empty %}
+
+            <div class="text-center py-4">
+
+                <i class="bi bi-pie-chart fs-1 text-muted"></i>
+
+                <p class="text-muted mt-3">
+
+                    No expenses recorded this month.
+
+                </p>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Crop financial performance -->
+
+<div class="farmer-overview-panel mb-4">
+
+    <h5>
+
+        <i class="bi bi-flower1"></i>
+
+        Crop Financial Performance
+
+    </h5>
+
+    <div class="table-responsive">
+
+        <table class="table align-middle">
+
+            <thead>
+
+                <tr>
+
+                    <th>Crop</th>
+                    <th>Income</th>
+                    <th>Expenses</th>
+                    <th>Net Income</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for crop in financial_overview.crop_performance %}
+
+                <tr>
+
+                    <td>
+
+                        <a href="{% url 'farmers:season_detail' crop.season_id %}"
+                           class="text-success fw-semibold">
+
+                            {{ crop.crop_name }}
+
+                        </a>
+
+                        <div class="small text-muted">
+
+                            {{ crop.variety }}
+
+                        </div>
+
+                        <div class="small text-muted">
+
+                            {{ crop.field_name }}
+
+                        </div>
+
+                    </td>
+
+                    <td class="text-success">
+
+                        ₹{{ crop.income|floatformat:2|intcomma }}
+
+                    </td>
+
+                    <td class="text-danger">
+
+                        ₹{{ crop.expenses|floatformat:2|intcomma }}
+
+                    </td>
+
+                    <td class="fw-semibold">
+
+                        ₹{{ crop.net_income|floatformat:2|intcomma }}
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="4" class="text-center text-muted py-4">
+
+                        No crop financial records available.
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+
+<!-- Recent transactions -->
+
+<div class="farmer-overview-panel mb-4">
+
+    <h5>
+
+        <i class="bi bi-clock-history"></i>
+
+        Recent Financial Transactions
+
+    </h5>
+
+    {% for record in financial_overview.recent_transactions %}
+
+    <div class="farmer-activity-row flex-wrap">
+
+        <div class="activity-icon">
+
+            <i class="bi bi-wallet2"></i>
+
+        </div>
+
+        <div class="flex-grow-1 text-break">
+
+            <strong>{{ record.title }}</strong>
+
+            <div class="small text-muted">
+
+                {{ record.get_category_display }} |
+
+                {{ record.transaction_date|date:"d M Y" }}
+
+            </div>
+
+        </div>
+
+        {% if record.transaction_type == "income" %}
+
+        <strong class="text-success">
+
+            +₹{{ record.amount|floatformat:2|intcomma }}
+
+        </strong>
+
+        {% else %}
+
+        <strong class="text-danger">
+
+            -₹{{ record.amount|floatformat:2|intcomma }}
+
+        </strong>
+
+        {% endif %}
+
+    </div>
+
+    {% empty %}
+
+    <p class="text-muted text-center py-4">
+
+        No financial transactions recorded yet.
+
+    </p>
+
+    {% endfor %}
+
+</div>

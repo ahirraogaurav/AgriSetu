@@ -1,0 +1,356 @@
+{% extends layout_template %}
+
+{% block title %}
+Help & Support | AgriSetu
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+
+            <h2 class="fw-bold">
+
+                <i class="bi bi-headset me-2"></i>
+
+                Help & Support
+
+            </h2>
+
+            <p class="text-muted mb-0">
+
+                Submit inquiries and track your support requests.
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'support:create_ticket' %}"
+           class="btn btn-success">
+
+            <i class="bi bi-plus-circle me-2"></i>
+
+            New Ticket
+
+        </a>
+
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+
+            <div class="card h-100 rounded-4 p-3">
+
+                <i class="bi bi-inbox text-warning fs-3"></i>
+
+                <p class="text-muted mt-3 mb-1">
+
+                    Open
+
+                </p>
+
+                <h3 class="fw-bold mb-0">
+
+                    {{ open_tickets }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-lg-3">
+
+            <div class="card h-100 rounded-4 p-3">
+
+                <i class="bi bi-clock-history text-info fs-3"></i>
+
+                <p class="text-muted mt-3 mb-1">
+
+                    In Progress
+
+                </p>
+
+                <h3 class="fw-bold mb-0">
+
+                    {{ in_progress_tickets }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-lg-3">
+
+            <div class="card h-100 rounded-4 p-3">
+
+                <i class="bi bi-check-circle text-success fs-3"></i>
+
+                <p class="text-muted mt-3 mb-1">
+
+                    Resolved
+
+                </p>
+
+                <h3 class="fw-bold mb-0">
+
+                    {{ resolved_tickets }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-6 col-lg-3">
+
+            <div class="card h-100 rounded-4 p-3">
+
+                <i class="bi bi-archive text-secondary fs-3"></i>
+
+                <p class="text-muted mt-3 mb-1">
+
+                    Closed
+
+                </p>
+
+                <h3 class="fw-bold mb-0">
+
+                    {{ closed_tickets }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card rounded-4 p-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+            <h5 class="mb-0">
+
+                My Support Tickets
+
+                <span class="text-muted small">
+
+                    ({{ total_tickets }})
+
+                </span>
+
+            </h5>
+
+            <form data-partial-form="true" method="GET" class="d-flex gap-2">
+
+                <select name="status" class="form-select">
+
+                    <option value="all"
+                        {% if selected_status == "all" %}selected{% endif %}>
+
+                        All Statuses
+
+                    </option>
+
+                    <option value="open"
+                        {% if selected_status == "open" %}selected{% endif %}>
+
+                        Open
+
+                    </option>
+
+                    <option value="in_progress"
+                        {% if selected_status == "in_progress" %}selected{% endif %}>
+
+                        In Progress
+
+                    </option>
+
+                    <option value="resolved"
+                        {% if selected_status == "resolved" %}selected{% endif %}>
+
+                        Resolved
+
+                    </option>
+
+                    <option value="closed"
+                        {% if selected_status == "closed" %}selected{% endif %}>
+
+                        Closed
+
+                    </option>
+
+                </select>
+
+                <button type="submit"
+                        class="btn btn-outline-success">
+
+                    Filter
+
+                </button>
+
+            </form>
+
+        </div>
+
+        {% if page_obj %}
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead class="table-light">
+
+                    <tr>
+
+                        <th>Ticket Number</th>
+
+                        <th>Subject</th>
+
+                        <th>Category</th>
+
+                        <th>Status</th>
+
+                        <th>Updated</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for ticket in page_obj %}
+
+                    <tr>
+
+                        <td class="fw-semibold text-nowrap">
+
+                            {{ ticket.ticket_number }}
+
+                        </td>
+
+                        <td class="text-break">
+
+                            {{ ticket.subject }}
+
+                        </td>
+
+                        <td>
+
+                            {{ ticket.get_category_display }}
+
+                        </td>
+
+                        <td>
+
+                            {% include "support/status_badge.html" %}
+
+                        </td>
+
+                        <td class="text-nowrap">
+
+                            {{ ticket.updated_at|date:"d M Y" }}
+
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'support:ticket_detail' ticket.reference %}"
+                               class="btn btn-sm btn-outline-success">
+
+                                View Ticket
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="text-center py-5">
+
+            <i class="bi bi-headset text-success"
+               style="font-size: 48px;"></i>
+
+            <h4 class="mt-3">
+
+                No Support Tickets
+
+            </h4>
+
+            <p class="text-muted">
+
+                No tickets match your current selection.
+
+            </p>
+
+            <a href="{% url 'support:create_ticket' %}"
+               class="btn btn-success">
+
+                Create Support Ticket
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+        {% if page_obj.has_other_pages %}
+
+        <div class="d-flex justify-content-center align-items-center gap-3 mt-4">
+
+            {% if page_obj.has_previous %}
+
+            <a data-partial-link="true" href="?status={{ selected_status|urlencode }}&amp;page={{ page_obj.previous_page_number }}"
+               class="btn btn-sm btn-outline-success">
+
+                Previous
+
+            </a>
+
+            {% endif %}
+
+            <span class="text-muted small">
+
+                Page {{ page_obj.number }} of
+                {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+            <a data-partial-link="true" href="?status={{ selected_status|urlencode }}&amp;page={{ page_obj.next_page_number }}"
+               class="btn btn-sm btn-outline-success">
+
+                Next
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

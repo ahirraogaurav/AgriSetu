@@ -1,0 +1,62 @@
+{% extends "layouts/farmer_base.html" %}
+{% load static %}
+
+{% block title %}
+Crop Marketplace | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/marketplace.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="market-page">
+
+    <div class="market-header">
+
+        <div>
+
+            <h1>
+                <i class="bi bi-shop"></i>
+                Crop Marketplace
+            </h1>
+
+            <p>
+                Manage your crops, stock and selling prices.
+            </p>
+
+        </div>
+
+        <div class="market-actions">
+
+            <a href="{% url 'marketplace:my_crop_listings' %}"
+               class="market-btn market-outline">
+
+                <i class="bi bi-grid"></i>
+                My Listings
+
+            </a>
+
+            <a href="{% url 'marketplace:add_crop_listing' %}"
+               class="market-btn market-primary">
+
+                <i class="bi bi-plus-circle"></i>
+                Add Crop
+
+            </a>
+
+        </div>
+
+    </div>
+
+    {% block marketplace_content %}
+    {% endblock %}
+
+</div>
+
+{% endblock %}
+

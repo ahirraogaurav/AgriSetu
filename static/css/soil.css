@@ -1,0 +1,202 @@
+.soil-total-box {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    background: #f2f8f3;
+    border: 1px solid #dce7df;
+    border-radius: 12px;
+    padding: 18px;
+    margin: 22px 0 12px;
+}
+
+.soil-total-box span {
+    font-size: 13px;
+}
+
+.soil-total-box h2 {
+    margin: 7px 0 0;
+    font-size: 30px;
+}
+
+.soil-help {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #68776e;
+}
+
+.soil-submit {
+    margin-top: 20px;
+}
+
+.soil-status-invalid {
+    color: #b52e37;
+    background: #fdebed;
+}
+
+.soil-status-warning {
+    color: #946200;
+    background: #fff5dd;
+}
+
+.soil-status-valid {
+    color: #237a43;
+    background: #eaf7ed;
+}
+
+.soil-triangle-wrapper {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin: 10px 0 20px;
+}
+
+.soil-triangle {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+}
+
+.soil-axis-label {
+    fill: #103c25;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.soil-grid-line {
+    stroke: #d5e3d8;
+    stroke-width: 1;
+}
+
+.soil-composition-bar {
+    display: flex;
+    width: 100%;
+    height: 28px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: #edf2ee;
+}
+
+.soil-composition-bar > div {
+    flex: 0 0 0%;
+    transition: flex-basis .2s;
+}
+
+#sandBar,
+.sand-color {
+    background: #d4b478;
+}
+
+#siltBar,
+.silt-color {
+    background: #9c7958;
+}
+
+#clayBar,
+.clay-color {
+    background: #7b4d3a;
+}
+
+.soil-composition-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    margin: 18px 0;
+}
+
+.soil-composition-legend > div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.soil-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+.soil-texture-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.soil-texture-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid #dce7df;
+    background: #f7faf7;
+    font-size: 14px;
+}
+
+.soil-texture-item i {
+    color: #237a43;
+}
+
+.soil-result-heading {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.soil-result-heading h1 {
+    font-size: 32px;
+    margin-top: 8px;
+}
+
+.soil-result-heading p {
+    color: #68776e;
+    margin: 12px 0 4px;
+}
+
+.soil-result-icon {
+    width: 86px;
+    height: 86px;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    background: #edf7ef;
+    color: #237a43;
+    display: grid;
+    place-items: center;
+    font-size: 40px;
+}
+
+.soil-normalization {
+    margin-top: 20px;
+}
+
+.soil-result-actions {
+    margin-top: 25px;
+}
+
+@media (max-width: 1000px) {
+
+    .soil-texture-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .soil-texture-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .soil-texture-item {
+        padding: 10px;
+        font-size: 12px;
+    }
+
+    .soil-composition-legend {
+        justify-content: flex-start;
+    }
+
+}

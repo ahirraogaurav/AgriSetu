@@ -1,0 +1,174 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static %}
+
+{% block title %}Farm Activity | AgriSetu{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/farm_diary.css' %}">
+<link rel="stylesheet" href="{% static 'css/farm_calendar.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="diary-page">
+
+    <div class="diary-banner">
+
+        <div>
+
+            <h2>{{ task.title }}</h2>
+
+            <p>{{ task.get_activity_type_display }}</p>
+
+        </div>
+
+        <a href="{% url 'farmers:calendar_home' %}?month={{ task.scheduled_date|date:'Y-m' }}"
+           class="btn btn-light">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Calendar
+
+        </a>
+
+    </div>
+
+
+    <div class="diary-panel">
+
+        <h5>
+
+            <i class="bi bi-info-circle me-2"></i>
+
+            Activity Details
+
+        </h5>
+
+        <div class="calendar-detail-grid">
+
+            <div>
+
+                <span>Activity Type</span>
+
+                <strong>{{ task.get_activity_type_display }}</strong>
+
+            </div>
+
+            <div>
+
+                <span>Status</span>
+
+                {% if is_overdue %}
+
+                <strong class="text-danger">Overdue</strong>
+
+                {% else %}
+
+                <strong>{{ task.get_status_display }}</strong>
+
+                {% endif %}
+
+            </div>
+
+            <div>
+
+                <span>Scheduled Date</span>
+
+                <strong>
+
+                    {{ task.scheduled_date|date:"d M Y" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <span>Requested Reminder Date</span>
+
+                <strong>
+
+                    {{ task.reminder_date|date:"d M Y"|default:"Not set" }}
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <span>Related Crop Season</span>
+
+                {% if task.crop_season and task.crop_season.farmer_id == request.user.pk %}
+
+                <a href="{% url 'farmers:season_detail' task.crop_season.pk %}">
+
+                    {{ task.crop_season.crop_name }}
+
+                </a>
+
+                {% else %}
+
+                <strong>Not linked</strong>
+
+                {% endif %}
+
+            </div>
+
+            <div>
+
+                <span>Completed At</span>
+
+                <strong>
+
+                    {{ task.completed_at|date:"d M Y, h:i A"|default:"Not completed" }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+        <hr>
+
+        <h5>Activity Notes</h5>
+
+        <p class="diary-entry-notes">
+
+            {{ task.notes|default:"No notes provided."|linebreaksbr }}
+
+        </p>
+
+
+        <div class="diary-form-actions">
+
+            {% if task.status == "pending" %}
+
+            <a href="{% url 'farmers:calendar_task_edit' task.pk %}"
+               class="btn btn-outline-success">
+
+                <i class="bi bi-pencil-square"></i>
+
+                Edit Activity
+
+            </a>
+
+            {% endif %}
+
+
+            <a href="{% url 'farmers:calendar_task_delete' task.pk %}"
+               class="btn btn-outline-danger">
+
+                <i class="bi bi-trash"></i>
+
+                Delete Activity
+
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

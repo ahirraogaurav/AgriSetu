@@ -1,0 +1,104 @@
+{% extends "marketplace/farmer_base.html" %}
+
+{% block marketplace_content %}
+
+<div class="market-card">
+
+    <h2>
+        <i class="bi bi-plus-circle"></i>
+        {{ page_title|default:"Add New Crop Listing" }}
+    </h2>
+
+    <form method="post" enctype="multipart/form-data">
+
+        {% csrf_token %}
+        {% for hidden in form.hidden_fields %}
+
+        {{ hidden }}
+
+        {{ hidden.errors }}
+
+        {% endfor %}
+
+        {{ form.non_field_errors }}
+
+        <div class="market-form-grid">
+
+            {% for field in form.visible_fields %}
+
+            <div class="market-field">
+
+                <label for="{{ field.id_for_label }}">
+
+                    {{ field.label }}
+
+                    {% if field.field.required %}
+                    <span class="market-required">*</span>
+                    {% endif %}
+
+                </label>
+
+                {{ field }}
+
+                {% if field.help_text %}
+
+                <small>
+                    {{ field.help_text }}
+                </small>
+
+                {% endif %}
+
+                {% for error in field.errors %}
+
+                <p class="market-error">
+                    {{ error }}
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+        {% if listing.image %}
+
+        <div class="market-current-image">
+
+            <h3>Current Image</h3>
+
+            <img src="{{ listing.image.url }}" alt="{{ listing.crop_name }}" class="market-preview">
+
+        </div>
+
+        {% endif %}
+        <div id="cropPreviewContainer" hidden>
+
+            <h3>Image Preview</h3>
+
+            <img id="cropImagePreview" class="market-preview" alt="Crop image preview">
+
+        </div>
+
+        <div class="market-actions market-form-actions">
+
+            <a href="{% url 'marketplace:my_crop_listings' %}" class="market-btn market-outline">
+
+                Cancel
+
+            </a>
+
+            <button type="submit" class="market-btn market-primary">
+
+                <i class="bi bi-check-circle"></i>
+                {{ submit_label|default:"Save Crop Listing" }}
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

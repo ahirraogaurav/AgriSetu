@@ -1,0 +1,321 @@
+{% extends "administration/base.html" %}
+
+{% block content %}
+
+<div class="admin-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="admin-list-header">
+
+        <div>
+
+            <h2>
+
+                <i class="bi bi-clock-history"></i>
+
+                Administrator Activity Logs
+
+            </h2>
+
+            <p>
+
+                Monitor account changes, listing moderation
+                and public community report decisions.
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'administration:dashboard' %}"
+           class="admin-market-reset">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Dashboard
+
+        </a>
+
+    </div>
+
+
+    <!-- ACTIVITY STATISTICS -->
+
+    <div class="admin-market-stats">
+
+        <div class="admin-card">
+
+            <i class="bi bi-people admin-market-icon"></i>
+
+            <p>Account Activity Records</p>
+
+            <h2>{{ total_account_logs }}</h2>
+
+        </div>
+
+        <div class="admin-card">
+
+            <i class="bi bi-shop admin-market-icon"></i>
+
+            <p>Listing Moderation Records</p>
+
+            <h2>{{ total_marketplace_logs }}</h2>
+
+        </div>
+
+        <div class="admin-card">
+
+            <i class="bi bi-shield-check admin-market-icon"></i>
+
+            <p>Reviewed Public Reports</p>
+
+            <h2>{{ total_community_logs }}</h2>
+
+        </div>
+
+    </div>
+
+
+    <!-- ACTIVITY TABS -->
+
+    <div class="admin-report-filters">
+
+        {% for option in log_options %}
+
+        <a href="{% url 'administration:activity_logs' option.value %}"
+           class="admin-market-tab {% if option.selected %}active{% endif %}">
+
+            {{ option.label }}
+
+        </a>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- SEARCH -->
+
+    <div class="admin-card">
+
+        <h3>Search Activity</h3>
+
+        <form data-partial-form="true" method="GET" class="admin-activity-search">
+
+            <div>
+
+                <label for="activity-search">
+
+                    Search Records
+
+                </label>
+
+                <input type="search"
+                       name="q"
+                       id="activity-search"
+                       value="{{ query }}"
+                       maxlength="100"
+                       placeholder="Administrator, target or action">
+
+            </div>
+
+            <div class="admin-market-filter-actions">
+
+                <button type="submit"
+                        class="admin-primary-btn">
+
+                    <i class="bi bi-search"></i>
+
+                    Search
+
+                </button>
+
+                <a href="{% url 'administration:activity_logs' log_type %}"
+                   class="admin-market-reset">
+
+                    Reset
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- ACTIVITY TABLE -->
+
+    <div class="admin-card admin-market-list">
+
+        <div class="admin-market-table-heading">
+
+            <h3>Activity History</h3>
+
+            <span>{{ filtered_count }} records</span>
+
+        </div>
+
+        <div class="admin-market-table-wrapper">
+
+            <table class="admin-market-table admin-activity-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Administrator</th>
+
+                        <th>Action</th>
+
+                        <th>Target</th>
+
+                        <th>Reason / Details</th>
+
+                        <th>Date and Time</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in activity_rows %}
+
+                    <tr>
+
+                        <td>
+
+                            <div class="admin-activity-actor">
+
+                                <span class="admin-activity-avatar">
+
+                                    <i class="bi bi-person-circle"></i>
+
+                                </span>
+
+                                <strong>{{ item.actor }}</strong>
+
+                            </div>
+
+                        </td>
+
+                        <td>
+
+                            <span class="admin-activity-action">
+
+                                {{ item.action }}
+
+                            </span>
+
+                        </td>
+
+                        <td>{{ item.target }}</td>
+
+                        <td class="admin-activity-reason">
+
+                            {{ item.reason }}
+
+                            {% if item.details %}
+
+                            <small>{{ item.details }}</small>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            {{ item.date|date:"d M Y" }}
+
+                            <small>
+
+                                {{ item.date|time:"h:i A" }}
+
+                            </small>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="5"
+                            class="admin-market-empty">
+
+                            <i class="bi bi-clock-history"></i>
+
+                            <h3>No Activity Found</h3>
+
+                            <p>No activity records match your search.</p>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- PAGINATION -->
+
+        {% if page_obj.has_other_pages %}
+
+        <div class="admin-pagination">
+
+            {% if page_obj.has_previous %}
+
+            <a data-partial-link="true" href="?{{ filter_query }}&amp;page={{ page_obj.previous_page_number }}">
+
+                Previous
+
+            </a>
+
+            {% endif %}
+
+            <span>
+
+                Page {{ page_obj.number }}
+                of {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+            <a data-partial-link="true" href="?{{ filter_query }}&amp;page={{ page_obj.next_page_number }}">
+
+                Next
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- INFORMATION -->
+
+    <div class="admin-ai-note">
+
+        <i class="bi bi-shield-lock"></i>
+
+        Activity records are read-only on this page.
+        Private group discussions and private messages
+        are not displayed.
+
+    </div>
+
+</div>
+
+{% endblock %}

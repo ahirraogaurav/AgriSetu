@@ -1,0 +1,510 @@
+{% extends "layouts/seller_base.html" %}
+{% load static %}
+{% block title %}
+Seller Dashboard | AgriSetu
+{% endblock %}
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/reviews.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="seller-page seller-dashboard">
+
+    <!-- Welcome Banner -->
+
+    <div class="seller-welcome">
+
+        <div>
+
+            <h1>
+
+                Welcome,
+
+                {% if profile_complete %}
+
+                {{ seller_profile.business_name }}
+
+                {% else %}
+
+                {{ request.user.username }}
+
+                {% endif %}
+
+            </h1>
+
+            <p>
+
+                Manage products, inventory and customer orders.
+
+            </p>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <a href="{% url 'sellers:profile' %}" data-partial-link="true"
+                    class="btn btn-light seller-welcome-button">
+
+                    <i class="bi bi-shop"></i>
+
+                    Business Profile
+
+                </a>
+
+                <a href="{% url 'sellers:add_product' %}" data-partial-link="true" class="btn btn-outline-light">
+
+                    <i class="bi bi-plus-lg"></i>
+
+                    Add Product
+
+                </a>
+
+            </div>
+
+        </div>
+
+        <i class="bi bi-shop seller-welcome-icon"></i>
+
+    </div>
+
+
+    <!-- Profile Notice -->
+
+    {% if not profile_complete %}
+
+    <div class="seller-notice">
+
+        <div>
+
+            <h3>Complete Your Business Profile</h3>
+
+            <p>
+
+                Add your business information before listing products.
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'sellers:edit_profile' %}" data-partial-link="true" class="btn btn-success seller-button">
+
+            Complete Profile
+
+        </a>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- Live Statistics -->
+
+    <div class="seller-stat-grid">
+
+        {% for stat in statistics %}
+
+        <div class="seller-card seller-stat-card">
+
+            <div class="seller-stat-icon {{ stat.color|default:'success' }}">
+
+                <i class="bi {{ stat.icon }}"></i>
+
+            </div>
+
+            <p>{{ stat.title }}</p>
+
+            <h3>
+
+                {% if stat.currency %}
+
+                &#8377;{{ stat.value|floatformat:2 }}
+
+                {% else %}
+
+                {{ stat.value }}
+
+                {% endif %}
+
+            </h3>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- Stock Alerts -->
+
+    {% if stock_alert_count %}
+
+    <div class="seller-notice mt-4">
+
+        <div>
+
+            <h3>
+
+                <i class="bi bi-exclamation-triangle me-1"></i>
+
+                Inventory Attention Required
+
+            </h3>
+
+            <p>
+
+                {{ stock_alert_count }} product{{ stock_alert_count|pluralize }}
+
+                require stock attention.
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'sellers:inventory' %}?stock=attention" data-partial-link="true"
+            class="btn btn-success seller-button">
+
+            Manage Inventory
+
+        </a>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- Business Management -->
+
+    <h2 class="seller-section-title">
+
+        Business Management
+
+    </h2>
+
+    <div class="seller-feature-grid">
+
+        <div class="seller-card seller-feature">
+
+            <i class="bi bi-shop"></i>
+
+            <h3>Business Profile</h3>
+
+            <p>Manage business details and location.</p>
+
+            <a href="{% url 'sellers:profile' %}" data-partial-link="true" class="btn btn-success seller-button">
+
+                View Profile
+
+            </a>
+
+        </div>
+
+        <div class="seller-card seller-feature">
+
+            <i class="bi bi-box-seam"></i>
+
+            <h3>My Products</h3>
+
+            <p>Manage your agricultural product listings.</p>
+
+            <a href="{% url 'sellers:my_products' %}" data-partial-link="true" class="btn btn-success seller-button">
+
+                Manage Products
+
+            </a>
+
+        </div>
+
+        <div class="seller-card seller-feature">
+
+            <i class="bi bi-boxes"></i>
+
+            <h3>Inventory Management</h3>
+
+            <p>Monitor stock quantities and availability.</p>
+
+            <a href="{% url 'sellers:inventory' %}" data-partial-link="true" class="btn btn-success seller-button">
+
+                Manage Inventory
+
+            </a>
+
+        </div>
+
+        <div class="seller-card seller-feature">
+
+            <i class="bi bi-bag-check"></i>
+
+            <h3>Order Management</h3>
+
+            <p>Receive and manage customer orders.</p>
+
+            <a href="{% url 'sellers:product_orders' %}" data-partial-link="true" class="btn btn-success seller-button">
+
+                Manage Orders
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- Inventory Summary -->
+
+    <div class="seller-card mt-4">
+
+        <div class="seller-panel-heading">
+
+            <h2>
+
+                <i class="bi bi-exclamation-circle"></i>
+
+                Stock Alerts
+
+            </h2>
+
+            <a href="{% url 'sellers:inventory' %}" data-partial-link="true" class="btn btn-outline-success btn-sm">
+
+                View Inventory
+
+            </a>
+
+        </div>
+
+        {% for product in stock_alerts %}
+
+        <div class="seller-stock-row">
+
+            <div class="seller-stock-icon">
+
+                <i class="bi bi-box-seam"></i>
+
+            </div>
+
+            <div class="flex-grow-1">
+
+                <strong>
+
+                    {{ product.product_name }}
+
+                </strong>
+
+                <div class="small text-muted">
+
+                    SKU: {{ product.sku }} |
+
+                    {{ product.package_size }}
+
+                </div>
+
+            </div>
+
+            {% if product.is_out_of_stock %}
+
+            <span class="badge text-bg-danger">
+
+                Out of Stock
+
+            </span>
+
+            {% else %}
+
+            <span class="badge text-bg-warning">
+
+                {{ product.stock_quantity }} units left
+
+            </span>
+
+            {% endif %}
+
+            <ahref="{% url 'sellers:adjust_stock' product.pk %}?return_to={{ request.get_full_path|urlencode }}"
+                class="btn btn-sm btn-outline-success">
+
+                Adjust Stock
+
+                </a>
+
+        </div>
+
+        {% empty %}
+
+        <div class="seller-dashboard-empty">
+
+            <i class="bi bi-box-seam"></i>
+
+            {% if product_statistics.total_products %}
+
+            <p>No low-stock or out-of-stock products.</p>
+
+            {% else %}
+
+            <p>Add your first product to monitor inventory.</p>
+
+            {% endif %}
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- Recent Orders -->
+
+    <div class="seller-card mt-4">
+
+        <div class="seller-panel-heading">
+
+            <h2>
+
+                <i class="bi bi-clock-history"></i>
+
+                Recent Orders
+
+            </h2>
+
+            <a href="{% url 'sellers:product_orders' %}" data-partial-link="true"
+                class="btn btn-sm btn-outline-success">
+
+                View All Orders
+
+            </a>
+
+
+        </div>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+
+            <a href="{% url 'sellers:product_orders' %}?status=placed" data-partial-link="true"
+                class="btn btn-outline-success">
+
+                <i class="bi bi-clock-history me-1"></i>
+
+                New Orders
+
+            </a>
+
+            <a href="{% url 'sellers:product_orders' %}?status=confirmed" data-partial-link="true"
+                class="btn btn-outline-success">
+
+                <i class="bi bi-box-seam me-1"></i>
+
+                Confirmed Orders
+
+            </a>
+
+            <a href="{% url 'sellers:product_orders' %}?status=ready" data-partial-link="true"
+                class="btn btn-outline-success">
+
+                <i class="bi bi-truck me-1"></i>
+
+                Ready Orders
+
+            </a>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table seller-dashboard-table align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Order Number</th>
+
+                        <th>Customer</th>
+
+                        <th>Amount</th>
+
+                        <th>Status</th>
+
+                        <th>Date</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for order in recent_orders %}
+
+                    <tr>
+
+                        <td>
+
+                            <strong>{{ order.order_number }}</strong>
+
+                        </td>
+
+                        <td>
+
+                            {{ order.customer.get_full_name|default:order.customer.username }}
+
+                        </td>
+
+                        <td>
+
+                            &#8377;{{ order.total_amount|floatformat:2 }}
+
+                        </td>
+
+                        <td>
+
+                            <span class="seller-order-status status-{{ order.status }}">
+
+                                {{ order.get_status_display }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {{ order.created_at|date:"d M Y" }}
+
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'sellers:product_order_detail' order.pk %}" data-partial-link="true"
+                                class="btn btn-sm btn-outline-success">
+
+                                <i class="bi bi-eye"></i>
+
+                                View
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="6" class="text-center text-muted py-5">
+
+                            No customer orders yet.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+{% include "components/dashboard_received_reviews.html" %}
+</div>
+
+{% endblock %}

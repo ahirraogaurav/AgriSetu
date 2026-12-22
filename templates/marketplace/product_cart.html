@@ -1,0 +1,266 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Shopping Cart | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/product_marketplace.css' %}">
+
+<link rel="stylesheet" href="{% static 'css/product_cart.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="agri-products-page">
+
+    <div class="cart-header">
+
+        <div>
+            <h2>Shopping Cart</h2>
+
+            <p>
+                Review your agricultural products before ordering.
+            </p>
+        </div>
+
+        <a href="{% url 'marketplace:product_catalogue' %}" class="btn btn-outline-success">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Continue Shopping
+
+        </a>
+
+    </div>
+
+    {% if cart_rows %}
+
+    <div class="cart-layout">
+
+        <div class="cart-items">
+
+            {% for row in cart_rows %}
+
+            <div class="cart-item">
+
+                <div class="cart-image">
+
+                    {% if row.item.product.image %}
+
+                    <img src="{{ row.item.product.image.url }}" alt="{{ row.item.product.product_name }}">
+
+                    {% else %}
+
+                    <i class="bi bi-box-seam"></i>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="cart-information">
+
+                    <h5>
+                        {{ row.item.product.product_name }}
+                    </h5>
+
+                    <p>
+                        {{ row.item.product.package_size }}
+                    </p>
+
+                    <p class="cart-store">
+
+                        <i class="bi bi-shop"></i>
+
+                        {{ row.item.product.seller.seller_profile.business_name }}
+
+                    </p>
+
+                    <strong class="cart-price">
+
+                        ₹{{ row.item.product.price_per_unit|floatformat:2 }}
+
+                        / package
+
+                    </strong>
+
+                    {% if not row.available %}
+
+                    <div class="cart-stock-warning">
+
+                        Product unavailable or requested
+                        quantity exceeds available stock.
+
+                    </div>
+
+                    {% endif %}
+
+                    {% if row.can_update %}
+
+                    <form method="POST" class="cart-quantity-form"
+                        action="{% url 'marketplace:update_product_cart' row.item.pk %}">
+
+                        {% csrf_token %}
+
+                        <input type="number" name="quantity" aria-label="Package quantity" min="1"
+                            value="{{ row.item.quantity }}" required>
+
+                        <button type="submit" class="btn btn-outline-success btn-sm">
+
+                            Update
+
+                        </button>
+
+                    </form>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="cart-item-actions">
+
+                    <span>Subtotal</span>
+
+                    <h5>
+
+                        ₹{{ row.item.line_total|floatformat:2 }}
+
+                    </h5>
+
+                    <form method="POST" action="{% url 'marketplace:remove_product_cart_item' row.item.pk %}">
+
+                        {% csrf_token %}
+
+                        <button type="submit" class="cart-remove">
+
+                            <i class="bi bi-trash"></i>
+
+                            Remove
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="cart-summary">
+
+            <h4>Order Summary</h4>
+
+            <div class="cart-summary-row">
+
+                <span>Different Products</span>
+
+                <strong>{{ total_items }}</strong>
+
+            </div>
+
+            <div class="cart-summary-row">
+
+                <span>Total Packages</span>
+
+                <strong>{{ total_packages }}</strong>
+
+            </div>
+
+            {% if unavailable_count %}
+
+            <div class="alert alert-warning">
+
+                {{ unavailable_count }} unavailable
+                product(s) excluded from the total.
+
+            </div>
+
+            {% endif %}
+
+            <hr>
+
+            <div class="cart-summary-total">
+
+                <span>Estimated Total</span>
+
+                <strong>
+
+                    ₹{{ estimated_total|floatformat:2 }}
+
+                </strong>
+
+            </div>
+
+            {% if unavailable_count %}
+
+            <button type="button" class="cart-checkout" disabled>
+
+                Proceed to Checkout
+
+            </button>
+
+            <p class="cart-note">
+
+                Please update or remove unavailable products.
+
+            </p>
+
+            {% else %}
+
+            <a href="{% url 'marketplace:product_checkout' %}"
+                class="cart-checkout d-block text-center text-decoration-none">
+
+                <i class="bi bi-bag-check"></i>
+
+                Proceed to Checkout
+
+            </a>
+
+            {% endif %}
+
+            <p class="cart-note">
+
+                Stock and prices will be verified
+                before order confirmation.
+                
+
+            </p>
+
+        </div>
+
+    </div>
+
+    {% else %}
+
+    <div class="cart-empty">
+
+        <i class="bi bi-cart3"></i>
+
+        <h3>Your shopping cart is empty</h3>
+
+        <p>
+
+            Explore seeds, fertilizers, equipment
+            and other agricultural products.
+
+        </p>
+
+        <a href="{% url 'marketplace:product_catalogue' %}" class="btn btn-success">
+
+            Browse Products
+
+        </a>
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

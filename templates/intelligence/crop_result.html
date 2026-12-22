@@ -1,0 +1,491 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static %}
+
+{% block title %}
+Crop Recommendation Result | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+
+<link rel="stylesheet" href="{% static 'css/intelligence.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="crop-page">
+    {% include "components/ai_disclaimer_notice.html" %}
+    <div class="ai-page-banner">
+
+        <div>
+
+            <i class="bi bi-bar-chart-line banner-icon"></i>
+
+            <h2>Crop Recommendation Result</h2>
+
+            <p>
+                Recommendations based on your farm parameters.
+            </p>
+
+        </div>
+
+        <a href="{% url 'intelligence:crop_recommendation' %}" class="btn btn-light">
+
+            <i class="bi bi-arrow-repeat"></i>
+
+            New Prediction
+
+        </a>
+
+    </div>
+
+    {% if close_scores %}
+
+    <div class="alert alert-warning">
+
+        <i class="bi bi-exclamation-triangle"></i>
+
+        The top two crops have similar model scores.
+        Compare both options before selecting a crop.
+
+    </div>
+
+    {% endif %}
+
+    <div class="row g-4">
+
+        <div class="col-lg-7">
+
+            <div class="ai-result-card">
+
+                <div class="recommended-crop-icon">
+
+                    <i class="bi bi-flower1"></i>
+
+                </div>
+
+                <p class="text-muted mb-1">
+                    Highest-scoring crop
+                </p>
+
+                <h1>
+                    {{ prediction.recommended_crop|title }}
+                </h1>
+
+                {% if best.pct is not None %}
+
+                <div class="confidence-value">
+
+                    {{ best.pct }}%
+
+                </div>
+
+                <p class="text-muted">
+                    Model score
+                </p>
+
+                {% endif %}
+
+                <hr>
+
+                <small class="text-muted">
+
+                    <i class="bi bi-calendar3"></i>
+
+                    {{ prediction.created_at|date:"d M Y, h:i A" }}
+
+                </small>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-5">
+
+            <div class="ai-form-card">
+
+                <h4>
+
+                    <i class="bi bi-bar-chart"></i>
+
+                    Top Recommendations
+
+                </h4>
+
+                <hr>
+
+                {% for crop in top %}
+
+                <div class="crop-score-item">
+
+                    <div class="d-flex justify-content-between">
+
+                        <strong>{{ crop.label }}</strong>
+
+                        <strong>{{ crop.pct }}%</strong>
+
+                    </div>
+
+                    <progress class="crop-progress" value="{{ crop.pct }}" max="100">
+                    </progress>
+
+                </div>
+
+                {% endfor %}
+
+                <small class="text-muted">
+
+                    Scores represent the model's predictions,
+                    not guaranteed farming success.
+
+                </small>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-6">
+
+            <div class="ai-form-card">
+
+                <h4>
+
+                    <i class="bi bi-clipboard-data"></i>
+
+                    Your Farm Parameters
+
+                </h4>
+
+                <hr>
+
+                <div class="table-responsive">
+
+                    <table class="table ai-table">
+
+                        <tbody>
+
+                            {% for name, value, unit in readings %}
+
+                            <tr>
+
+                                <td>{{ name }}</td>
+
+                                <td class="text-end fw-semibold">
+
+                                    {{ value }} {{ unit }}
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-6">
+
+            <div class="ai-form-card">
+
+                <h4>
+
+                    <i class="bi bi-lightbulb"></i>
+
+                    Farm Observations
+
+                </h4>
+
+                <hr>
+
+                {% for level, message in notes %}
+
+                <div class="alert alert-{{ level }}">
+
+                    {{ message }}
+
+                </div>
+
+                {% empty %}
+
+                <p class="text-muted">
+
+                    No additional observations available.
+
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+    <div class="ai-form-card mt-4">
+
+        <h4>
+
+            <i class="bi bi-flower1"></i>
+
+            About {{ best.name }}
+
+        </h4>
+
+        <hr>
+
+        <div class="row g-3">
+
+            <div class="col-sm-6 col-lg-3">
+
+                <div class="crop-detail-box">
+
+                    <i class="bi bi-translate"></i>
+
+                    <small>Hindi Name</small>
+
+                    <strong>
+                        {{ best.hindi|default:"Not available" }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+
+                <div class="crop-detail-box">
+
+                    <i class="bi bi-cloud-sun"></i>
+
+                    <small>Growing Season</small>
+
+                    <strong>
+                        {{ best.season|default:"Not available" }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+
+                <div class="crop-detail-box">
+
+                    <i class="bi bi-calendar3"></i>
+
+                    <small>Crop Duration</small>
+
+                    <strong>
+                        {{ best.duration|default:"Not available" }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="col-sm-6 col-lg-3">
+
+                <div class="crop-detail-box">
+
+                    <i class="bi bi-droplet-half"></i>
+
+                    <small>Water Requirement</small>
+
+                    <strong>
+                        {{ best.water|default:"Not available" }}
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% if best.tip %}
+
+        <div class="crop-cultivation-tip mt-4">
+
+            <h5>
+
+                <i class="bi bi-lightbulb"></i>
+
+                Cultivation Tip
+
+            </h5>
+
+            <p class="mb-0">
+
+                {{ best.tip }}
+
+            </p>
+
+            <small class="text-muted">
+                General guidance. Adjust for the crop variety
+                and local farm conditions.
+            </small>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+    <div class="ai-form-card mt-4">
+
+        <h4>
+
+            <i class="bi bi-journal-text"></i>
+
+            How to Grow {{ best.name }}
+
+        </h4>
+
+        <p class="text-muted">
+
+            General cultivation workflow
+
+        </p>
+
+        <div class="cultivation-step">
+
+            <span class="step-number">1</span>
+
+            <div>
+
+                <h5>Land Preparation</h5>
+
+                <p>
+                    Test the soil and prepare the field according
+                    to the selected crop and variety.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="cultivation-step">
+
+            <span class="step-number">2</span>
+
+            <div>
+
+                <h5>Seed Selection and Sowing</h5>
+
+                <p>
+                    Choose suitable seeds and confirm the local
+                    planting season and sowing method.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="cultivation-step">
+
+            <span class="step-number">3</span>
+
+            <div>
+
+                <h5>Irrigation Management</h5>
+
+                <p>
+                    Plan irrigation according to soil moisture,
+                    rainfall and the crop growth stage.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="cultivation-step">
+
+            <span class="step-number">4</span>
+
+            <div>
+
+                <h5>Nutrient Management</h5>
+
+                <p>
+                    Use soil test results and local crop-specific
+                    fertilizer guidance.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="cultivation-step">
+
+            <span class="step-number">5</span>
+
+            <div>
+
+                <h5>Crop Protection</h5>
+
+                <p>
+                    Regularly inspect crops for diseases,
+                    pests, weeds and nutrient deficiencies.
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="cultivation-step">
+
+            <span class="step-number">6</span>
+
+            <div>
+
+                <h5>Harvesting and Storage</h5>
+
+                <p>
+                    Harvest at the appropriate maturity stage
+                    and follow suitable storage practices.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="alert alert-info mt-4">
+
+        <i class="bi bi-info-circle"></i>
+
+        Verify the recommended crops against your local
+        growing season, soil conditions, water availability
+        and agricultural expert advice.
+
+    </div>
+
+    <div class="d-flex flex-wrap gap-3 mt-4">
+
+        <a href="{% url 'intelligence:crop_recommendation' %}" class="btn btn-success">
+
+            <i class="bi bi-arrow-repeat"></i>
+
+            New Prediction
+
+        </a>
+
+        <a href="{% url 'intelligence:history' %}" class="btn btn-outline-success">
+
+            <i class="bi bi-clock-history"></i>
+
+            View History
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

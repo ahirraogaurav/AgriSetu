@@ -1,0 +1,326 @@
+{% extends "layouts/farmer_base.html" %}
+{% load static %}
+
+{% block title %}
+Buyer Requests | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/marketplace.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="market-page">
+
+    <div class="market-header">
+
+        <div>
+
+            <h1>
+                <i class="bi bi-people"></i>
+                Buyer Requests
+            </h1>
+
+            <p>
+                Manage incoming crop purchase requests.
+            </p>
+
+        </div>
+
+        <a href="{% url 'marketplace:my_crop_listings' %}" class="market-btn market-outline">
+
+            <i class="bi bi-box-seam"></i>
+            My Crop Listings
+
+        </a>
+
+    </div>
+
+    <div class="request-stats">
+
+        <div class="market-card">
+
+            <i class="bi bi-people"></i>
+
+            <p>Total Requests</p>
+
+            <h2>{{ total_requests }}</h2>
+
+        </div>
+
+        <div class="market-card">
+
+            <i class="bi bi-hourglass-split"></i>
+
+            <p>Pending</p>
+
+            <h2>{{ pending_requests }}</h2>
+
+        </div>
+
+        <div class="market-card">
+
+            <i class="bi bi-check-circle"></i>
+
+            <p>Accepted</p>
+
+            <h2>{{ accepted_requests }}</h2>
+
+        </div>
+
+        <div class="market-card">
+
+            <i class="bi bi-x-circle"></i>
+
+            <p>Rejected</p>
+
+            <h2>{{ rejected_requests }}</h2>
+
+        </div>
+
+        <div class="market-card">
+
+            <i class="bi bi-arrow-counterclockwise"></i>
+
+            <p>Cancelled</p>
+
+            <h2>{{ cancelled_requests }}</h2>
+
+        </div>
+
+
+        
+
+        <div class="market-card">
+
+            <i class="bi bi-bag-check"></i>
+
+            <p>Converted to Orders</p>
+
+            <h2>{{ ordered_requests }}</h2>
+
+        </div>
+
+    </div>
+    <!-- End of request-stats -->
+
+    <div class="request-filters">
+
+        {% for item in status_options %}
+
+        <a href="?status={{ item.value|urlencode }}"
+            class="market-btn {% if item.selected %}market-primary{% else %}market-outline{% endif %}">
+
+            {{ item.label }}
+
+        </a>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="request-grid">
+
+        {% for item in page_obj %}
+
+        <article class="market-card request-card">
+
+            <div class="request-card-header">
+
+                <div>
+
+                    <small>Request #{{ item.pk }}</small>
+
+                    <h2>{{ item.crop_name }}</h2>
+
+                </div>
+
+                <span class="market-status {{ item.status }}">
+
+                    {{ item.get_status_display }}
+
+                </span>
+
+            </div>
+
+            <div class="request-buyer">
+
+                <div class="request-avatar">
+
+                    <i class="bi bi-person"></i>
+
+                </div>
+
+                <div>
+
+                    <strong>
+
+                        {{ item.buyer.get_full_name|default:item.buyer.username }}
+
+                    </strong>
+
+                    <small>Buyer</small>
+
+                </div>
+
+            </div>
+
+            <div class="market-info-row">
+
+                <span>Required Quantity</span>
+
+                <strong>{{ item.quantity_kg }} kg</strong>
+
+            </div>
+
+            <div class="market-info-row">
+
+                <span>Requested Price</span>
+
+                <strong>₹{{ item.price_per_kg|floatformat:2 }}/kg</strong>
+
+            </div>
+
+            <div class="market-info-row">
+
+                <span>Available Listing Stock</span>
+
+                <strong>{{ item.listing.quantity_kg }} kg</strong>
+
+            </div>
+
+            <div class="request-amount">
+
+                <small>Total Requested Amount</small>
+
+                <h2>₹{{ item.total_amount|floatformat:2 }}</h2>
+
+            </div>
+
+            {% if item.message %}
+
+            <div class="request-message">
+
+                <strong>Buyer's Message</strong>
+
+                <p>{{ item.message|linebreaksbr }}</p>
+
+            </div>
+
+            {% endif %}
+
+            <p class="market-muted">
+
+                <i class="bi bi-calendar3"></i>
+
+                {{ item.created_at|date:"d M Y, h:i A" }}
+
+            </p>
+
+            {% if item.is_pending %}
+
+            <div class="request-card-actions">
+
+                <form method="post" class="request-accept-form"
+                    action="{% url 'marketplace:accept_buyer_request' item.pk %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn btn-success w-100" style="background-color: #28794c !important;
+                       color: #ffffff !important;
+                       border-color: #28794c !important;">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        Accept
+
+                    </button>
+
+                </form>
+
+                <form method="post" class="request-reject-form"
+                    action="{% url 'marketplace:reject_buyer_request' item.pk %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="btn btn-outline-danger w-100">
+
+                        <i class="bi bi-x-circle"></i>
+
+                        Reject
+
+                    </button>
+
+                </form>
+
+            </div>
+
+            {% elif item.is_accepted %}
+
+            <div class="request-reserved">
+
+                <i class="bi bi-check-circle"></i>
+
+                Stock reserved. Order creation pending.
+
+            </div>
+
+            {% endif %}
+
+        </article>
+
+        {% empty %}
+
+        <div class="market-card market-empty">
+
+            <i class="bi bi-people"></i>
+
+            <h2>No Buyer Requests</h2>
+
+            <p>
+                Incoming purchase requests will appear here.
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="market-pagination">
+
+        {% if page_obj.has_previous %}
+
+        <a class="market-btn market-outline"
+            href="?status={{ status_filter|urlencode }}&amp;page={{ page_obj.previous_page_number }}">
+
+            Previous
+
+        </a>
+
+        {% endif %}
+
+        <span>
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+
+        <a class="market-btn market-outline"
+            href="?status={{ status_filter|urlencode }}&amp;page={{ page_obj.next_page_number }}">
+
+            Next
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
+

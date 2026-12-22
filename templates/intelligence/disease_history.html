@@ -1,0 +1,245 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static %}
+
+{% block title %}
+Disease Scan History | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/disease.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="disease-page">
+
+    <section class="disease-banner">
+
+        <div>
+
+            <h2>Disease Scan History</h2>
+
+            <p>
+                Review and manage your previous crop leaf analyses.
+            </p>
+
+            <a href="{% url 'intelligence:disease_detection' %}"
+               class="btn btn-light">
+
+                <i class="bi bi-camera"></i>
+                New Scan
+
+            </a>
+
+        </div>
+
+        <i class="bi bi-clock-history disease-banner-icon"></i>
+
+    </section>
+
+    <section class="disease-panel">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-2 mb-4">
+
+            <h4 class="mb-0">Previous Scans</h4>
+
+            <span class="text-muted">
+
+                Total scans: {{ total_scans }}
+
+            </span>
+
+        </div>
+
+        {% if page_obj.object_list %}
+
+        <div class="table-responsive">
+
+            <table class="table disease-table align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Leaf</th>
+                        <th>Crop</th>
+                        <th>Predicted Condition</th>
+                        <th>Model Score</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for scan in page_obj %}
+
+                    <tr>
+
+                        <td>
+
+                            <img class="history-leaf-image"
+                                 src="{% url 'intelligence:disease_image' scan.pk 'original' %}"
+                                 alt="Scanned leaf"
+                                 loading="lazy">
+
+                        </td>
+
+                        <td>{{ scan.display_crop }}</td>
+
+                        <td>
+
+                            <span class="condition-badge
+                                {% if scan.is_healthy %}
+                                    condition-healthy
+                                {% else %}
+                                    condition-warning
+                                {% endif %}">
+
+                                {{ scan.display_condition }}
+
+                            </span>
+
+                        </td>
+
+                        <td>{{ scan.confidence_percent }}%</td>
+
+                        <td>
+
+                            {{ scan.created_at|date:"d M Y" }}
+
+                        </td>
+
+                        <td>
+
+                            <div class="d-flex gap-2">
+
+                                <a href="{% url 'intelligence:disease_result' scan.pk %}"
+                                   class="btn btn-sm btn-outline-success"
+                                   title="View result"
+                                   aria-label="View result">
+
+                                    <i class="bi bi-eye"></i>
+
+                                </a>
+
+                                <form method="POST"
+                                      action="{% url 'intelligence:delete_disease_scan' scan.pk %}"
+                                      onsubmit="return confirm('Delete this disease scan?');">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger"
+                                            title="Delete scan"
+                                            aria-label="Delete scan">
+
+                                        <i class="bi bi-trash"></i>
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% if page_obj.has_other_pages %}
+
+        <div class="d-flex justify-content-between
+                    align-items-center mt-4 gap-2">
+
+            {% if page_obj.has_previous %}
+
+            <a data-partial-link="true" class="btn btn-outline-success"
+               href="?page={{ page_obj.previous_page_number }}">
+
+                Previous
+
+            </a>
+
+            {% else %}
+
+            <button class="btn btn-outline-secondary" disabled>
+
+                Previous
+
+            </button>
+
+            {% endif %}
+
+            <span>
+
+                Page {{ page_obj.number }}
+                of {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+            <a data-partial-link="true" class="btn btn-outline-success"
+               href="?page={{ page_obj.next_page_number }}">
+
+                Next
+
+            </a>
+
+            {% else %}
+
+            <button class="btn btn-outline-secondary" disabled>
+
+                Next
+
+            </button>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+        {% else %}
+
+        <div class="disease-empty-state">
+
+            <i class="bi bi-clock-history"></i>
+
+            <h5>No disease scans yet</h5>
+
+            <p class="text-muted">
+
+                Your crop disease analysis reports will appear here.
+
+            </p>
+
+            <a href="{% url 'intelligence:disease_detection' %}"
+               class="disease-primary-btn">
+
+                <i class="bi bi-camera"></i>
+                Scan Your First Leaf
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

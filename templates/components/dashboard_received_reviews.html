@@ -1,0 +1,168 @@
+<section class="received-reviews-card">
+
+    <div class="received-reviews-header">
+
+        <div>
+
+            <h2>
+
+                <i class="bi bi-star me-2"></i>
+
+                Customer Ratings &amp; Reviews
+
+            </h2>
+
+            <p>
+
+                Recent feedback from verified purchases.
+
+            </p>
+
+        </div>
+
+        {% if received_reviews.review_count %}
+
+        <div class="received-rating-summary">
+
+            <i class="bi bi-star-fill"></i>
+
+            <strong>
+
+                {{ received_reviews.average_rating|floatformat:1 }}/5
+
+            </strong>
+
+            <small>
+
+                {{ received_reviews.review_count }}
+                review{{ received_reviews.review_count|pluralize }}
+
+            </small>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    {% for review in received_reviews.latest_reviews %}
+
+    <article class="received-review-row">
+
+        <div class="received-review-icon">
+
+            <i class="bi bi-person-circle"></i>
+
+        </div>
+
+        <div class="received-review-content">
+
+            <div class="received-review-heading">
+
+                <strong>
+
+                    {{ review.subject_name }}
+
+                </strong>
+
+                <small>
+
+                    {{ review.created_at|date:"d M Y" }}
+
+                </small>
+
+            </div>
+
+            <div class="review-display-stars" aria-label="Rated {{ review.rating }} out of 5 stars">
+
+                {% for star in "12345" %}
+
+                {% if forloop.counter <= review.rating %} <i class="bi bi-star-fill" aria-hidden="true"></i>
+
+                    {% else %}
+
+                    <i class="bi bi-star" aria-hidden="true"></i>
+
+                    {% endif %}
+
+                    {% endfor %}
+
+            </div>
+
+            {% if review.comment %}
+
+            <p>
+
+                {{ review.comment|linebreaksbr }}
+
+            </p>
+
+            {% endif %}
+
+            <span class="review-verification-label">
+
+                <i class="bi bi-patch-check"></i>
+
+                Verified Purchase
+
+            </span>
+            <div class="mt-2">
+
+                {% if review.viewer_has_reported %}
+
+                <span class="badge text-bg-secondary">
+
+                    <i class="bi bi-flag-fill"></i>
+
+                    Reported
+
+                </span>
+
+                {% else %}
+
+                <a href="{% url 'marketplace:report_review' review.review_type review.review_id %}"
+                    class="review-report-link" data-partial-link="true">
+
+                    <i class="bi bi-flag"></i>
+
+                    Report Review
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </article>
+
+    {% empty %}
+
+    <div class="review-empty">
+
+        <i class="bi bi-chat-square-heart"></i>
+
+        <h5>No Reviews Received Yet</h5>
+
+        <p>
+
+            Reviews from completed purchases will appear here.
+
+        </p>
+
+    </div>
+
+    {% endfor %}
+
+    {% if received_reviews.review_count > 5 %}
+
+    <p class="small text-muted mt-3 mb-0">
+
+        Showing the latest 5 reviews.
+
+    </p>
+
+    {% endif %}
+
+</section>

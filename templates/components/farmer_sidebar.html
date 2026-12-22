@@ -1,0 +1,309 @@
+<aside class="dashboard-sidebar" id="farmerSidebar" data-dashboard-sidebar>
+
+    <a href="{% url 'core:home' %}" class="sidebar-brand">
+
+        <i class="bi bi-flower1"></i>
+
+        AgriSetu
+
+    </a>
+
+
+    <!-- MAIN MENU -->
+
+    <div class="sidebar-label">MAIN MENU</div>
+
+    <a href="{% url 'farmers:dashboard' %}"
+        class="sidebar-link {% if request.resolver_match.view_name == 'farmers:dashboard' %}active{% endif %}">
+
+        <i class="bi bi-grid"></i>
+
+        Dashboard
+
+    </a>
+
+
+    <!-- AI FARMING TOOLS -->
+
+    <div class="sidebar-label">AI FARMING TOOLS</div>
+
+    <a href="{% url 'intelligence:crop_recommendation' %}"
+        class="sidebar-link {% if request.resolver_match.view_name == 'intelligence:crop_recommendation' or request.resolver_match.view_name == 'intelligence:crop_result' %}active{% endif %}">
+
+        <i class="bi bi-flower1"></i>
+
+        Crop Recommendation
+
+    </a>
+
+    <a href="{% url 'intelligence:disease_detection' %}"
+        class="sidebar-link {% if request.resolver_match.view_name == 'intelligence:disease_detection' or request.resolver_match.view_name == 'intelligence:disease_result' or request.resolver_match.view_name == 'intelligence:disease_history' %}active{% endif %}">
+
+        <i class="bi bi-camera"></i>
+
+        Disease Detection
+
+    </a>
+
+    <a href="{% url 'intelligence:fertilizer_recommendation' %}"
+        class="sidebar-link {% if request.resolver_match.view_name == 'intelligence:fertilizer_recommendation' or request.resolver_match.view_name == 'intelligence:fertilizer_result' or request.resolver_match.view_name == 'intelligence:fertilizer_history' %}active{% endif %}">
+
+        <i class="bi bi-droplet-half"></i>
+
+        Fertilizer Advice
+
+    </a>
+    <a href="{% url 'intelligence:yield_prediction' %}"
+        class="sidebar-link {% if request.resolver_match.view_name == 'intelligence:yield_prediction' or request.resolver_match.view_name == 'intelligence:yield_result' or request.resolver_match.view_name == 'intelligence:yield_history' %}active{% endif %}">
+
+        <i class="bi bi-graph-up-arrow"></i>
+
+        Yield Prediction
+
+    </a>
+
+    <a href="{% url 'intelligence:price_forecasting' %}"
+        class="sidebar-link {% if request.resolver_match.url_name == 'price_forecasting' or request.resolver_match.url_name == 'price_result' or request.resolver_match.url_name == 'price_history' %}active{% endif %}">
+
+        <i class="bi bi-graph-up-arrow"></i>
+
+        <span>Price Forecasting</span>
+
+    </a>
+    {% url 'intelligence:export_forecasting' as export_url %}
+
+    <a href="{{ export_url }}" class="sidebar-link {% if export_url and export_url in request.path %}active{% endif %}">
+
+        <i class="bi bi-globe2"></i>
+
+        <span>Crop Export Forecasting</span>
+
+    </a>
+
+    <a href="{% url 'intelligence:crop_quality' %}" class="sidebar-link">
+
+        <i class="bi bi-basket"></i>
+
+        <span>Crop Quality Classification</span>
+
+    </a>
+
+    <a href="{% url 'intelligence:nutrient_deficiency' %}"
+        class="sidebar-link {% if request.resolver_match.url_name == 'nutrient_deficiency' %}active{% endif %}">
+
+        <i class="bi bi-flower1"></i>
+
+        <span>Nutrient Deficiency Detection</span>
+
+    </a>
+
+    <a href="{% url 'intelligence:smart_irrigation' %}"
+        class="sidebar-link {% if request.resolver_match.url_name == 'smart_irrigation' %}active{% endif %}">
+
+        <i class="bi bi-droplet-half"></i>
+
+        <span>Smart Irrigation Planning</span>
+
+    </a>
+
+    <a href="{% url 'intelligence:soil_classification' %}"
+        class="sidebar-link {% if request.resolver_match.url_name == 'soil_classification' %}active{% endif %}">
+
+        <i class="bi bi-layers"></i>
+
+        <span>Soil Classification</span>
+
+    </a>
+
+    <a href="{% url 'intelligence:weed_detection' %}"
+        class="sidebar-link {% if request.resolver_match.url_name == 'weed_detection' %}active{% endif %}">
+
+        <i class="bi bi-flower1"></i>
+
+        <span>Weed Detection</span>
+
+    </a>
+
+
+
+    <!-- FARM MANAGEMENT -->
+
+    <div class="sidebar-label">FARM MANAGEMENT</div>
+
+
+
+    <a href="{% url 'farmers:calendar_home' %}" data-partial-nav="true"
+        class="sidebar-link {% if calendar_active %}active{% endif %}">
+
+        <i class="bi bi-calendar3"></i>
+
+        <span>Farm Calendar</span>
+
+    </a>
+
+    <a href="{% url 'farmers:diary_home' %}" data-partial-nav="true"
+        class="sidebar-link {% if diary_active %}active{% endif %}">
+
+        <i class="bi bi-journal-bookmark"></i>
+
+        <span>Farm Diary</span>
+
+    </a>
+    <a href="{% url 'farmers:season_home' %}" data-partial-nav="true"
+        class="sidebar-link {% if crop_seasons_active %}active{% endif %}">
+
+        <i class="bi bi-flower2"></i>
+
+        <span>Crop Seasons</span>
+
+    </a>
+    <a href="{% url 'farmers:finance_home' %}" class="sidebar-link {% if finance_active %}active{% endif %}">
+
+        <i class="bi bi-wallet2"></i>
+
+        <span>Farm Finance</span>
+
+    </a>
+
+
+    <!-- MARKETPLACE -->
+
+    <!-- MARKETPLACE -->
+
+    <div class="sidebar-label">MARKETPLACE</div>
+
+    <a href="{% url 'marketplace:catalogue' %}" class="sidebar-link {% if marketplace_active %}active{% endif %}">
+
+        <i class="bi bi-shop"></i>
+
+        Marketplace
+
+    </a>
+    <a href="{% url 'marketplace:product_catalogue' %}"
+        class="sidebar-link {% if agricultural_products_active %}active{% endif %}">
+
+        <i class="bi bi-bag"></i>
+
+        Agricultural Products
+
+    </a>
+    <a href="{% url 'marketplace:product_cart' %}" class="sidebar-link {% if shopping_cart_active %}active{% endif %}">
+
+        <i class="bi bi-cart3"></i>
+
+        Shopping Cart
+
+    </a>
+
+    <a href="{% url 'marketplace:my_crop_listings' %}"
+        class="sidebar-link {% if crop_listings_active %}active{% endif %}">
+
+        <i class="bi bi-box-seam"></i>
+
+        My Crop Listings
+
+    </a>
+
+    <a href="{% url 'marketplace:buyer_requests' %}"
+        class="sidebar-link {% if buyer_requests_active %}active{% endif %}">
+
+        <i class="bi bi-people"></i>
+
+        Buyer Requests
+
+    </a>
+
+    <a href="{% url 'marketplace:my_orders' %}" class="sidebar-link {% if orders_active %}active{% endif %}">
+
+        <i class="bi bi-bag-check"></i>
+
+        My Crop Orders
+
+    </a>
+    <a href="{% url 'marketplace:my_product_orders' %}"
+        class="sidebar-link {% if product_orders_active %}active{% endif %}">
+
+        <i class="bi bi-bag-check"></i>
+
+        My Product Orders
+
+    </a>
+
+
+    <!-- CONNECT -->
+
+    <div class="sidebar-label">CONNECT</div>
+
+    <a href="{% url 'community:home' %}"
+        class="sidebar-link {% if community_active and not messages_active %}active{% endif %}">
+
+        <i class="bi bi-people"></i>
+
+        Community
+
+    </a>
+    {% include "components/assistant_sidebar_link.html" %}
+    {% include "components/community_messages_link.html" %}
+
+
+
+
+    <!-- ACCOUNT -->
+
+    <div class="sidebar-label">ACCOUNT</div>
+
+    <a href="{% url 'intelligence:history' %}"
+        class="sidebar-link {% if request.resolver_match.view_name == 'intelligence:history' %}active{% endif %}">
+
+        <i class="bi bi-clock-history"></i>
+
+        History
+
+    </a>
+
+    <a href="{% url 'farmers:profile' %}"
+        class="sidebar-link {% if request.resolver_match.view_name == 'farmers:profile' or request.resolver_match.view_name == 'farmers:edit_profile' %}active{% endif %}">
+
+        <i class="bi bi-person-circle"></i>
+
+        My Profile
+
+    </a>
+
+    <a href="{% url 'core:home' %}" data-full-navigation="true" class="sidebar-link">
+
+        <i class="bi bi-house"></i>
+
+        Visit Website
+
+    </a>
+    <a href="{% url 'support:dashboard' %}" class="sidebar-link {% if support_active %}active{% endif %}">
+
+        <i class="bi bi-headset"></i>
+
+        <span>Help & Support</span>
+
+    </a>
+    <a href="{% url 'feedback:dashboard' %}" class="sidebar-link {% if feedback_active %}active{% endif %}">
+
+        <i class="bi bi-chat-square-heart"></i>
+
+        <span>Feedback & Suggestions</span>
+
+    </a>
+
+    <form method="POST" action="{% url 'accounts:logout' %}">
+
+        {% csrf_token %}
+
+        <button type="submit" class="sidebar-link sidebar-logout">
+
+            <i class="bi bi-box-arrow-right"></i>
+
+            Logout
+
+        </button>
+
+    </form>
+
+</aside>

@@ -1,0 +1,174 @@
+<section class="market-card marketplace-reviews mt-4">
+
+    <h2>
+
+        <i class="bi bi-star"></i>
+
+        Customer Ratings &amp; Reviews
+
+    </h2>
+
+    {% if review_summary.review_count %}
+
+    <div class="review-summary">
+
+        <div class="review-average-score">
+
+            {{ review_summary.average_rating|floatformat:1 }}
+
+            <small>/ 5</small>
+
+        </div>
+
+        <div>
+
+            <div class="review-summary-star">
+
+                <i class="bi bi-star-fill"></i>
+
+                {{ review_summary.average_rating|floatformat:1 }}
+                out of 5
+
+            </div>
+
+            <p class="text-muted mb-0">
+
+                Based on {{ review_summary.review_count }}
+                verified purchase review{{ review_summary.review_count|pluralize }}
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <h5 class="review-list-heading">
+
+        Latest Reviews
+
+    </h5>
+
+    {% for review in review_summary.latest_reviews %}
+
+    <article class="marketplace-review-item">
+
+        <div class="review-item-header">
+
+            <div class="review-customer-avatar">
+
+                <i class="bi bi-person-circle"></i>
+
+            </div>
+
+            <div class="flex-grow-1">
+
+                <strong>Verified Customer</strong>
+
+                <div class="review-verification-label">
+
+                    <i class="bi bi-patch-check"></i>
+
+                    Verified Purchase
+
+                </div>
+
+            </div>
+
+            <small class="text-muted">
+
+                {{ review.created_at|date:"d M Y" }}
+
+            </small>
+
+        </div>
+
+        <div class="review-display-stars" aria-label="Rated {{ review.rating }} out of 5 stars">
+
+            {% for star in "12345" %}
+
+            {% if forloop.counter <= review.rating %} <i class="bi bi-star-fill" aria-hidden="true"></i>
+
+                {% else %}
+
+                <i class="bi bi-star" aria-hidden="true"></i>
+
+                {% endif %}
+
+                {% endfor %}
+
+        </div>
+
+        {% if review.comment %}
+
+        <p class="review-comment mb-0">
+
+            {{ review.comment|linebreaksbr }}
+
+        </p>
+
+        {% endif %}
+
+        {% if request.user.is_authenticated and review_type %}
+
+        {% if request.user.pk != review.review_author_id %}
+
+        {% if review.viewer_has_reported %}
+
+        <span class="badge text-bg-secondary">
+
+            <i class="bi bi-flag-fill"></i>
+
+            Reported
+
+        </span>
+
+        {% else %}
+
+        <a href="{% url 'marketplace:report_review' review_type review.pk %}" class="btn btn-sm btn-outline-secondary">
+
+            <i class="bi bi-flag"></i>
+
+            Report Review
+
+        </a>
+
+        {% endif %}
+
+        {% endif %}
+
+        {% endif %}
+
+    </article>
+
+    {% endfor %}
+
+    {% if review_summary.review_count > 10 %}
+
+    <p class="text-muted small mb-0">
+
+        Showing the latest 10 reviews.
+
+    </p>
+
+    {% endif %}
+
+    {% else %}
+
+    <div class="review-empty">
+
+        <i class="bi bi-chat-square-heart"></i>
+
+        <h5>No Reviews Yet</h5>
+
+        <p>
+
+            Verified customers can submit a review
+            after completing their purchase.
+
+        </p>
+
+    </div>
+
+    {% endif %}
+
+</section>

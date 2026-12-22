@@ -1,0 +1,246 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static %}
+
+{% block title %}
+Yield Prediction History | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/yield.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="yield-page">
+
+    <section class="yield-banner">
+
+        <div>
+
+            <h2>Yield Prediction History</h2>
+
+            <p>
+                Review and manage your historical yield estimates.
+            </p>
+
+            <a href="{% url 'intelligence:yield_prediction' %}"
+               class="btn btn-light">
+
+                <i class="bi bi-plus-circle"></i>
+                New Prediction
+
+            </a>
+
+        </div>
+
+        <i class="bi bi-clock-history yield-banner-icon"></i>
+
+    </section>
+
+    <section class="yield-panel">
+
+        <div class="d-flex justify-content-between
+                    align-items-center gap-2 flex-wrap mb-4">
+
+            <h4 class="mb-0">Previous Predictions</h4>
+
+            <span class="text-muted">
+
+                Total: {{ total_predictions }}
+
+            </span>
+
+        </div>
+
+        {% if page_obj.object_list %}
+
+        <div class="table-responsive">
+
+            <table class="table yield-table align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Crop</th>
+
+                        <th>State</th>
+
+                        <th>Season</th>
+
+                        <th>Historical Year</th>
+
+                        <th>Estimated Yield</th>
+
+                        <th>Analysis Date</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for prediction in page_obj %}
+
+                    <tr>
+
+                        <td>{{ prediction.crop }}</td>
+
+                        <td>{{ prediction.state }}</td>
+
+                        <td>{{ prediction.season }}</td>
+
+                        <td>{{ prediction.crop_year }}</td>
+
+                        <td>
+
+                            <span class="yield-badge">
+
+                                {{ prediction.predicted_yield|floatformat:4 }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {{ prediction.created_at|date:"d M Y" }}
+
+                        </td>
+
+                        <td>
+
+                            <div class="d-flex gap-2">
+
+                                <a href="{% url 'intelligence:yield_result' prediction.pk %}"
+                                   class="btn btn-sm btn-outline-success"
+                                   aria-label="View result">
+
+                                    <i class="bi bi-eye"></i>
+
+                                </a>
+
+                                <form method="POST"
+                                      action="{% url 'intelligence:delete_yield_prediction' prediction.pk %}"
+                                      onsubmit="return confirm('Delete this yield prediction?');">
+
+                                    {% csrf_token %}
+
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger"
+                                            aria-label="Delete prediction">
+
+                                        <i class="bi bi-trash"></i>
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <p class="small text-muted">
+
+            Yield values are displayed using the original
+            dataset scale.
+
+        </p>
+
+        {% if page_obj.has_other_pages %}
+
+        <div class="d-flex justify-content-between
+                    align-items-center gap-2 mt-4">
+
+            {% if page_obj.has_previous %}
+
+            <a data-partial-link="true" href="?page={{ page_obj.previous_page_number }}"
+               class="btn btn-outline-success">
+
+                Previous
+
+            </a>
+
+            {% else %}
+
+            <button class="btn btn-outline-secondary" disabled>
+
+                Previous
+
+            </button>
+
+            {% endif %}
+
+            <span>
+
+                Page {{ page_obj.number }}
+                of {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+            <a data-partial-link="true" href="?page={{ page_obj.next_page_number }}"
+               class="btn btn-outline-success">
+
+                Next
+
+            </a>
+
+            {% else %}
+
+            <button class="btn btn-outline-secondary" disabled>
+
+                Next
+
+            </button>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+        {% else %}
+
+        <div class="yield-empty">
+
+            <i class="bi bi-graph-up"></i>
+
+            <h5>No yield predictions yet</h5>
+
+            <p class="text-muted">
+
+                Your crop yield estimates will appear here.
+
+            </p>
+
+            <a href="{% url 'intelligence:yield_prediction' %}"
+               class="yield-primary-btn">
+
+                Start First Prediction
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

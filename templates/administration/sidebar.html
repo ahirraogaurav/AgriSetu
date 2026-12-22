@@ -1,0 +1,234 @@
+<aside class="dashboard-sidebar" id="farmerSidebar" data-dashboard-sidebar>
+
+    <a href="{% url 'administration:dashboard' %}" class="sidebar-brand">
+
+        <i class="bi bi-flower1"></i>
+
+        AgriSetu
+
+    </a>
+
+    <div class="admin-sidebar-caption">
+
+        Administration Portal
+
+    </div>
+
+
+    <!-- MAIN MENU -->
+
+    <div class="sidebar-label">
+
+        MAIN MENU
+
+    </div>
+
+    <a href="{% url 'administration:dashboard' %}"
+        class="sidebar-link {% if admin_dashboard_active %}active{% endif %}">
+
+        <i class="bi bi-grid"></i>
+
+        <span>Dashboard</span>
+
+    </a>
+
+    <a href="{% url 'administration:users' %}" class="sidebar-link {% if admin_users_active %}active{% endif %}">
+
+        <i class="bi bi-people"></i>
+
+        <span>User Management</span>
+
+    </a>
+
+
+    <!-- MARKETPLACE MANAGEMENT -->
+
+    <div class="sidebar-label">
+
+        MARKETPLACE MANAGEMENT
+
+    </div>
+
+    <a href="{% url 'administration:marketplace_listings' 'crop' %}"
+        class="sidebar-link {% if admin_crops_active %}active{% endif %}">
+
+        <i class="bi bi-flower1"></i>
+
+        <span>Crop Listings</span>
+
+    </a>
+
+    <a href="{% url 'administration:marketplace_listings' 'product' %}"
+        class="sidebar-link {% if admin_products_active %}active{% endif %}">
+
+        <i class="bi bi-bag"></i>
+
+        <span>Product Listings</span>
+
+    </a>
+    
+    <a href="{% url 'administration:review_reports' %}"
+        class="sidebar-link {% if admin_reviews_active %}active{% endif %}">
+
+        <i class="bi bi-star"></i>
+
+        <span>Review Moderation</span>
+
+    </a>
+
+
+    <!-- ORDER MANAGEMENT -->
+
+    <div class="sidebar-label">
+
+        ORDER MANAGEMENT
+
+    </div>
+
+    <a href="{% url 'administration:orders' 'crop' %}"
+        class="sidebar-link {% if admin_crop_orders_active %}active{% endif %}">
+
+        <i class="bi bi-bag-check"></i>
+
+        <span>Crop Orders</span>
+
+    </a>
+
+    <a href="{% url 'administration:orders' 'product' %}"
+        class="sidebar-link {% if admin_product_orders_active %}active{% endif %}">
+
+        <i class="bi bi-box-seam"></i>
+
+        <span>Product Orders</span>
+
+    </a>
+
+
+    <!-- COMMUNITY MANAGEMENT -->
+
+    <div class="sidebar-label">
+
+        COMMUNITY MANAGEMENT
+
+    </div>
+
+    <a href="{% url 'community:public_report_review' %}" data-full-navigation="true"
+        class="sidebar-link {% if admin_community_active %}active{% endif %}">
+
+        <i class="bi bi-shield-check"></i>
+
+        <span>Community Moderation</span>
+
+    </a>
+
+
+    <!-- AI MANAGEMENT -->
+
+    <div class="sidebar-label">
+
+        AI MANAGEMENT
+
+    </div>
+
+    <a href="{% url 'administration:ai_analytics' %}" class="sidebar-link {% if admin_ai_active %}active{% endif %}">
+
+        <i class="bi bi-cpu"></i>
+
+        <span>AI Analytics</span>
+
+    </a>
+
+
+    <!-- ADMINISTRATION -->
+
+    <div class="sidebar-label">
+
+        ADMINISTRATION
+
+    </div>
+
+    <a href="{% url 'administration:activity_logs' 'accounts' %}"
+        class="sidebar-link {% if admin_activity_active %}active{% endif %}">
+
+        <i class="bi bi-clock-history"></i>
+
+        <span>Activity Logs</span>
+
+    </a>
+
+    <a href="{% url 'admin:index' %}" data-full-navigation="true" class="sidebar-link">
+
+        <i class="bi bi-database"></i>
+
+        Django Administration
+
+    </a>
+    <div class="sidebar-label">
+
+        SUPPORT MANAGEMENT
+
+    </div>
+
+    <a href="{% url 'support:admin_dashboard' %}" class="sidebar-link {% if admin_support_active %}active{% endif %}">
+
+        <i class="bi bi-headset"></i>
+
+        <span>Support Tickets</span>
+
+    </a>
+    <a href="{% url 'feedback:admin_dashboard' %}" class="sidebar-link {% if admin_feedback_active %}active{% endif %}">
+
+        <i class="bi bi-chat-square-heart"></i>
+
+        <span>Feedback Management</span>
+
+    </a>
+
+
+    <!-- ACCOUNT -->
+
+    <div class="sidebar-label">
+
+        ACCOUNT
+
+    </div>
+    <a href="{% url 'accounts:change_password' %}"
+        class="sidebar-link {% if password_change_active %}active{% endif %}">
+
+        <i class="bi bi-shield-lock"></i>
+
+        <span>Change Password</span>
+
+    </a>
+    <a href="{% url 'accounts:verified_email_change' %}"
+        class="sidebar-link {% if email_change_active %}active{% endif %}">
+
+        <i class="bi bi-envelope-at"></i>
+
+        <span>Change Email</span>
+
+    </a>
+
+    <a href="{% url 'core:home' %}" data-full-navigation="true" class="sidebar-link">
+
+        <i class="bi bi-house"></i>
+
+        Visit Website
+
+    </a>
+
+    <form method="POST" action="{% url 'accounts:logout' %}">
+
+        {% csrf_token %}
+
+        <button type="submit" class="sidebar-link sidebar-logout">
+
+            <i class="bi bi-box-arrow-right"></i>
+
+            <span>Logout</span>
+
+        </button>
+
+    </form>
+
+</aside>

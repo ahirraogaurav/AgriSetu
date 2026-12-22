@@ -1,0 +1,255 @@
+{% extends "intelligence/soil_base.html" %}
+
+{% block soil_content %}
+
+<div class="quality-header">
+
+    <div>
+
+        <span class="quality-eyebrow">
+            AgriSetu AI Tools
+        </span>
+
+        <h1>
+
+            <i class="bi bi-layers"></i>
+
+            Soil Classification
+
+        </h1>
+
+        <p>
+
+            Identify soil texture using measured sand,
+            silt and clay percentages.
+
+        </p>
+
+    </div>
+
+    <a href="{% url 'intelligence:soil_classification_history' %}"
+       class="quality-btn quality-btn-outline">
+
+        <i class="bi bi-clock-history"></i>
+
+        Classification History
+
+    </a>
+
+</div>
+
+
+<div class="quality-stats">
+
+    <div class="quality-stat">
+
+        <i class="bi bi-layers"></i>
+
+        <h2>{{ model_info.supported_textures }}</h2>
+
+        <p>Soil Texture Classes</p>
+
+    </div>
+
+    <div class="quality-stat">
+
+        <i class="bi bi-sliders"></i>
+
+        <h2>3</h2>
+
+        <p>Required Measurements</p>
+
+    </div>
+
+    <div class="quality-stat">
+
+        <i class="bi bi-check2-square"></i>
+
+        <h2>Rules</h2>
+
+        <p>Classification Method</p>
+
+    </div>
+
+    <div class="quality-stat">
+
+        <i class="bi bi-clock-history"></i>
+
+        <h2>{{ total_classifications }}</h2>
+
+        <p>Your Classifications</p>
+
+    </div>
+
+</div>
+
+
+<div class="quality-layout">
+
+    <section class="quality-card">
+
+        <h2>Enter Soil Composition</h2>
+
+        <form method="POST" id="soilForm">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+
+            <div class="quality-field">
+
+                {{ form.sand_pct.label_tag }}
+
+                {{ form.sand_pct }}
+
+                {{ form.sand_pct.errors }}
+
+            </div>
+
+
+            <div class="quality-field">
+
+                {{ form.silt_pct.label_tag }}
+
+                {{ form.silt_pct }}
+
+                {{ form.silt_pct.errors }}
+
+            </div>
+
+
+            <div class="quality-field">
+
+                {{ form.clay_pct.label_tag }}
+
+                {{ form.clay_pct }}
+
+                {{ form.clay_pct.errors }}
+
+            </div>
+
+
+            <div class="soil-total-box">
+
+                <div>
+
+                    <span>Total Composition</span>
+
+                    <h2 id="soilTotal">--</h2>
+
+                </div>
+
+                <span id="soilValidation"
+                      class="quality-badge">
+
+                    Enter Measurements
+
+                </span>
+
+            </div>
+
+
+            <p id="soilMessage"
+               class="soil-help"
+               role="status">
+
+                Enter measured soil percentages.
+                The total should be 100%.
+
+            </p>
+
+
+            <div class="quality-actions">
+
+                <button type="button"
+                        id="soilExample"
+                        class="quality-btn quality-btn-outline">
+
+                    Use Example
+
+                </button>
+
+                <button type="button"
+                        id="soilReset"
+                        class="quality-btn quality-btn-outline">
+
+                    <i class="bi bi-arrow-counterclockwise"></i>
+
+                    Reset
+
+                </button>
+
+            </div>
+
+
+            <button type="submit"
+                    id="soilSubmit"
+                    class="quality-btn quality-btn-primary quality-full soil-submit">
+
+                <i class="bi bi-layers"></i>
+
+                Classify Soil
+
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <section class="quality-card">
+
+        <h2>Soil Composition Triangle</h2>
+
+        {% include "intelligence/soil_plot.html" %}
+
+    </section>
+
+</div>
+
+
+<section class="quality-card">
+
+    <h2>Supported Soil Texture Classes</h2>
+
+    <div class="soil-texture-grid">
+
+        {% for value, label in supported_textures %}
+
+        <div class="soil-texture-item">
+
+            <i class="bi bi-layers"></i>
+
+            <span>{{ label }}</span>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<div class="quality-notice">
+
+    <i class="bi bi-info-circle"></i>
+
+    <div>
+
+        <strong>Measured Soil Composition Required</strong>
+
+        <p>
+
+            Use measurements from a soil texture analysis.
+            This tool does not identify soil texture from photographs
+            or estimate nutrient levels from appearance.
+
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

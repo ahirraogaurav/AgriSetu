@@ -1,0 +1,347 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Marketplace | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/marketplace.css' %}">
+<link rel="stylesheet" href="{% static 'css/reviews.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="market-page">
+
+    <div class="market-header">
+
+        <div>
+
+            <h1>
+
+                <i class="bi bi-shop"></i>
+
+                AgriSetu Marketplace
+
+            </h1>
+
+            <p>Browse available agricultural produce.</p>
+
+        </div>
+
+
+        {% if is_buyer %}
+
+        <a href="{% url 'buyers:compare_crops' %}" data-partial-link="true" class="market-btn market-primary">
+
+            <i class="bi bi-bar-chart"></i>
+
+            Compare Crops
+
+            <span class="crop-comparison-count">
+
+                {{ comparison_count }}
+
+            </span>
+
+        </a>
+
+        {% elif is_farmer %}
+
+        <a href="{% url 'marketplace:my_crop_listings' %}" data-partial-link="true" class="market-btn market-primary">
+
+            <i class="bi bi-box-seam"></i>
+
+            My Crop Listings
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+    <div class="market-card">
+
+        <form method="get" data-partial-form="true" class="market-filters market-advanced-filters">
+
+            {% for field in filter_form %}
+
+            <div class="market-field">
+
+                {{ field.label_tag }}
+
+                {{ field }}
+
+                {% for error in field.errors %}
+
+                <div class="text-danger small mt-1">
+
+                    {{ error }}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% endfor %}
+
+
+            {% if filter_form.non_field_errors %}
+
+            <div class="alert alert-danger market-filter-errors">
+
+                {{ filter_form.non_field_errors }}
+
+            </div>
+
+            {% endif %}
+
+
+            <div class="market-actions">
+
+                <a href="{% url 'marketplace:catalogue' %}" data-partial-link="true" class="market-btn market-outline">
+
+                    <i class="bi bi-arrow-counterclockwise"></i>
+
+                    Reset Filters
+
+                </a>
+
+                <button type="submit" class="market-btn market-primary">
+
+                    <i class="bi bi-search"></i>
+
+                    Apply Filters
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+    <div class="market-results">
+
+        <h2>Available Crops</h2>
+
+        <span>{{ total_results }} listings found</span>
+
+    </div>
+
+    <div class="market-listing-grid">
+
+        {% for listing in page_obj %}
+
+        <article class="market-listing">
+
+            {% if listing.image %}
+
+            <img src="{{ listing.image.url }}" alt="{{ listing.crop_name }}" loading="lazy">
+
+            {% else %}
+
+            <div class="market-placeholder">
+
+                <i class="bi bi-flower1"></i>
+
+            </div>
+
+            {% endif %}
+
+            <div class="market-listing-content">
+
+                <span class="market-status active">
+
+                    Available
+
+                </span>
+
+                <h3>{{ listing.crop_name }}</h3>
+
+                {% include "components/marketplace_card_rating.html" with rated_item=listing only %}
+
+                <p>{{ listing.get_category_display }}</p>
+
+                {% if listing.variety %}
+
+                <p>Variety: {{ listing.variety }}</p>
+
+                {% endif %}
+
+                <h2 class="market-price">
+
+                    ₹{{ listing.price_per_kg|floatformat:2 }}/kg
+
+                </h2>
+
+                <p>
+
+                    <i class="bi bi-box-seam"></i>
+
+                    {{ listing.quantity_kg }} kg available
+
+                </p>
+
+                <p>
+
+                    <i class="bi bi-geo-alt"></i>
+
+                    {{ listing.village }}, {{ listing.district }}
+
+                </p>
+
+                <a href="{% url 'marketplace:crop_detail' listing.pk %}" data-partial-link="true"
+                    class="market-btn market-primary market-full">
+
+                    View Details
+
+                    <i class="bi bi-arrow-right"></i>
+
+                </a>
+
+
+                <!-- Crop Comparison -->
+
+                {% if is_buyer %}
+
+                {% if listing.pk in comparison_ids %}
+
+                <form method="post" action="{% url 'buyers:remove_comparison' listing.pk %}" class="mt-2">
+
+                    {% csrf_token %}
+
+                    <input type="hidden" name="return_to" value="{{ request.get_full_path }}">
+
+                    <button type="submit" class="btn btn-outline-success w-100">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        Remove from Comparison
+
+                    </button>
+
+                </form>
+
+                {% else %}
+
+                <form method="post" action="{% url 'buyers:add_comparison' listing.pk %}" class="mt-2">
+
+                    {% csrf_token %}
+
+                    <input type="hidden" name="return_to" value="{{ request.get_full_path }}">
+
+                    <button type="submit" class="btn btn-outline-success w-100">
+
+                        <i class="bi bi-plus-circle"></i>
+
+                        Add to Comparison
+
+                    </button>
+
+                </form>
+
+                {% endif %}
+
+                {% endif %}
+                {% if is_buyer %}
+
+                {% if listing.pk in saved_crop_ids %}
+
+                <form method="post" action="{% url 'buyers:remove_saved_crop' listing.pk %}" class="mt-2">
+
+                    {% csrf_token %}
+
+                    <input type="hidden" name="return_to" value="{{ request.get_full_path }}">
+
+                    <button type="submit" class="btn btn-outline-success w-100">
+
+                        <i class="bi bi-bookmark-check-fill"></i>
+
+                        Remove from Saved Crops
+
+                    </button>
+
+                </form>
+
+                {% else %}
+
+                <form method="post" action="{% url 'buyers:save_crop' listing.pk %}" class="mt-2">
+
+                    {% csrf_token %}
+
+                    <input type="hidden" name="return_to" value="{{ request.get_full_path }}">
+
+                    <button type="submit" class="btn btn-outline-success w-100">
+
+                        <i class="bi bi-bookmark-plus"></i>
+
+                        Save Crop
+
+                    </button>
+
+                </form>
+
+                {% endif %}
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+        {% empty %}
+
+        <div class="market-card market-empty">
+
+            <i class="bi bi-search"></i>
+
+            <h2>No crops found</h2>
+
+            <p>Try changing your search or filters.</p>
+
+            <a href="{% url 'marketplace:catalogue' %}" class="market-btn market-outline">
+
+                Clear Filters
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="market-pagination">
+
+        {% if page_obj.has_previous %}
+
+        <a data-partial-link="true" class="market-btn market-outline"
+            href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}"
+            Previous </a>
+
+            {% endif %}
+
+            <span>
+
+                Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+            <a data-partial-link="true" class="market-btn market-outline"
+                href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}" Next
+                </a>
+
+                {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

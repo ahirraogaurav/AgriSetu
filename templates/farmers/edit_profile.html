@@ -1,0 +1,167 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static %}
+
+{% block title %}
+Edit Profile | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="profile-edit-banner">
+
+    <i class="bi bi-person-gear"></i>
+
+    <h2>Edit Profile</h2>
+
+    <p>Manage your personal information and farm details.</p>
+
+</div>
+
+<form method="POST"
+      enctype="multipart/form-data"
+      id="profileForm"
+      data-location-url="{% url 'farmers:location_options' %}">
+
+    {% csrf_token %}
+
+    <div class="row g-4">
+
+        <!-- Personal Information -->
+
+        <div class="col-lg-6">
+
+            <div class="edit-profile-card">
+
+                <h4>
+                    <i class="bi bi-person-circle"></i>
+                    Personal Information
+                </h4>
+
+                <hr>
+
+                {{ user_form.non_field_errors }}
+
+                {% for field in user_form %}
+
+                <div class="mb-3">
+
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+
+                    <div class="text-danger small">
+                        {{ error }}
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        <!-- Farm Information -->
+
+        <div class="col-lg-6">
+
+            <div class="edit-profile-card">
+
+                <h4>
+                    <i class="bi bi-flower1"></i>
+                    Farm Information
+                </h4>
+
+                <hr>
+
+                {{ profile_form.non_field_errors }}
+
+                {% for field in profile_form %}
+
+                <div class="mb-3"
+                     data-other-field="{{ field.name }}">
+
+                    {{ field.label_tag }}
+
+                    {% if field.name == 'crops_grown' %}
+
+                    <details class="crop-picker">
+
+                        <summary id="cropSummary">
+                            Select Crops
+                        </summary>
+
+                        <div class="crop-picker-options">
+                            {{ field }}
+                        </div>
+
+                    </details>
+
+                    {% else %}
+
+                        {{ field }}
+
+                    {% endif %}
+
+                    {% for error in field.errors %}
+
+                    <div class="text-danger small">
+                        {{ error }}
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% endfor %}
+
+                <small id="locationStatus"
+                       class="text-danger"
+                       aria-live="polite">
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="d-flex justify-content-end gap-3 mt-4">
+
+        <a href="{% url 'farmers:profile' %}"
+           class="btn btn-outline-secondary">
+
+            <i class="bi bi-x-circle"></i>
+            Cancel
+
+        </a>
+
+        <button type="submit"
+                class="btn btn-success">
+
+            <i class="bi bi-check-circle"></i>
+            Save Changes
+
+        </button>
+
+    </div>
+
+</form>
+
+{% endblock %}
+
+{% block extra_js %}
+
+
+
+{% endblock %}

@@ -1,0 +1,335 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Community Discussion | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/community.css' %}">
+
+<link rel="stylesheet"
+      href="{% static 'css/community_groups.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="community-groups-page">
+
+    <div class="groups-header">
+
+        <h1>
+
+            <i class="bi bi-chat-square-text"></i>
+
+            Discussion
+
+        </h1>
+
+        <a href="{{ back_url }}"
+           class="groups-btn groups-outline">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back
+
+        </a>
+
+    </div>
+
+
+    <div class="discussion-container">
+
+        <!-- ORIGINAL POST -->
+
+        <div class="groups-card group-post-card">
+
+            <div class="group-post-header">
+
+                <div class="groups-member-avatar">
+
+                    <i class="bi bi-person"></i>
+
+                </div>
+
+                <div>
+
+                    <strong>
+
+                        {{ post.author.display_name }}
+
+                    </strong>
+
+                    <div class="group-post-meta">
+
+                        {{ post.author.user.get_role_display }}
+
+                        ·
+
+                        {{ post.created_at|date:"d M Y, h:i A" }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% if post.group %}
+
+            <span class="groups-badge groups-active">
+
+                <i class="bi bi-lock"></i>
+
+                {{ post.group.name }}
+
+            </span>
+
+            {% endif %}
+
+            <div class="group-post-content">
+
+                {{ post.content|linebreaksbr }}
+
+            </div>
+
+            {% if post.image %}
+
+            <img src="{% url 'community:post_image' post.pk %}"
+                 class="group-post-image"
+                 alt="Discussion photo">
+
+            {% endif %}
+
+        </div>
+
+
+        <!-- COMMENT FORM -->
+
+        <div class="groups-card discussion-card">
+
+            <h3>
+
+                Comments ({{ comment_count }})
+
+            </h3>
+
+            {% if can_comment %}
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <textarea name="content"
+                          class="form-control"
+                          rows="3"
+                          maxlength="1000"
+                          required
+                          aria-label="Write a comment"
+                          placeholder="Write a comment..."></textarea>
+
+                <div class="discussion-form-actions">
+
+                    <button type="submit"
+                            class="groups-btn groups-primary">
+
+                        <i class="bi bi-send"></i>
+
+                        Post Comment
+
+                    </button>
+
+                </div>
+
+            </form>
+
+            {% else %}
+
+            <div class="alert alert-info">
+
+                Commenting is currently unavailable.
+                Check your community profile and group status.
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- COMMENTS -->
+
+            {% for comment in page_obj %}
+
+            <div class="discussion-comment">
+
+                <div class="discussion-author">
+
+                    <div class="groups-member-avatar">
+
+                        <i class="bi bi-person"></i>
+
+                    </div>
+
+                    <div>
+
+                        <strong>
+
+                            {{ comment.author.display_name }}
+
+                        </strong>
+
+                        <div class="group-post-meta">
+
+                            {{ comment.created_at|date:"d M Y, h:i A" }}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="discussion-content">
+
+                    {{ comment.content|linebreaksbr }}
+
+                </div>
+                {% include "community/comment_actions.html" %}
+
+
+                <!-- REPLY FORM -->
+
+                {% if can_comment %}
+
+                <details class="discussion-reply-form">
+
+                    <summary>
+
+                        <i class="bi bi-reply"></i>
+
+                        Reply
+
+                    </summary>
+
+                    <form method="POST">
+
+                        {% csrf_token %}
+
+                        <input type="hidden"
+                               name="parent_id"
+                               value="{{ comment.pk }}">
+
+                        <textarea name="content"
+                                  rows="2"
+                                  maxlength="1000"
+                                  class="form-control"
+                                  aria-label="Write a reply"
+                                  placeholder="Write a reply..."
+                                  required></textarea>
+
+                        <button type="submit"
+                                class="groups-btn groups-primary mt-2">
+
+                            Send Reply
+
+                        </button>
+
+                    </form>
+
+                </details>
+
+                {% endif %}
+
+
+                <!-- REPLIES -->
+
+                {% for reply in comment.visible_replies %}
+
+                <div class="discussion-reply">
+
+                    <strong>
+
+                        {{ reply.author.display_name }}
+
+                    </strong>
+
+                    <div class="group-post-meta">
+
+                        {{ reply.created_at|date:"d M Y, h:i A" }}
+
+                    </div>
+
+                    <p>
+
+                        {{ reply.content|linebreaksbr }}
+
+                    </p>
+                    {% include "community/comment_actions.html" with comment=reply %}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% empty %}
+
+            <div class="groups-empty">
+
+                <i class="bi bi-chat"></i>
+
+                <h3>No Comments Yet</h3>
+
+                <p>Start the discussion by adding a comment.</p>
+
+            </div>
+
+            {% endfor %}
+
+
+            <!-- PAGINATION -->
+
+            {% if page_obj.has_other_pages %}
+
+            <div class="group-pagination">
+
+                {% if page_obj.has_previous %}
+
+                <a data-partial-link="true" href="?page={{ page_obj.previous_page_number }}"
+                   class="groups-btn groups-outline">
+
+                    Previous
+
+                </a>
+
+                {% endif %}
+
+                <span>
+
+                    Page {{ page_obj.number }}
+                    of {{ page_obj.paginator.num_pages }}
+
+                </span>
+
+                {% if page_obj.has_next %}
+
+                <a data-partial-link="true" href="?page={{ page_obj.next_page_number }}"
+                   class="groups-btn groups-outline">
+
+                    Next
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

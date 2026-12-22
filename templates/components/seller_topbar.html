@@ -1,0 +1,114 @@
+<header class="dashboard-topbar">
+
+    <div class="d-flex align-items-center gap-3">
+
+        <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-controls="farmerSidebar"
+            aria-expanded="false" aria-label="Open navigation">
+
+            <i class="bi bi-list"></i>
+
+        </button>
+
+        <h6 class="topbar-title mb-0">
+
+            Seller Dashboard
+
+        </h6>
+
+    </div>
+
+
+    <div class="d-flex align-items-center gap-3">
+
+        <span class="topbar-date d-none d-md-inline">
+
+            {% now "d M Y" %}
+
+        </span>
+        {% include "components/notification_bell.html" %}
+
+        <div class="dropdown">
+
+            <button class="btn user-menu dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+
+                {% if request.user.profile_image %}
+
+                <img src="{{ request.user.profile_image.url }}" class="topbar-avatar" alt="Profile">
+
+                {% else %}
+
+                <i class="bi bi-person-circle"></i>
+
+                {% endif %}
+
+                <span>
+                    {{ request.user.username }}
+                </span>
+
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li>
+                <li>
+
+                    <a class="dropdown-item" href="{% url 'accounts:personal_profile' %}">
+
+                        <i class="bi bi-person-circle me-2"></i>
+
+                        My Profile
+
+                    </a>
+
+                </li>
+
+                <a class="dropdown-item" href="{% url 'sellers:profile' %}">
+
+                    <i class="bi bi-shop me-2"></i>
+
+                    Business Profile
+
+                </a>
+
+                </li>
+
+                <li>
+
+                    <a class="dropdown-item" href="{% url 'core:home' %}">
+
+                        <i class="bi bi-house me-2"></i>
+
+                        Visit Website
+
+                    </a>
+
+                </li>
+
+                <li>
+                    <hr class="dropdown-divider">
+                </li>
+
+                <li>
+
+                    <form method="POST" action="{% url 'accounts:logout' %}">
+
+                        {% csrf_token %}
+
+                        <button class="dropdown-item text-danger" type="submit">
+
+                            <i class="bi bi-box-arrow-right me-2"></i>
+
+                            Logout
+
+                        </button>
+
+                    </form>
+
+                </li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+</header>

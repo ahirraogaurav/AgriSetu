@@ -1,0 +1,29 @@
+{% load static %}
+
+<a href="{% url 'community:private_inbox' %}"
+   class="sidebar-link {% if messages_active %}active{% endif %}">
+
+    <i class="bi bi-chat-dots"></i>
+
+    <span>Messages</span>
+
+    <span class="sidebar-unread-badge"
+          id="sidebarUnreadCount"
+          data-unread-url="{% url 'community:private_unread_count' %}"
+          aria-live="polite"
+          {% if not community_unread_count %}hidden{% endif %}>
+
+        {% if community_unread_count > 99 %}
+
+        99+
+
+        {% else %}
+
+        {{ community_unread_count }}
+
+        {% endif %}
+
+    </span>
+
+</a>
+

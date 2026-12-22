@@ -1,0 +1,354 @@
+.seller-orders-page {
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+.orders-header,
+.orders-detail-header {
+    margin-bottom: 25px;
+}
+
+.orders-header h2,
+.orders-detail-header h2 {
+    color: #123e28;
+    font-weight: 700;
+}
+
+.orders-header p,
+.orders-detail-header p {
+    color: #6b7280;
+    margin-bottom: 0;
+}
+
+.orders-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.seller-order-stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.seller-order-card {
+    background: #ffffff;
+    border: 1px solid #dfe7e1;
+    border-radius: 15px;
+    padding: 23px;
+}
+
+.seller-order-stats .seller-order-card i {
+    color: #28794c;
+    font-size: 24px;
+}
+
+.seller-order-stats .seller-order-card p {
+    color: #6b7280;
+    margin: 12px 0 8px;
+}
+
+.seller-order-stats h2 {
+    color: #28794c;
+    font-weight: 700;
+    margin: 0;
+}
+
+.order-filter {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.order-filter select {
+    max-width: 220px;
+}
+
+.seller-order-primary {
+    background: #28794c !important;
+    border: 1px solid #28794c !important;
+    color: #ffffff !important;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-weight: 500;
+}
+
+.seller-order-primary:hover {
+    background: #205f3c !important;
+}
+
+.seller-orders-table {
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.seller-orders-table th {
+    background: #edf5ef;
+    color: #234d35;
+    font-size: 13px;
+    padding: 15px;
+}
+
+.seller-orders-table td {
+    padding: 17px 15px;
+    font-size: 14px;
+}
+
+.order-badge {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.order-placed {
+    background: #fff2cc;
+    color: #8a6500;
+}
+
+.order-confirmed {
+    background: #e3efff;
+    color: #2457a7;
+}
+
+.order-ready {
+    background: #eee6ff;
+    color: #6638a2;
+}
+
+.order-completed {
+    background: #e0f4e5;
+    color: #28794c;
+}
+
+.order-cancelled {
+    background: #fce5e5;
+    color: #b42323;
+}
+
+.order-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.seller-order-detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 24px;
+}
+
+.seller-order-card h4 {
+    color: #123e28;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.order-info-row,
+.order-product-row,
+.order-total {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 16px 0;
+    overflow-wrap: anywhere;
+}
+
+.order-info-row,
+.order-product-row {
+    border-bottom: 1px solid #e8ece9;
+}
+
+.order-info-row span,
+.order-product-row p {
+    color: #6b7280;
+}
+
+.order-product-row p {
+    margin: 5px 0;
+}
+
+.order-address {
+    background: #eef6ef;
+    padding: 16px;
+    border-radius: 10px;
+    margin-top: 20px;
+    overflow-wrap: anywhere;
+}
+
+.order-total strong {
+    color: #28794c;
+    font-size: 23px;
+}
+
+@media (max-width: 1200px) {
+
+    .seller-order-stats {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .seller-order-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .seller-order-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .seller-order-card {
+        padding: 15px;
+    }
+
+}
+/* Advanced order statistics */
+
+.seller-order-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.order-stat-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    transition: border-color 0.2s ease,
+                background-color 0.2s ease,
+                box-shadow 0.2s ease;
+}
+
+.order-stat-link:hover {
+    color: inherit;
+    border-color: #28794c;
+    background: #f5faf6;
+    box-shadow: 0 4px 12px rgba(40, 121, 76, 0.08);
+}
+
+.order-stat-link:focus-visible {
+    outline: 2px solid #28794c;
+    outline-offset: 3px;
+}
+
+@media (min-width: 1600px) {
+
+    .seller-order-stats {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 768px) {
+
+    .seller-order-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 420px) {
+
+    .seller-order-stats {
+        grid-template-columns: 1fr;
+    }
+
+}
+/* Order progress tracking */
+
+.seller-order-progress {
+    display: flex;
+    gap: 18px;
+    padding: 20px 0;
+}
+
+.order-progress-step {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    text-align: center;
+}
+
+.order-progress-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    height: 3px;
+    background: #dce6df;
+    top: 26px;
+    left: calc(50% + 26px);
+    width: calc(100% - 52px + 18px);
+}
+
+.order-progress-icon {
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background: #edf1ee;
+    color: #87938b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+}
+
+.order-progress-step strong,
+.order-progress-step small {
+    display: block;
+}
+
+.order-progress-step small {
+    color: #6b7280;
+    margin-top: 5px;
+}
+
+.order-progress-step.previous .order-progress-icon {
+    background: #e0f2e6;
+    color: #28794c;
+}
+
+.order-progress-step.previous::after {
+    background: #28794c;
+}
+
+.order-progress-step.current .order-progress-icon {
+    background: #28794c;
+    color: #ffffff;
+    box-shadow: 0 0 0 5px #e2f2e7;
+}
+
+.order-progress-step.current strong {
+    color: #28794c;
+}
+
+.order-progress-step.cancelled .order-progress-icon {
+    background: #fce5e5;
+    color: #b42323;
+}
+
+.order-progress-step.cancelled strong {
+    color: #b42323;
+}
+
+@media (max-width: 576px) {
+
+    .seller-order-progress {
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    .order-progress-step:not(:last-child)::after {
+        display: none;
+    }
+
+}

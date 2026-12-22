@@ -1,0 +1,108 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }} | AgriSetu{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/farm_diary.css' %}">
+<link rel="stylesheet" href="{% static 'css/farm_finance.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="diary-page">
+
+    <div class="diary-banner">
+
+        <div>
+
+            <h2>
+                <i class="bi bi-wallet2 me-2"></i>
+                {{ page_title }}
+            </h2>
+
+            <p>Record your agricultural income or expense.</p>
+
+        </div>
+
+        <a href="{% url 'farmers:finance_home' %}"
+           class="btn btn-light">
+
+            <i class="bi bi-arrow-left"></i>
+            Back to Finance
+
+        </a>
+
+    </div>
+
+    <div class="diary-panel diary-form-card">
+
+        <form method="POST" id="financeRecordForm">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div class="row g-4">
+
+                {% for field in form %}
+
+                <div class="{% if field.name == 'notes' or field.name == 'title' %}col-12{% else %}col-md-6{% endif %}">
+
+                    <label for="{{ field.id_for_label }}">
+
+                        {{ field.label }}
+
+                        {% if field.field.required %}
+                        <span class="text-danger">*</span>
+                        {% endif %}
+
+                    </label>
+
+                    {{ field }}
+
+                    {{ field.errors }}
+
+                    {% if field.help_text %}
+
+                    <small class="text-muted">
+                        {{ field.help_text }}
+                    </small>
+
+                    {% endif %}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="diary-form-actions">
+
+                <a href="{% url 'farmers:finance_home' %}"
+                   class="btn btn-outline-secondary">
+
+                    Cancel
+
+                </a>
+
+                <button type="submit"
+                        class="btn btn-success">
+
+                    <i class="bi bi-check-lg"></i>
+                    {{ submit_label }}
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+
+{% endblock %}

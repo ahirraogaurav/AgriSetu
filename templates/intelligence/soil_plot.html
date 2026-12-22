@@ -1,0 +1,113 @@
+<div class="soil-triangle-wrapper">
+
+    <svg viewBox="0 0 340 280"
+         class="soil-triangle"
+         data-soil-triangle
+         role="img"
+         aria-label="Soil composition triangle">
+
+        <g data-soil-grid></g>
+
+        <polygon points="170,30 36,230 304,230"
+                 fill="none"
+                 stroke="#237a43"
+                 stroke-width="2">
+
+        </polygon>
+
+        <text x="170"
+              y="20"
+              text-anchor="middle"
+              class="soil-axis-label">
+
+            100% Clay
+
+        </text>
+
+        <text x="36"
+              y="251"
+              text-anchor="middle"
+              class="soil-axis-label">
+
+            100% Sand
+
+        </text>
+
+        <text x="304"
+              y="251"
+              text-anchor="middle"
+              class="soil-axis-label">
+
+            100% Silt
+
+        </text>
+
+        <circle data-soil-point
+                cx="170"
+                cy="230"
+                r="7"
+                fill="#237a43"
+                stroke="white"
+                stroke-width="2"
+                style="display:none">
+
+        </circle>
+
+    </svg>
+
+</div>
+
+
+<div class="soil-composition-bar">
+
+    <div id="sandBar"></div>
+
+    <div id="siltBar"></div>
+
+    <div id="clayBar"></div>
+
+</div>
+
+
+<div class="soil-composition-legend">
+
+    <div>
+
+        <span class="soil-color sand-color"></span>
+
+        Sand
+
+        <strong id="sandLegend">--</strong>
+
+    </div>
+
+    <div>
+
+        <span class="soil-color silt-color"></span>
+
+        Silt
+
+        <strong id="siltLegend">--</strong>
+
+    </div>
+
+    <div>
+
+        <span class="soil-color clay-color"></span>
+
+        Clay
+
+        <strong id="clayLegend">--</strong>
+
+    </div>
+
+</div>
+
+
+<p class="soil-help">
+
+    The triangle displays the measured composition.
+    The soil texture name is determined separately
+    by the classification rules.
+
+</p>

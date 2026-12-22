@@ -1,0 +1,137 @@
+{% load static %}
+{% url 'accounts:login' as login_url %}
+{% url 'accounts:register' as register_url %}
+{% url 'accounts:dashboard' as dashboard_url %}
+
+<nav class="navbar navbar-expand-xl agri-navbar sticky-top">
+
+    <div class="container">
+
+        <a href="{% url 'core:home' %}" class="navbar-brand agri-brand">
+
+            <i class="bi bi-flower1"></i>
+
+            AgriSetu
+
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavbar"
+            aria-controls="mainNavbar" aria-expanded="false" aria-label="Toggle navigation">
+
+            <span class="navbar-toggler-icon"></span>
+
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+
+            <ul class="navbar-nav mx-auto">
+
+                <li class="nav-item">
+
+                    <a class="nav-link" href="{% url 'core:home' %}">
+                        Home
+                    </a>
+
+                </li>
+
+                <li class="nav-item">
+
+                    <a class="nav-link" href="{% url 'core:home' %}#features">
+                        AI Tools
+                    </a>
+
+                </li>
+                <li class="nav-item">
+
+                    <a class="nav-link" href="{% url 'core:home' %}#roles">
+
+                        Join AgriSetu
+
+                    </a>
+
+                </li>
+
+                <li class="nav-item">
+
+                    <a class="nav-link" href="{% url 'core:home' %}#marketplace">
+
+                        Marketplace
+
+                    </a>
+
+                </li>
+                <li class="nav-item">
+
+                    <a class="nav-link" href="{% url 'core:home' %}#community">
+
+                        Community
+
+                    </a>
+
+                </li>
+
+                <li class="nav-item">
+
+                    <a class="nav-link" href="{% url 'core:home' %}#about">
+                        About
+                    </a>
+
+                </li>
+                <li class="nav-item">
+
+                    <a class="nav-link" href="{% url 'support:contact' %}">
+
+                        Contact
+
+                    </a>
+
+                </li>
+
+
+            </ul>
+
+            <div class="agri-nav-actions d-flex gap-2 mt-3 mt-xl-0">
+
+                {% if request.user.is_authenticated %}
+
+                {% if dashboard_url %}
+                <a href="{{ dashboard_url }}" class="btn btn-primary">
+
+                    <i class="bi bi-grid me-1"></i>
+                    Dashboard
+
+                </a>
+                {% endif %}
+
+                {% else %}
+
+                {% if login_url %}
+
+                <a href="{{ login_url }}" class="btn btn-outline-primary">
+
+                    Login
+
+                </a>
+
+                {% endif %}
+
+                {% if register_url %}
+
+                <a href="{{ register_url }}" class="btn btn-primary">
+
+                    Get Started
+
+                </a>
+
+                {% endif %}
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</nav>
+<script src="{% static 'js/public_navigation.js' %}" defer></script>

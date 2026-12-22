@@ -1,0 +1,504 @@
+{% extends "administration/base.html" %}
+
+{% block content %}
+
+<div class="admin-page">
+
+    <div class="admin-list-header">
+
+        <div>
+
+            <h2>
+
+                <i class="bi bi-shop"></i>
+
+                Listing Details
+
+            </h2>
+
+            <p>{{ listing_name }}</p>
+
+        </div>
+
+        <a href="{% url 'administration:marketplace_listings' listing_type %}"
+           class="admin-market-reset">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Listings
+
+        </a>
+
+    </div>
+
+
+    <!-- LISTING DETAILS -->
+
+    <div class="admin-listing-detail-grid">
+
+        <div class="admin-card">
+
+            <h3>Listing Information</h3>
+
+            {% if listing.image %}
+
+            <img src="{{ listing.image.url }}"
+                 alt="{{ listing_name }}"
+                 class="admin-listing-image">
+
+            {% endif %}
+
+            <div class="admin-info-row">
+
+                <span>Listing ID</span>
+
+                <strong>#{{ listing.pk }}</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Listing Name</span>
+
+                <strong>{{ listing_name }}</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Category</span>
+
+                <strong>{{ listing.get_category_display }}</strong>
+
+            </div>
+
+
+            {% if is_crop %}
+
+            <div class="admin-info-row">
+
+                <span>Variety</span>
+
+                <strong>{{ listing.variety|default:"Not specified" }}</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Available Quantity</span>
+
+                <strong>{{ listing.quantity_kg }} kg</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Price per kg</span>
+
+                <strong>₹{{ listing.price_per_kg|floatformat:2 }}</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Harvest Date</span>
+
+                <strong>{{ listing.harvest_date|default:"Not specified" }}</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Location</span>
+
+                <strong>
+
+                    {{ listing.village }},
+                    {{ listing.district }},
+                    {{ listing.state }}
+
+                </strong>
+
+            </div>
+
+            {% else %}
+
+            <div class="admin-info-row">
+
+                <span>SKU</span>
+
+                <strong>{{ listing.sku }}</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Brand</span>
+
+                <strong>{{ listing.brand|default:"Not specified" }}</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Package Size</span>
+
+                <strong>{{ listing.package_size }}</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Available Stock</span>
+
+                <strong>{{ listing.stock_quantity }} units</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Price per unit</span>
+
+                <strong>₹{{ listing.price_per_unit|floatformat:2 }}</strong>
+
+            </div>
+
+            {% endif %}
+
+
+            <div class="admin-info-row">
+
+                <span>Status</span>
+
+                <strong>{{ listing.get_status_display }}</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Created At</span>
+
+                <strong>
+
+                    {{ listing.created_at|date:"d M Y, h:i A" }}
+
+                </strong>
+
+            </div>
+
+            <div class="admin-listing-description">
+
+                <h4>Description</h4>
+
+                <p>
+
+                    {{ listing.description|default:"No description provided."|linebreaksbr }}
+
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- OWNER AND MODERATION -->
+
+        <div>
+
+            <div class="admin-card">
+
+                <h3>
+
+                    <i class="bi bi-person"></i>
+
+                    Listing Owner
+
+                </h3>
+
+                <div class="admin-info-row">
+
+                    <span>Username</span>
+
+                    <strong>{{ owner.username }}</strong>
+
+                </div>
+
+                <div class="admin-info-row">
+
+                    <span>Role</span>
+
+                    <strong>{{ owner.get_role_display }}</strong>
+
+                </div>
+
+                <div class="admin-info-row">
+
+                    <span>Account Status</span>
+
+                    {% if owner.is_active %}
+
+                    <span class="admin-status-badge active">
+                        Active
+                    </span>
+
+                    {% else %}
+
+                    <span class="admin-status-badge inactive">
+                        Inactive
+                    </span>
+
+                    {% endif %}
+
+                </div>
+
+                <a href="{% url 'administration:user_detail' owner.pk %}"
+                   class="admin-primary-btn">
+
+                    <i class="bi bi-person-lines-fill"></i>
+
+                    View User
+
+                </a>
+
+            </div>
+
+
+            <!-- MODERATION FORM -->
+
+            <div class="admin-card admin-listing-moderation">
+
+                <h3>
+
+                    <i class="bi bi-shield-check"></i>
+
+                    Listing Moderation
+
+                </h3>
+
+                {% if listing.is_admin_suspended %}
+
+                <div class="admin-moderation-notice suspended">
+
+                    <strong>
+
+                        <i class="bi bi-exclamation-circle"></i>
+
+                        Listing Suspended
+
+                    </strong>
+
+                    <p>
+
+                        This listing cannot be published while
+                        the administrator's suspension is active.
+
+                    </p>
+
+                </div>
+
+                {% else %}
+
+                <div class="admin-moderation-notice normal">
+
+                    <strong>
+
+                        <i class="bi bi-check-circle"></i>
+
+                        Not Suspended
+
+                    </strong>
+
+                    <p>
+
+                        This listing can be published when
+                        its normal publication requirements are met.
+
+                    </p>
+
+                </div>
+
+                {% endif %}
+
+                <form method="POST"
+                      action="{% url 'administration:marketplace_listing_moderation' listing_type listing.pk %}"
+                      onsubmit="return confirm('Confirm this moderation action?');">
+
+                    {% csrf_token %}
+
+                    {% if listing.is_admin_suspended %}
+
+                    <input type="hidden"
+                           name="action"
+                           value="restore">
+
+                    {% else %}
+
+                    <input type="hidden"
+                           name="action"
+                           value="suspend">
+
+                    {% endif %}
+
+                    <label for="moderation-reason">
+
+                        Moderation Reason *
+
+                    </label>
+
+                    <textarea id="moderation-reason"
+                              name="reason"
+                              maxlength="300"
+                              rows="4"
+                              required
+                              placeholder="Enter the reason for this action"></textarea>
+
+                    {% if listing.is_admin_suspended %}
+
+                    <button type="submit"
+                            class="admin-primary-btn">
+
+                        <i class="bi bi-arrow-counterclockwise"></i>
+
+                        Restore Listing
+
+                    </button>
+
+                    {% else %}
+
+                    <button type="submit"
+                            class="admin-suspend-btn">
+
+                        <i class="bi bi-slash-circle"></i>
+
+                        Suspend Listing
+
+                    </button>
+
+                    {% endif %}
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- MODERATION HISTORY -->
+
+    <div class="admin-card admin-market-list">
+
+        <h3>
+
+            <i class="bi bi-clock-history"></i>
+
+            Moderation History
+
+        </h3>
+
+        <div class="admin-market-table-wrapper">
+
+            <table class="admin-market-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Administrator</th>
+
+                        <th>Action</th>
+
+                        <th>Reason</th>
+
+                        <th>Previous Status</th>
+
+                        <th>Resulting Status</th>
+
+                        <th>Date</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for log in page_obj %}
+
+                    <tr>
+
+                        <td>{{ log.actor_username }}</td>
+
+                        <td>{{ log.get_action_display }}</td>
+
+                        <td>{{ log.reason }}</td>
+
+                        <td>{{ log.previous_status|title }}</td>
+
+                        <td>{{ log.resulting_status|title }}</td>
+
+                        <td>
+
+                            {{ log.created_at|date:"d M Y, h:i A" }}
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="6"
+                            class="admin-market-empty">
+
+                            No moderation history available.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% if page_obj.has_other_pages %}
+
+        <div class="admin-pagination">
+
+            {% if page_obj.has_previous %}
+
+            <a data-partial-link="true" href="?page={{ page_obj.previous_page_number }}">
+                Previous
+            </a>
+
+            {% endif %}
+
+            <span>
+
+                Page {{ page_obj.number }}
+                of {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+            <a data-partial-link="true" href="?page={{ page_obj.next_page_number }}">
+                Next
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

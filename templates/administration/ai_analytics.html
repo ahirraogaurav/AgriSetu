@@ -1,0 +1,523 @@
+{% extends "administration/base.html" %}
+
+{% block content %}
+
+<div class="admin-page">
+
+    <!-- HEADER -->
+
+    <div class="admin-list-header">
+
+        <div>
+
+            <h2>
+
+                <i class="bi bi-cpu"></i>
+
+                AI Analytics
+
+            </h2>
+
+            <p>
+
+                Monitor agricultural AI tools and assistant usage.
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'administration:dashboard' %}" class="admin-market-reset">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Dashboard
+
+        </a>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+
+    <div class="admin-order-stats">
+
+        <div class="admin-card">
+
+            <i class="bi bi-cpu admin-market-icon"></i>
+
+            <p>Agricultural AI Tools</p>
+
+            <h2>{{ tool_count }}</h2>
+
+        </div>
+
+        <div class="admin-card">
+
+            <i class="bi bi-graph-up-arrow admin-market-icon"></i>
+
+            <p>Total Saved AI Results</p>
+
+            <h2>{{ total_predictions }}</h2>
+
+        </div>
+
+        <div class="admin-card">
+
+            <i class="bi bi-calendar-check admin-market-icon"></i>
+
+            <p>Today's AI Results</p>
+
+            <h2>{{ today_predictions }}</h2>
+
+        </div>
+
+        <div class="admin-card">
+
+            <i class="bi bi-chat-dots admin-market-icon"></i>
+
+            <p>AI Conversations</p>
+
+            <h2>{{ total_conversations }}</h2>
+
+        </div>
+
+    </div>
+
+
+    <!-- AI TOOL USAGE -->
+
+    <div class="admin-card admin-market-list">
+
+        <h3>
+
+            <i class="bi bi-bar-chart"></i>
+
+            Agricultural AI Tool Usage
+
+        </h3>
+
+        <div class="admin-ai-tool-list">
+
+            {% for tool in tool_rows %}
+
+            <div class="admin-ai-tool-row">
+
+                <div class="admin-ai-tool-name">
+
+                    <span class="admin-ai-tool-icon">
+
+                        <i class="bi {{ tool.icon }}"></i>
+
+                    </span>
+
+                    <div>
+
+                        <strong>{{ tool.name }}</strong>
+
+                        <small>
+
+                            {{ tool.today }} results today
+
+                        </small>
+
+                    </div>
+
+                </div>
+
+                <div class="admin-ai-tool-bar">
+
+                    <div class="admin-ai-progress">
+
+                        <div class="admin-ai-progress-fill" style="width: {{ tool.percentage }}%;">
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <strong class="admin-ai-tool-count">
+
+                    {{ tool.total }}
+
+                </strong>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+
+    <!-- ASSISTANT ANALYTICS -->
+
+    <div class="admin-ai-grid">
+
+        <div class="admin-card">
+
+            <h3>
+
+                <i class="bi bi-robot"></i>
+
+                AI Assistant Overview
+
+            </h3>
+
+            <div class="admin-info-row">
+
+                <span>Assistant Users</span>
+
+                <strong>{{ assistant_users }}</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Conversations</span>
+
+                <strong>{{ total_conversations }}</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>User Messages</span>
+
+                <strong>{{ user_messages }}</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Assistant Responses</span>
+
+                <strong>{{ assistant_messages }}</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>API Requests Today</span>
+
+                <strong>{{ today_api_requests }}</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>API Requests in Last 7 Days</span>
+
+                <strong>{{ seven_day_requests }}</strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- MODEL CONFIGURATION -->
+
+        <div class="admin-card">
+
+            <h3>
+
+                <i class="bi bi-gear"></i>
+
+                Assistant Configuration
+
+            </h3>
+
+            <div class="admin-info-row">
+
+                <span>API Provider</span>
+
+                <strong>Groq</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Selected Model</span>
+
+                <strong>{{ groq_model }}</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>API Configuration</span>
+
+                {% if groq_configured %}
+
+                <span class="admin-status-badge active">
+
+                    Configured
+
+                </span>
+
+                {% else %}
+
+                <span class="admin-status-badge inactive">
+
+                    Not Configured
+
+                </span>
+
+                {% endif %}
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Usage Time Zone</span>
+
+                <strong>{{ usage_timezone }}</strong>
+
+            </div>
+
+            <div class="admin-community-notice">
+
+                <i class="bi bi-shield-lock"></i>
+
+                <div>
+
+                    <strong>Protected Information</strong>
+
+                    <p>
+
+                        API credentials and private conversation
+                        content are not displayed.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+    <!-- GROQ API QUOTA MONITORING -->
+
+    <div class="admin-card admin-market-list">
+
+        <div class="admin-market-table-heading">
+
+            <h3>
+
+                <i class="bi bi-speedometer2"></i>
+
+                Groq API Quota Monitoring
+
+            </h3>
+
+            <a href="{% url 'administration:ai_analytics' %}" class="admin-market-detail-btn">
+
+                <i class="bi bi-arrow-clockwise"></i>
+
+                Refresh
+
+            </a>
+
+        </div>
+
+        <div class="admin-ai-quota-grid">
+
+            <!-- DAILY QUOTA -->
+
+            <div class="admin-ai-quota-card">
+
+                <h4>Global Daily Usage</h4>
+
+                <div class="admin-ai-quota-value">
+
+                    <strong>{{ today_api_requests }}</strong>
+
+                    <span>/ {{ global_daily_limit }} requests</span>
+
+                </div>
+
+                <div class="admin-ai-progress">
+
+                    <div class="admin-ai-progress-fill" style="width: {{ daily_bar_width }}%;">
+
+                    </div>
+
+                </div>
+
+                <div class="admin-ai-quota-footer">
+
+                    <span>{{ daily_usage_percent }}% used</span>
+
+                    <strong>
+
+                        {{ remaining_daily_requests }} remaining
+
+                    </strong>
+
+                </div>
+
+                {% if not remaining_daily_requests %}
+
+                <div class="admin-ai-quota-warning">
+
+                    <i class="bi bi-exclamation-triangle"></i>
+
+                    Daily application limit reached.
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- MINUTE QUOTA -->
+
+            <div class="admin-ai-quota-card">
+
+                <h4>Global Minute Usage</h4>
+
+                <div class="admin-ai-quota-value">
+
+                    <strong>{{ minute_api_requests }}</strong>
+
+                    <span>/ {{ global_minute_limit }} requests</span>
+
+                </div>
+
+                <div class="admin-ai-progress">
+
+                    <div class="admin-ai-progress-fill" style="width: {{ minute_bar_width }}%;">
+
+                    </div>
+
+                </div>
+
+                <div class="admin-ai-quota-footer">
+
+                    <span>{{ minute_usage_percent }}% used</span>
+
+                    <strong>
+
+                        {{ remaining_minute_requests }} remaining
+
+                    </strong>
+
+                </div>
+
+                {% if not remaining_minute_requests %}
+
+                <div class="admin-ai-quota-warning">
+
+                    <i class="bi bi-exclamation-triangle"></i>
+
+                    Minute application limit reached.
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+
+        <!-- USER LIMITS -->
+
+        <div class="admin-ai-limit-settings">
+
+            <div class="admin-info-row">
+
+                <span>Maximum Requests per User per Minute</span>
+
+                <strong>{{ user_minute_limit }}</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Maximum Requests per User per Day</span>
+
+                <strong>{{ user_daily_limit }}</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Platform Daily Limit</span>
+
+                <strong>{{ global_daily_limit }}</strong>
+
+            </div>
+
+        </div>
+
+        <div class="admin-ai-note">
+
+            <i class="bi bi-info-circle"></i>
+
+            These are AgriSetu's configured API request limits.
+            Groq provider limits may differ. Usage includes reserved
+            request attempts.
+
+        </div>
+
+    </div>
+
+
+    <!-- DAILY API USAGE -->
+
+    <div class="admin-card admin-market-list">
+
+        <h3>
+
+            <i class="bi bi-graph-up"></i>
+
+            API Usage: Last 7 Days
+
+        </h3>
+
+        <div class="admin-ai-daily-list">
+
+            {% for day in daily_rows %}
+
+            <div class="admin-ai-daily-row">
+
+                <span>
+
+                    {{ day.date|date:"d M Y" }}
+
+                </span>
+
+                <div class="admin-ai-progress">
+
+                    <div class="admin-ai-progress-fill" style="width: {{ day.percentage }}%;">
+
+                    </div>
+
+                </div>
+
+                <strong>{{ day.requests }}</strong>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        <div class="admin-ai-note">
+
+            <i class="bi bi-info-circle"></i>
+
+            Usage is calculated from retained application
+            request counters, not provider billing records.
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

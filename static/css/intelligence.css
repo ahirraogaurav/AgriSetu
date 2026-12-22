@@ -1,0 +1,505 @@
+/* AgriSetu AI Tools Theme */
+
+.crop-page {
+
+    --ai-dark-green: #103c25;
+    --ai-green: #237a43;
+    --ai-light-green: #edf6ef;
+    --ai-border: #e3e9e5;
+}
+
+
+/* Page Banner */
+
+.crop-page .ai-page-banner {
+
+    background: linear-gradient(
+        120deg,
+        var(--ai-dark-green),
+        var(--ai-green)
+    );
+
+    color: white;
+
+    padding: 30px;
+
+    border-radius: 18px;
+
+    margin-bottom: 25px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    flex-wrap: wrap;
+
+    gap: 20px;
+}
+
+.crop-page .banner-icon {
+
+    font-size: 36px;
+}
+
+.crop-page .ai-page-banner h2 {
+
+    font-weight: 700;
+
+    margin-top: 10px;
+}
+
+.crop-page .ai-page-banner p {
+
+    opacity: 0.9;
+
+    margin-bottom: 0;
+}
+
+
+/* Cards */
+
+.crop-page .ai-form-card,
+.crop-page .ai-info-card,
+.crop-page .ai-result-card {
+
+    background: #ffffff;
+
+    border: 1px solid var(--ai-border);
+
+    border-radius: 16px;
+
+    padding: 25px;
+
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.crop-page .ai-form-card,
+.crop-page .ai-result-card {
+
+    height: 100%;
+}
+
+.crop-page .ai-form-card h4,
+.crop-page .ai-info-card h4 {
+
+    color: var(--ai-dark-green);
+
+    font-weight: 600;
+}
+
+
+/* Form Fields */
+
+.crop-page .form-label {
+
+    font-weight: 600;
+
+    color: var(--ai-dark-green);
+}
+
+.crop-page .form-control {
+
+    min-height: 48px;
+
+    border-radius: 8px;
+
+    background: #ffffff;
+}
+
+.crop-page .form-control:focus {
+
+    border-color: var(--ai-green);
+
+    box-shadow: 0 0 0 3px rgba(35, 122, 67, 0.12);
+}
+
+.crop-page .form-text {
+
+    font-size: 13px;
+
+    color: #66746a;
+}
+
+
+/* Buttons */
+
+.crop-page .btn-success {
+
+    background: var(--ai-green);
+
+    border-color: var(--ai-green);
+
+    border-radius: 8px;
+}
+
+.crop-page .btn-success:hover {
+
+    background: var(--ai-dark-green);
+
+    border-color: var(--ai-dark-green);
+}
+
+.crop-page .ai-submit-btn {
+
+    padding: 13px 25px;
+
+    font-weight: 600;
+
+    width: 100%;
+}
+
+
+/* Information Cards */
+
+.crop-page .ai-info-item {
+
+    display: flex;
+
+    gap: 14px;
+
+    align-items: center;
+
+    margin-bottom: 20px;
+}
+
+.crop-page .ai-info-item i {
+
+    color: var(--ai-green);
+
+    font-size: 25px;
+
+    background: var(--ai-light-green);
+
+    padding: 12px;
+
+    border-radius: 12px;
+}
+
+.crop-page .ai-info-item strong {
+
+    color: var(--ai-dark-green);
+}
+
+.crop-page .ai-info-item p {
+
+    color: #6c757d;
+
+    margin: 3px 0 0;
+
+    font-size: 14px;
+}
+
+.crop-page .ai-guidelines {
+
+    padding-left: 20px;
+
+    margin-bottom: 0;
+}
+
+.crop-page .ai-guidelines li {
+
+    margin-bottom: 12px;
+
+    line-height: 1.6;
+}
+
+
+/* Prediction Result */
+
+.crop-page .ai-result-card {
+
+    text-align: center;
+
+    background: linear-gradient(
+        150deg,
+        #ffffff,
+        #edf6ef
+    );
+
+    padding: 35px;
+}
+
+.crop-page .recommended-crop-icon {
+
+    width: 95px;
+
+    height: 95px;
+
+    margin: 0 auto 20px;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: #d9efdf;
+
+    color: var(--ai-green);
+
+    font-size: 45px;
+}
+
+.crop-page .ai-result-card h1 {
+
+    color: var(--ai-dark-green);
+
+    font-weight: 700;
+}
+
+.crop-page .confidence-value {
+
+    color: var(--ai-green);
+
+    font-size: 45px;
+
+    font-weight: 700;
+}
+
+
+/* Recommendation Scores */
+
+.crop-page .crop-score-item {
+
+    margin-bottom: 25px;
+}
+
+.crop-page .crop-progress {
+
+    appearance: none;
+
+    width: 100%;
+
+    height: 12px;
+
+    margin-top: 10px;
+
+    border: none;
+
+    border-radius: 20px;
+
+    overflow: hidden;
+
+    background: #e6eee8;
+
+    color: var(--ai-green);
+}
+
+.crop-page .crop-progress::-webkit-progress-bar {
+
+    background: #e6eee8;
+
+    border-radius: 20px;
+}
+
+.crop-page .crop-progress::-webkit-progress-value {
+
+    background: linear-gradient(
+        90deg,
+        #237a43,
+        #65af76
+    );
+
+    border-radius: 20px;
+}
+
+.crop-page .crop-progress::-moz-progress-bar {
+
+    background: var(--ai-green);
+
+    border-radius: 20px;
+}
+
+
+/* History Table */
+
+.crop-page .ai-table thead th {
+
+    background: var(--ai-light-green);
+
+    color: var(--ai-dark-green);
+
+    padding: 15px;
+
+    white-space: nowrap;
+}
+
+.crop-page .ai-table tbody td {
+
+    padding: 14px;
+
+    vertical-align: middle;
+}
+
+.crop-page .ai-table {
+
+    margin-bottom: 0;
+}
+
+
+/* Empty History */
+
+.crop-page .ai-empty-state {
+
+    text-align: center;
+
+    padding: 45px 15px;
+}
+
+.crop-page .ai-empty-state > i {
+
+    font-size: 55px;
+
+    color: var(--ai-green);
+}
+
+.crop-page .ai-empty-state h5 {
+
+    margin-top: 15px;
+}
+
+
+/* Responsive Design */
+
+@media (max-width: 576px) {
+
+    .crop-page .ai-page-banner {
+
+        padding: 20px;
+    }
+
+    .crop-page .ai-form-card,
+    .crop-page .ai-info-card,
+    .crop-page .ai-result-card {
+
+        padding: 18px;
+    }
+
+    .crop-page .ai-page-banner h2 {
+
+        font-size: 24px;
+    }
+
+    .crop-page .confidence-value {
+
+        font-size: 36px;
+    }
+}
+/* Crop Details */
+
+.crop-page .crop-detail-box {
+
+    background: #edf6ef;
+
+    border-radius: 12px;
+
+    padding: 20px;
+
+    height: 100%;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 8px;
+}
+
+.crop-page .crop-detail-box i {
+
+    font-size: 26px;
+
+    color: #237a43;
+}
+
+.crop-page .crop-detail-box small {
+
+    color: #66746a;
+}
+
+.crop-page .crop-detail-box strong {
+
+    font-size: 18px;
+
+    color: #103c25;
+}
+
+
+/* Cultivation Tip */
+
+.crop-page .crop-cultivation-tip {
+
+    background: #f3f8f4;
+
+    border-left: 4px solid #237a43;
+
+    border-radius: 8px;
+
+    padding: 20px;
+}
+
+.crop-page .crop-cultivation-tip h5 {
+
+    color: #103c25;
+}
+
+
+/* Cultivation Steps */
+
+.crop-page .cultivation-step {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 18px;
+
+    padding: 20px 0;
+
+    border-bottom: 1px solid #e3e9e5;
+}
+
+.crop-page .cultivation-step:last-child {
+
+    border-bottom: none;
+}
+
+.crop-page .step-number {
+
+    width: 38px;
+
+    height: 38px;
+
+    flex-shrink: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    background: #237a43;
+
+    color: #ffffff;
+
+    border-radius: 50%;
+
+    font-weight: 600;
+}
+
+.crop-page .cultivation-step h5 {
+
+    color: #103c25;
+
+    font-size: 17px;
+}
+
+.crop-page .cultivation-step p {
+
+    margin-bottom: 0;
+
+    color: #66746a;
+}

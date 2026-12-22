@@ -1,0 +1,165 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Order Placed | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/product_checkout.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="product-checkout-page">
+
+    <div class="checkout-success">
+
+        <div class="checkout-success-icon">
+
+            <i class="bi bi-check-lg"></i>
+
+        </div>
+
+        <h2>Order Placed Successfully!</h2>
+
+        <p>
+
+            Your order has been submitted to the seller.
+
+        </p>
+
+        <p>
+
+            Checkout Reference: #{{ checkout.pk }}
+
+        </p>
+
+        <div class="checkout-success-total">
+
+            <span>Total Product Amount</span>
+
+            <h2>
+
+                ₹{{ checkout.total_amount|floatformat:2 }}
+
+            </h2>
+
+        </div>
+
+        <div class="checkout-notice">
+
+            Collection Method:
+
+            <strong>
+
+                {{ checkout.get_fulfillment_method_display }}
+
+            </strong>
+
+            {% if checkout.delivery_address %}
+
+            <p class="mt-2 mb-0">
+
+                {{ checkout.delivery_address|linebreaksbr }}
+
+            </p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    {% for order in orders %}
+
+    <div class="checkout-card">
+
+        <div class="checkout-header">
+
+            <div>
+
+                <h4>{{ order.order_number }}</h4>
+
+                <p>{{ order.seller_business_name }}</p>
+
+            </div>
+
+            <span class="checkout-status">
+
+                {{ order.get_status_display }}
+
+            </span>
+
+        </div>
+
+        {% for item in order.items.all %}
+
+        <div class="checkout-product">
+
+            <div>
+
+                <strong>
+
+                    {{ item.product_name }}
+
+                </strong>
+
+                <p>
+
+                    {{ item.package_size }}
+
+                    | Quantity: {{ item.quantity }}
+
+                </p>
+
+            </div>
+
+            <strong>
+
+                ₹{{ item.line_total|floatformat:2 }}
+
+            </strong>
+
+        </div>
+
+        {% endfor %}
+
+        <div class="checkout-total mt-3">
+
+            <span>Order Amount</span>
+
+            <strong>
+
+                ₹{{ order.total_amount|floatformat:2 }}
+
+            </strong>
+
+        </div>
+
+    </div>
+
+    {% endfor %}
+
+    <div class="text-center mt-4">
+
+        <a href="{% url 'marketplace:product_catalogue' %}" class="btn btn-success">
+
+            Continue Shopping
+
+        </a>
+        <a href="{% url 'marketplace:my_product_orders' %}" class="btn btn-outline-success">
+
+            <i class="bi bi-bag-check"></i>
+
+            View My Orders
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

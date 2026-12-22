@@ -1,0 +1,423 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Order {{ order.order_number }} | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/marketplace.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="market-page">
+
+    <div class="market-header">
+
+        <div>
+
+            <h1>
+
+                <i class="bi bi-bag-check"></i>
+
+                Order {{ order.order_number }}
+
+            </h1>
+
+            <p>View crop order details and collection status.</p>
+
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a href="{% url 'marketplace:my_orders' %}" data-partial-link="true" class="market-btn market-outline">
+
+                <i class="bi bi-arrow-left"></i>
+
+                Back to Orders
+
+            </a>
+
+            <a href="{% url 'marketplace:crop_order_summary_download' order.pk %}" data-full-navigation="true" download
+                class="market-btn market-primary">
+
+                <i class="bi bi-file-earmark-pdf"></i>
+
+                Download PDF
+
+            </a>
+
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-xl-8">
+
+            <!-- Order Information -->
+
+            <div class="market-card mb-4">
+
+                <div class="request-card-header">
+
+                    <h2>
+
+                        <i class="bi bi-flower1"></i>
+
+                        {{ order.crop_name }}
+
+                    </h2>
+
+                    <span class="market-status {{ order.status }}">
+
+                        {{ order.get_status_display }}
+
+                    </span>
+
+                </div>
+
+                <div class="market-info-row">
+
+                    <span>Order Number</span>
+
+                    <strong>{{ order.order_number }}</strong>
+
+                </div>
+
+                <div class="market-info-row">
+
+                    <span>Quantity</span>
+
+                    <strong>{{ order.quantity_kg }} kg</strong>
+
+                </div>
+
+                <div class="market-info-row">
+
+                    <span>Price per kg</span>
+
+                    <strong>
+
+                        &#8377;{{ order.price_per_kg|floatformat:2 }}
+
+                    </strong>
+
+                </div>
+
+                <div class="market-info-row">
+
+                    <span>Order Date</span>
+
+                    <strong>
+
+                        {{ order.created_at|date:"d M Y, h:i A" }}
+
+                    </strong>
+
+                </div>
+
+                <div class="request-amount">
+
+                    <small>Total Order Amount</small>
+
+                    <h2>
+
+                        &#8377;{{ order.total_amount|floatformat:2 }}
+
+                    </h2>
+
+                </div>
+
+                <p class="market-muted mb-0">
+
+                    Payment and collection are arranged offline.
+
+                </p>
+
+            </div>
+
+
+            <!-- Buyer and Farmer Information -->
+
+            <div class="market-card mb-4">
+
+                <h2>
+
+                    <i class="bi bi-people"></i>
+
+                    Order Participants
+
+                </h2>
+
+                <div class="market-info-row">
+
+                    <span>Farmer</span>
+
+                    <strong>
+
+                        {{ order.farmer.get_full_name|default:order.farmer.username }}
+
+                    </strong>
+
+                </div>
+
+                <div class="market-info-row">
+
+                    <span>Buyer</span>
+
+                    <strong>
+
+                        {{ order.buyer.get_full_name|default:order.buyer.username }}
+
+                    </strong>
+
+                </div>
+
+                <div class="market-info-row">
+
+                    <span>Listing Location</span>
+
+                    <strong>
+
+                        {{ order.purchase_request.listing.village }},
+
+                        {{ order.purchase_request.listing.district }},
+
+                        {{ order.purchase_request.listing.state }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+
+            {% if order.purchase_request.message %}
+
+            <div class="market-card mb-4">
+
+                <h2>
+
+                    <i class="bi bi-chat-text"></i>
+
+                    Purchase Request Message
+
+                </h2>
+
+                <p class="mb-0">
+
+                    {{ order.purchase_request.message|linebreaksbr }}
+
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+
+        <div class="col-xl-4">
+
+            <!-- Order Tracking Timeline -->
+
+            <div class="market-card mb-4">
+
+                <h2 class="mb-4">
+
+                    <i class="bi bi-clock-history"></i>
+
+                    Order Tracking
+
+                </h2>
+
+                <div class="crop-order-timeline">
+
+                    {% for step in timeline %}
+
+                    <div class="crop-order-step {{ step.state }}">
+
+                        <div class="crop-order-step-icon">
+
+                            <i class="bi {{ step.icon }}"></i>
+
+                        </div>
+
+                        <div>
+
+                            <strong>{{ step.title }}</strong>
+
+                            {% if step.date %}
+
+                            <p>
+
+                                {{ step.date|date:"d M Y, h:i A" }}
+
+                            </p>
+
+                            {% elif step.state == "pending" %}
+
+                            <p>Pending</p>
+
+                            {% else %}
+
+                            <p>Date not recorded</p>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div class="small text-muted">
+
+                    Last updated:
+
+                    {{ order.updated_at|date:"d M Y, h:i A" }}
+
+                </div>
+
+            </div>
+
+
+            <!-- Order Actions -->
+
+            <div class="market-card">
+
+                <h2 class="mb-3">
+
+                    <i class="bi bi-gear"></i>
+
+                    Order Actions
+
+                </h2>
+
+                {% if is_farmer and order.is_confirmed %}
+
+                <form method="post" class="order-ready-form mb-3"
+                    action="{% url 'marketplace:mark_order_ready' order.pk %}">
+
+                    {% csrf_token %}
+                    <input type="hidden" name="return_to" value="{{ request.get_full_path }}">
+
+                    <button type="submit" class="market-btn market-primary market-full">
+
+                        <i class="bi bi-box-seam"></i>
+
+                        Mark Ready for Collection
+
+                    </button>
+
+                </form>
+
+                {% endif %}
+
+
+                {% if is_buyer and order.is_ready %}
+
+                <form method="post" class="order-complete-form mb-3"
+                    action="{% url 'marketplace:complete_order' order.pk %}">
+
+                    {% csrf_token %}
+                    <input type="hidden" name="return_to" value="{{ request.get_full_path }}">
+
+                    <button type="submit" class="market-btn market-primary market-full">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        Confirm Collection
+
+                    </button>
+
+                </form>
+
+                {% endif %}
+
+
+                {% if order.can_cancel %}
+
+                <form method="post" class="order-cancel-form" action="{% url 'marketplace:cancel_order' order.pk %}">
+
+                    {% csrf_token %}
+                    <input type="hidden" name="return_to" value="{{ request.get_full_path }}">
+
+                    <button type="submit" class="market-btn market-danger market-full">
+
+                        <i class="bi bi-x-circle"></i>
+
+                        Cancel Order
+
+                    </button>
+
+                </form>
+
+                {% elif order.status == "completed" %}
+
+                <p class="text-success mb-0">
+
+                    <i class="bi bi-check-circle-fill"></i>
+
+                    This order has been completed.
+
+                </p>
+
+                {% elif order.status == "cancelled" %}
+
+                <p class="text-danger mb-0">
+
+                    This order has been cancelled.
+
+                </p>
+
+                {% elif is_farmer and order.is_ready %}
+
+                <p class="text-muted mb-0">
+
+                    Waiting for the buyer to confirm collection.
+
+                </p>
+
+                {% endif %}
+                {% if is_buyer and order.status == "completed" %}
+
+                {% if order.review %}
+
+                <div class="alert alert-success mt-3 mb-0">
+
+                    <i class="bi bi-patch-check"></i>
+
+                    Review submitted.
+
+                </div>
+
+                {% else %}
+
+                <a href="{% url 'marketplace:write_crop_review' order.pk %}"
+                    class="market-btn market-primary market-full mt-3" data-partial-link="true">
+
+                    <i class="bi bi-star"></i>
+
+                    Write a Review
+
+                </a>
+
+                {% endif %}
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

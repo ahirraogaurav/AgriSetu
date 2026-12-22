@@ -1,0 +1,554 @@
+{% extends "administration/base.html" %}
+
+{% block content %}
+
+<div class="admin-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="admin-list-header">
+
+        <div>
+
+            <h2>
+
+                <i class="bi bi-receipt"></i>
+
+                Order Details
+
+            </h2>
+
+            <p>{{ order.order_number }}</p>
+
+        </div>
+
+        <a href="{% url 'administration:orders' order_type %}"
+           class="admin-market-reset">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Orders
+
+        </a>
+
+    </div>
+
+
+    <!-- ORDER SUMMARY -->
+
+    <div class="admin-order-summary">
+
+        <div class="admin-card">
+
+            <i class="bi bi-receipt admin-market-icon"></i>
+
+            <p>Order Number</p>
+
+            <h3>{{ order.order_number }}</h3>
+
+        </div>
+
+        <div class="admin-card">
+
+            <i class="bi bi-currency-rupee admin-market-icon"></i>
+
+            <p>Total Order Amount</p>
+
+            <h3>
+
+                ₹{{ order.total_amount|floatformat:2 }}
+
+            </h3>
+
+        </div>
+
+        <div class="admin-card">
+
+            <i class="bi bi-check-circle admin-market-icon"></i>
+
+            <p>Current Status</p>
+
+            <span class="admin-order-status {{ order.status }}">
+
+                {{ order.get_status_display }}
+
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- CUSTOMER AND SUPPLIER -->
+
+    <div class="admin-order-parties">
+
+        <div class="admin-card">
+
+            <h3>
+
+                <i class="bi bi-person"></i>
+
+                Customer Information
+
+            </h3>
+
+            <div class="admin-info-row">
+
+                <span>Username</span>
+
+                <strong>{{ customer.username }}</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Full Name</span>
+
+                <strong>
+
+                    {{ customer.get_full_name|default:customer.username }}
+
+                </strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Role</span>
+
+                <strong>{{ customer.get_role_display }}</strong>
+
+            </div>
+
+            <a href="{% url 'administration:user_detail' customer.pk %}"
+               class="admin-market-detail-btn">
+
+                <i class="bi bi-eye"></i>
+
+                View Customer
+
+            </a>
+
+        </div>
+
+
+        <div class="admin-card">
+
+            <h3>
+
+                <i class="bi bi-shop"></i>
+
+                {% if is_crop %}
+
+                Farmer Information
+
+                {% else %}
+
+                Seller Information
+
+                {% endif %}
+
+            </h3>
+
+            <div class="admin-info-row">
+
+                <span>Username</span>
+
+                <strong>{{ supplier.username }}</strong>
+
+            </div>
+
+            {% if not is_crop %}
+
+            <div class="admin-info-row">
+
+                <span>Business Name</span>
+
+                <strong>{{ order.seller_business_name }}</strong>
+
+            </div>
+
+            {% endif %}
+
+            <div class="admin-info-row">
+
+                <span>Full Name</span>
+
+                <strong>
+
+                    {{ supplier.get_full_name|default:supplier.username }}
+
+                </strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Role</span>
+
+                <strong>{{ supplier.get_role_display }}</strong>
+
+            </div>
+
+            <a href="{% url 'administration:user_detail' supplier.pk %}"
+               class="admin-market-detail-btn">
+
+                <i class="bi bi-eye"></i>
+
+                View Supplier
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ORDER ITEMS -->
+
+    <div class="admin-card admin-market-list">
+
+        <h3>
+
+            <i class="bi bi-box-seam"></i>
+
+            Order Items
+
+        </h3>
+
+        <div class="admin-market-table-wrapper">
+
+            <table class="admin-market-table">
+
+                {% if is_crop %}
+
+                <thead>
+
+                    <tr>
+
+                        <th>Crop</th>
+
+                        <th>Quantity</th>
+
+                        <th>Price per kg</th>
+
+                        <th>Total Amount</th>
+
+                        <th>Listing</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+
+                        <td>{{ order.crop_name }}</td>
+
+                        <td>{{ order.quantity_kg }} kg</td>
+
+                        <td>₹{{ order.price_per_kg|floatformat:2 }}</td>
+
+                        <td>
+
+                            <strong>
+
+                                ₹{{ order.total_amount|floatformat:2 }}
+
+                            </strong>
+
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'administration:marketplace_listing_detail' 'crop' order.purchase_request.listing_id %}"
+                               class="admin-market-detail-btn">
+
+                                View Listing
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                </tbody>
+
+                {% else %}
+
+                <thead>
+
+                    <tr>
+
+                        <th>Product</th>
+
+                        <th>SKU</th>
+
+                        <th>Package Size</th>
+
+                        <th>Quantity</th>
+
+                        <th>Unit Price</th>
+
+                        <th>Subtotal</th>
+
+                        <th>Listing</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in page_obj %}
+
+                    <tr>
+
+                        <td>{{ item.product_name }}</td>
+
+                        <td>{{ item.sku }}</td>
+
+                        <td>{{ item.package_size }}</td>
+
+                        <td>{{ item.quantity }}</td>
+
+                        <td>₹{{ item.price_per_unit|floatformat:2 }}</td>
+
+                        <td>
+
+                            <strong>
+
+                                ₹{{ item.line_total|floatformat:2 }}
+
+                            </strong>
+
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'administration:marketplace_listing_detail' 'product' item.product_id %}"
+                               class="admin-market-detail-btn">
+
+                                View Listing
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="7" class="admin-market-empty">
+
+                            No order items available.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+                {% endif %}
+
+            </table>
+
+        </div>
+
+
+        <!-- PAGINATION -->
+
+        {% if not is_crop %}
+
+        {% if page_obj.has_other_pages %}
+
+        <div class="admin-pagination">
+
+            {% if page_obj.has_previous %}
+
+            <a data-partial-link="true" href="?page={{ page_obj.previous_page_number }}">
+
+                Previous
+
+            </a>
+
+            {% endif %}
+
+            <span>
+
+                Page {{ page_obj.number }}
+                of {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+            <a data-partial-link="true" href="?page={{ page_obj.next_page_number }}">
+
+                Next
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+        {% endif %}
+
+
+        <div class="admin-order-total">
+
+            <span>Total Order Amount</span>
+
+            <strong>
+
+                ₹{{ order.total_amount|floatformat:2 }}
+
+            </strong>
+
+        </div>
+
+    </div>
+
+
+    <!-- ORDER HISTORY -->
+
+    <div class="admin-card admin-market-list">
+
+        <h3>
+
+            <i class="bi bi-clock-history"></i>
+
+            Order Information
+
+        </h3>
+
+        <div class="admin-info-row">
+
+            <span>Created At</span>
+
+            <strong>
+
+                {{ order.created_at|date:"d M Y, h:i A" }}
+
+            </strong>
+
+        </div>
+
+        <div class="admin-info-row">
+
+            <span>Last Updated</span>
+
+            <strong>
+
+                {{ order.updated_at|date:"d M Y, h:i A" }}
+
+            </strong>
+
+        </div>
+
+        {% if is_crop %}
+
+        <div class="admin-info-row">
+
+            <span>Purchase Request</span>
+
+            <strong>#{{ order.purchase_request_id }}</strong>
+
+        </div>
+
+        {% if order.ready_at %}
+
+        <div class="admin-info-row">
+
+            <span>Ready for Collection</span>
+
+            <strong>
+
+                {{ order.ready_at|date:"d M Y, h:i A" }}
+
+            </strong>
+
+        </div>
+
+        {% endif %}
+
+        {% if order.completed_at %}
+
+        <div class="admin-info-row">
+
+            <span>Completed At</span>
+
+            <strong>
+
+                {{ order.completed_at|date:"d M Y, h:i A" }}
+
+            </strong>
+
+        </div>
+
+        {% endif %}
+
+        {% if order.cancelled_at %}
+
+        <div class="admin-info-row">
+
+            <span>Cancelled At</span>
+
+            <strong>
+
+                {{ order.cancelled_at|date:"d M Y, h:i A" }}
+
+            </strong>
+
+        </div>
+
+        {% endif %}
+
+        {% else %}
+
+        <div class="admin-info-row">
+
+            <span>Checkout ID</span>
+
+            <strong>#{{ order.checkout_id }}</strong>
+
+        </div>
+
+        {% endif %}
+
+        <div class="admin-info-row">
+
+            <span>Current Status</span>
+
+            <span class="admin-order-status {{ order.status }}">
+
+                {{ order.get_status_display }}
+
+            </span>
+
+        </div>
+
+    </div>
+
+    <div class="admin-order-notice">
+
+        <i class="bi bi-info-circle"></i>
+
+        Order records are read-only in the administration portal.
+
+        Order amounts do not represent verified payment receipts.
+
+    </div>
+
+</div>
+
+{% endblock %}

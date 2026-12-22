@@ -1,0 +1,447 @@
+{% extends "intelligence/nutrient_base.html" %}
+
+{% block nutrient_content %}
+
+<div class="quality-header">
+
+    <div>
+
+        <span class="quality-eyebrow">
+            AgriSetu AI Tools
+        </span>
+
+        <h1>
+            <i class="bi bi-flower1"></i>
+            Nutrient Deficiency Detection
+        </h1>
+
+        <p>
+            Explore experimental maize nutrient symptom
+            classification using MobileNetV2.
+        </p>
+
+    </div>
+
+    <div class="quality-actions">
+
+        <a href="{% url 'intelligence:nutrient_upload' %}" class="quality-btn quality-btn-primary">
+
+            <i class="bi bi-camera"></i>
+            Upload Leaf Image
+
+        </a>
+
+        <a href="{% url 'intelligence:nutrient_history' %}" class="quality-btn quality-btn-outline">
+
+            <i class="bi bi-clock-history"></i>
+            Scan History
+
+        </a>
+
+    </div>
+
+</div>
+
+
+<div class="quality-stats">
+
+    <div class="quality-stat">
+
+        <i class="bi bi-flower1"></i>
+
+        <h2>Maize</h2>
+
+        <p>Supported Crop</p>
+
+    </div>
+
+    <div class="quality-stat">
+
+        <i class="bi bi-layers"></i>
+
+        <h2>5</h2>
+
+        <p>Classification Classes</p>
+
+    </div>
+
+    <div class="quality-stat">
+
+        <i class="bi bi-images"></i>
+
+        <h2>{{ total_samples }}</h2>
+
+        <p>Test Samples</p>
+
+    </div>
+
+    <div class="quality-stat">
+
+        <i class="bi bi-clipboard-data"></i>
+
+        <h2>
+            {{ performance.test_accuracy_percent|floatformat:2 }}%
+        </h2>
+
+        <p>Test Accuracy</p>
+
+    </div>
+
+</div>
+
+
+<div class="quality-notice nutrient-warning">
+
+    <i class="bi bi-exclamation-triangle"></i>
+
+    <div>
+
+        <strong>Experimental Classification</strong>
+
+        <p>
+            Upload a maize leaf image or explore existing test samples.
+            Predictions are experimental and cannot confirm nutrient
+            deficiencies or reliably reject unsupported images.
+        </p>
+
+    </div>
+
+</div>
+
+
+<div class="quality-layout">
+
+    <section class="quality-card">
+
+        <h2>AI Model Demonstration</h2>
+
+        <form method="GET">
+
+            <div class="quality-field">
+
+                <label for="sampleSelect">
+
+                    Select an Independent Test Sample
+
+                </label>
+
+                <select name="sample" id="sampleSelect" class="form-select" required>
+
+                    <option value="">
+                        Select an image
+                    </option>
+
+                    {% for sample in samples %}
+
+                    <option value="{{ sample.sample_id }}" {% if sample.is_selected %}selected{% endif %}>
+
+                        {{ sample.sample_id }} - {{ sample.actual_label }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <button type="submit" class="quality-btn quality-btn-primary quality-full">
+
+                <i class="bi bi-stars"></i>
+
+                View Model Result
+
+            </button>
+
+        </form>
+
+
+        {% if selected_sample %}
+
+        <div class="nutrient-image-preview">
+
+            <img src="{% url 'intelligence:nutrient_sample_image' selected_sample.sample_id %}"
+                alt="Maize leaf demonstration sample">
+
+            <div class="quality-detail">
+
+                <span>Dataset Label</span>
+
+                <strong>
+                    {{ selected_sample.actual_label }}
+                </strong>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="quality-empty">
+
+            <i class="bi bi-image"></i>
+
+            <h3>Select a Test Sample</h3>
+
+            <p>
+                View a maize leaf image and its saved model result.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <section class="quality-card">
+
+        <h2>Experimental Model Result</h2>
+
+        {% if selected_sample %}
+
+        {% if selected_sample.result.accepted %}
+
+        <span class="quality-badge">
+
+            Experimental Prediction
+
+        </span>
+
+        {% else %}
+
+        <span class="quality-badge semi">
+
+            Uncertain
+
+        </span>
+
+        {% endif %}
+
+        <h2 class="nutrient-prediction">
+
+            {{ selected_sample.result.prediction_name }}
+
+        </h2>
+
+        <div class="quality-detail">
+
+            <span>Model Confidence</span>
+
+            <strong>
+
+                {{ selected_sample.result.confidence_percent }}%
+
+            </strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Highest Scoring Class</span>
+
+            <strong>
+                {{ selected_sample.raw_prediction_label }}
+            </strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Actual Dataset Label</span>
+
+            <strong>
+                {{ selected_sample.actual_label }}
+            </strong>
+
+        </div>
+
+        <div class="quality-detail">
+
+            <span>Result Comparison</span>
+
+            {% if not selected_sample.result.accepted %}
+
+            <strong>Uncertain</strong>
+
+            {% elif selected_sample.correct %}
+
+            <strong>Correct</strong>
+
+            {% else %}
+
+            <strong>Incorrect</strong>
+
+            {% endif %}
+
+        </div>
+
+        <h3 class="nutrient-subheading">
+            Top Three Model Predictions
+        </h3>
+
+        {% for prediction in selected_sample.result.top_predictions %}
+
+        <div class="quality-detail">
+
+            <span>{{ prediction.display_name }}</span>
+
+            <strong>
+                {{ prediction.confidence_percent }}%
+            </strong>
+
+        </div>
+
+        {% endfor %}
+
+        {% else %}
+
+        <div class="quality-empty">
+
+            <i class="bi bi-bar-chart"></i>
+
+            <h3>No Sample Selected</h3>
+
+            <p>
+                Choose a test image to view model predictions.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+
+<section class="quality-card">
+
+    <h2>Supported Nutrient Classes</h2>
+
+    <div class="nutrient-class-grid">
+
+        {% for key, name in nutrient_classes %}
+
+        <div class="nutrient-class-item">
+
+            <i class="bi bi-flower1"></i>
+
+            <h3>{{ name }}</h3>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<section class="quality-card">
+
+    <h2>Model Evaluation</h2>
+
+    <div class="quality-detail">
+
+        <span>Model Architecture</span>
+
+        <strong>Frozen MobileNetV2</strong>
+
+    </div>
+
+    <div class="quality-detail">
+
+        <span>Test Accuracy</span>
+
+        <strong>
+            {{ performance.test_accuracy_percent }}%
+        </strong>
+
+    </div>
+
+    <div class="quality-detail">
+
+        <span>Macro F1-score</span>
+
+        <strong>
+            {{ performance.test_macro_f1 }}
+        </strong>
+
+    </div>
+
+    <div class="quality-detail">
+
+        <span>Accepted Prediction Accuracy</span>
+
+        <strong>
+            {{ performance.accepted_test_accuracy_percent }}%
+        </strong>
+
+    </div>
+
+    <div class="quality-detail">
+
+        <span>Test Coverage</span>
+
+        <strong>
+            {{ performance.test_coverage_percent }}%
+        </strong>
+
+    </div>
+
+</section>
+
+
+<section class="quality-card">
+
+    <h2>Unsupported Image Testing</h2>
+
+    <div class="quality-detail">
+
+        <span>Maize Disease Images Accepted</span>
+
+        <strong>
+            {{ external_testing.maize_disease_acceptance_percent }}%
+        </strong>
+
+    </div>
+
+    <div class="quality-detail">
+
+        <span>Other Crop Leaf Images Accepted</span>
+
+        <strong>
+            {{ external_testing.other_crop_leaf_acceptance_percent }}%
+        </strong>
+
+    </div>
+
+    <div class="quality-detail">
+
+        <span>Non-leaf Images Accepted</span>
+
+        <strong>
+            {{ external_testing.non_leaf_acceptance_percent }}%
+        </strong>
+
+    </div>
+
+</section>
+
+
+<div class="quality-notice">
+
+    <i class="bi bi-info-circle"></i>
+
+    <div>
+
+        <strong>Model Limitations</strong>
+
+        <p>{{ config.warning }}</p>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,155 @@
+.customer-order-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.customer-order-stats i {
+    color: #28794c;
+    font-size: 26px;
+}
+
+.customer-order-stats p {
+    color: #6b7280;
+    margin: 12px 0 8px;
+}
+
+.customer-order-stats h2 {
+    color: #28794c;
+    font-weight: 700;
+    margin: 0;
+}
+
+.order-tracking {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 15px 0;
+}
+
+.tracking-step {
+    position: relative;
+    text-align: center;
+    color: #9ca3af;
+}
+
+.tracking-icon {
+    position: relative;
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background: #edf0ed;
+    color: #9ca3af;
+    display: grid;
+    place-items: center;
+    font-size: 25px;
+    margin: 0 auto 15px;
+    z-index: 2;
+}
+
+.tracking-step:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 27px;
+    left: 50%;
+    width: 100%;
+    height: 4px;
+    background: #e6ebe7;
+    z-index: 1;
+}
+
+.tracking-completed .tracking-icon,
+.tracking-current .tracking-icon {
+    background: #28794c;
+    color: #ffffff;
+}
+
+.tracking-completed,
+.tracking-current {
+    color: #28794c;
+}
+
+.tracking-completed:not(:last-child)::after {
+    background: #28794c;
+}
+
+.tracking-current .tracking-icon {
+    box-shadow: 0 0 0 6px #dff1e5;
+}
+
+.tracking-step strong {
+    font-size: 13px;
+}
+
+.ordered-product-info {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    min-width: 0;
+}
+
+.ordered-product-image,
+.ordered-product-placeholder {
+    width: 80px;
+    height: 80px;
+    border-radius: 10px;
+    background: #edf5ef;
+    flex-shrink: 0;
+    object-fit: contain;
+}
+
+.ordered-product-placeholder {
+    display: grid;
+    place-items: center;
+    font-size: 26px;
+    color: #28794c;
+}
+
+.cancelled-order-notice {
+    background: #fce7e7;
+    color: #b42323;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+@media (max-width: 992px) {
+
+    .customer-order-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+}
+
+@media (max-width: 576px) {
+
+    .order-tracking {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .tracking-step {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        text-align: left;
+    }
+
+    .tracking-icon {
+        flex-shrink: 0;
+        margin: 0;
+    }
+
+    .tracking-step:not(:last-child)::after {
+        width: 4px;
+        height: 80px;
+        top: 27px;
+        left: 25px;
+    }
+
+    .ordered-product-image,
+    .ordered-product-placeholder {
+        width: 55px;
+        height: 55px;
+    }
+
+}

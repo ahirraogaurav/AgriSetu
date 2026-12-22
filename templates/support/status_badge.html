@@ -1,0 +1,25 @@
+{% if ticket.status == "open" %}
+
+<span class="badge bg-warning text-dark">
+    Open
+</span>
+
+{% elif ticket.status == "in_progress" %}
+
+<span class="badge bg-info text-dark">
+    In Progress
+</span>
+
+{% elif ticket.status == "resolved" %}
+
+<span class="badge bg-success">
+    Resolved
+</span>
+
+{% else %}
+
+<span class="badge bg-secondary">
+    Closed
+</span>
+
+{% endif %}

@@ -1,0 +1,422 @@
+{% extends "administration/base.html" %}
+
+{% block title %}
+User Details | AgriSetu Admin
+{% endblock %}
+
+{% block content %}
+
+<div class="admin-page">
+
+    <div class="admin-list-header">
+
+        <div>
+
+            <h1>
+
+                <i class="bi bi-person-circle"></i>
+
+                User Details
+
+            </h1>
+
+        </div>
+
+        <a href="{% url 'administration:users' %}" class="btn btn-outline-success">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Users
+
+        </a>
+
+    </div>
+
+
+    <div class="admin-overview-grid">
+
+        <!-- ACCOUNT INFORMATION -->
+
+        <div class="admin-card">
+
+            <h2 class="admin-section-title">
+
+                Account Information
+
+            </h2>
+
+            <div class="admin-info-row">
+
+                <span>Username</span>
+
+                <strong>{{ selected_user.username }}</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Full Name</span>
+
+                <strong>
+
+                    {{ selected_user.get_full_name|default:"Not provided" }}
+
+                </strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Email</span>
+
+                <strong>{{ selected_user.email }}</strong>
+
+            </div>
+            <div class="admin-info-row">
+
+                <span>Email Verification</span>
+
+                {% if selected_user.is_email_verified %}
+
+                <span class="admin-status-badge active">
+
+                    <i class="bi bi-patch-check"></i>
+
+                    Verified
+
+                </span>
+
+                {% else %}
+
+                <span class="admin-status-badge inactive">
+
+                    <i class="bi bi-exclamation-circle"></i>
+
+                    Not Verified
+
+                </span>
+
+                {% endif %}
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Role</span>
+
+                <strong>{{ selected_user.get_role_display }}</strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Account Status</span>
+
+                {% if selected_user.is_active %}
+
+                <span class="admin-status-badge active">
+
+                    Active
+
+                </span>
+
+                {% else %}
+
+                <span class="admin-status-badge inactive">
+
+                    Inactive
+
+                </span>
+
+                {% endif %}
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Joined</span>
+
+                <strong>
+
+                    {{ selected_user.date_joined|date:"d M Y" }}
+
+                </strong>
+
+            </div>
+
+            <div class="admin-info-row">
+
+                <span>Last Login</span>
+
+                <strong>
+
+                    {{ selected_user.last_login|date:"d M Y, h:i A"|default:"Never" }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <!-- ACCOUNT MANAGEMENT -->
+
+        <div class="admin-card">
+
+            <h2 class="admin-section-title">
+
+                Account Management
+
+            </h2>
+
+            {% if can_manage %}
+
+            <form method="POST" action="{% url 'administration:change_user_status' selected_user.pk %}"
+                onsubmit="return confirm('Change the status of this account?');">
+
+                {% csrf_token %}
+
+                {% if selected_user.is_active %}
+
+                <input type="hidden" name="action" value="deactivate">
+
+                <div class="alert alert-warning">
+
+                    Deactivation prevents the user from
+                    signing in. Review any ongoing orders
+                    before deactivating this account.
+
+                </div>
+
+                {% else %}
+
+                <input type="hidden" name="action" value="activate">
+
+                <div class="alert alert-info">
+
+                    Reactivation restores account access.
+
+                </div>
+
+                {% endif %}
+
+
+                <label for="statusReason" class="form-label">
+
+                    Reason for Status Change
+
+                </label>
+
+                <textarea name="reason" id="statusReason" class="form-control" rows="4" maxlength="300" required
+                    placeholder="Enter the reason for this action"></textarea>
+
+
+                {% if selected_user.is_active %}
+
+                <button type="submit" class="btn btn-outline-danger mt-3">
+
+                    <i class="bi bi-person-x"></i>
+
+                    Deactivate Account
+
+                </button>
+
+                {% else %}
+
+                <button type="submit" class="admin-primary-btn border-0 mt-3">
+
+                    <i class="bi bi-person-check"></i>
+
+                    Activate Account
+
+                </button>
+
+                {% endif %}
+
+            </form>
+
+            {% else %}
+
+            <div class="alert alert-info">
+
+                This is a protected administrative account.
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+    <!-- ACCOUNT RECOVERY -->
+
+    <div class="admin-card mt-4">
+
+        <h2 class="admin-section-title">
+
+            <i class="bi bi-shield-lock"></i>
+
+            Account Recovery
+
+        </h2>
+
+        {% if can_manage and selected_user.is_active and selected_user.is_email_verified %}
+
+        <p class="text-secondary">
+
+            Help this user recover their username or reset their password.
+
+        </p>
+
+        <div class="admin-recovery-email">
+
+            <i class="bi bi-envelope"></i>
+
+            <div>
+
+                <small>Registered Email Address</small>
+
+                <strong>{{ selected_user.email }}</strong>
+
+            </div>
+
+        </div>
+
+        <form method="POST" action="{% url 'administration:send_account_recovery' selected_user.pk %}">
+
+            {% csrf_token %}
+
+            <label for="recoveryReason" class="form-label">
+
+                Reason for Account Recovery
+
+            </label>
+
+            <textarea name="reason" id="recoveryReason" class="form-control" rows="3" maxlength="300" required
+                placeholder="Enter the reason for this recovery request"></textarea>
+
+            <div class="admin-recovery-actions">
+
+                <button type="submit" name="action" value="username" class="btn btn-outline-success">
+
+                    <i class="bi bi-person-check"></i>
+
+                    Send Username Reminder
+
+                </button>
+
+                {% if selected_user.has_usable_password %}
+
+                <button type="submit" name="action" value="password" class="admin-primary-btn border-0">
+
+                    <i class="bi bi-key"></i>
+
+                    Send Password Reset Link
+
+                </button>
+
+                {% endif %}
+
+            </div>
+
+        </form>
+
+        <div class="admin-recovery-notice">
+
+            <i class="bi bi-shield-check"></i>
+
+            <span>
+
+                Recovery emails are sent to the user's registered email.
+                All administrator recovery requests are recorded in Activity Logs.
+
+            </span>
+
+        </div>
+
+        {% else %}
+
+        <div class="alert alert-info mb-0">
+
+            Account recovery is unavailable for this account.
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- ACCOUNT ACTIVITY HISTORY -->
+
+    <div class="admin-card mt-4">
+
+        <h2 class="admin-section-title">
+
+            <i class="bi bi-clock-history"></i>
+
+            Account Administration History
+
+        </h2>
+
+        <div class="table-responsive">
+
+            <table class="table admin-user-table align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Action</th>
+
+                        <th>Administrator</th>
+
+                        <th>Reason</th>
+
+                        <th>Date</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for log in audit_logs %}
+
+                    <tr>
+
+                        <td>{{ log.get_action_display }}</td>
+
+                        <td>{{ log.actor_username }}</td>
+
+                        <td>{{ log.reason }}</td>
+
+                        <td>{{ log.created_at|date:"d M Y, h:i A" }}</td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="4" class="text-center text-secondary py-4">
+
+                            No account administration activity recorded.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

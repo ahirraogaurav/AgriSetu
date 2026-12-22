@@ -1,0 +1,378 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+My Community Groups | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/community.css' %}">
+
+<link rel="stylesheet" href="{% static 'css/community_groups.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="community-groups-page">
+
+    <div class="groups-header">
+
+        <div>
+
+            <h1>
+                <i class="bi bi-people"></i>
+                My Community Groups
+            </h1>
+
+            <p>Connect and discuss privately with your group members.</p>
+
+        </div>
+
+        <div class="groups-actions">
+
+            <a href="{% url 'community:home' %}" class="groups-btn groups-outline">
+
+                <i class="bi bi-arrow-left"></i>
+                Community
+
+            </a>
+
+            {% url 'community:create_group' as create_group_url %}
+
+            {% if create_group_url %}
+
+            <a href="{{ create_group_url }}" class="groups-btn groups-primary">
+
+                <i class="bi bi-plus-circle"></i>
+                Create Group
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+
+    <div class="groups-stats">
+
+        <div class="groups-card">
+
+            <i class="bi bi-people groups-stat-icon"></i>
+
+            <p>My Groups</p>
+
+            <h2>{{ total_groups }}</h2>
+
+        </div>
+
+        <div class="groups-card">
+
+            <i class="bi bi-check-circle groups-stat-icon"></i>
+
+            <p>Active Groups</p>
+
+            <h2>{{ active_groups }}</h2>
+
+        </div>
+
+        <div class="groups-card">
+
+            <i class="bi bi-envelope groups-stat-icon"></i>
+
+            <p>Invitations</p>
+
+            <h2>{{ total_invitations }}</h2>
+
+        </div>
+
+    </div>
+
+
+    <!-- MY GROUPS -->
+
+    <h2 class="groups-section-title">
+
+        My Groups
+
+    </h2>
+
+    <div class="groups-grid">
+
+        {% for group in groups %}
+
+        <div class="groups-card">
+
+            <div class="groups-card-header">
+
+                <div class="groups-avatar">
+
+                    <i class="bi bi-people-fill"></i>
+
+                </div>
+
+                {% if group.is_ready %}
+
+                <span class="groups-badge groups-active">
+                    Active
+                </span>
+
+                {% else %}
+
+                <span class="groups-badge groups-pending">
+                    Pending
+                </span>
+
+                {% endif %}
+
+            </div>
+
+            <h3>{{ group.name }}</h3>
+
+            <span class="groups-private">
+
+                <i class="bi bi-lock"></i>
+
+                Private Group
+
+            </span>
+
+            {% if group.is_owner %}
+
+            <span class="groups-owner">
+
+                Group Creator
+
+            </span>
+
+            {% endif %}
+
+            <p class="groups-description">
+
+                {{ group.description|default:"No description provided."|truncatechars:150 }}
+
+            </p>
+
+            <div class="groups-member-count">
+
+                <span>
+
+                    <i class="bi bi-people"></i>
+
+                    {{ group.member_count }} Members
+
+                </span>
+
+                <span>
+
+                    <i class="bi bi-flower1"></i>
+
+                    {{ group.farmer_count }} Farmers
+
+                </span>
+
+            </div>
+
+            {% if not group.is_ready %}
+
+            <div class="groups-progress">
+
+                <p>
+
+                    {{ group.farmer_count }} of
+                    {{ minimum_farmers }} required farmers
+
+                </p>
+
+                <div class="progress" role="progressbar" aria-label="Farmer membership"
+                    aria-valuenow="{{ group.progress }}" aria-valuemin="0" aria-valuemax="100">
+
+                    <div class="progress-bar bg-success" style="width: {{ group.progress }}%">
+
+                    </div>
+
+                </div>
+
+                <small>
+
+                    Waiting for {{ group.farmers_needed }}
+                    more farmer{{ group.farmers_needed|pluralize }}.
+
+                </small>
+
+            </div>
+
+            {% endif %}
+
+            {% url 'community:group_detail' group.pk as group_url %}
+            {% if group.is_owner %}
+
+            <a href="{% url 'community:invite_group_members' group.pk %}" class="groups-btn groups-outline groups-full">
+
+                <i class="bi bi-person-plus"></i>
+
+                Invite Members
+
+            </a>
+
+            {% endif %}
+            {% if group_url %}
+
+            <a href="{{ group_url }}" class="groups-btn groups-primary groups-full">
+
+                Open Group
+
+                <i class="bi bi-arrow-right"></i>
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% empty %}
+
+        <div class="groups-card groups-empty">
+
+            <i class="bi bi-people"></i>
+
+            <h3>No Groups Yet</h3>
+
+            <p>You have not joined any private community groups.</p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- GROUP INVITATIONS -->
+
+    <h2 class="groups-section-title">
+
+        <i class="bi bi-envelope"></i>
+
+        Group Invitations
+
+    </h2>
+
+    <div class="groups-grid">
+
+        {% for invitation in invitations %}
+
+        <div class="groups-card">
+
+            <div class="groups-card-header">
+
+                <div class="groups-avatar">
+
+                    <i class="bi bi-people-fill"></i>
+
+                </div>
+
+                <span class="groups-badge groups-pending">
+
+                    Pending
+
+                </span>
+
+            </div>
+
+            <h3>
+
+                {{ invitation.group.name }}
+
+            </h3>
+
+            <p class="groups-invitation-sender">
+
+                Group Creator:
+
+                {% if invitation.group.created_by.is_visible and invitation.group.created_by.user.is_active %}
+
+                <strong>
+
+                    {{ invitation.group.created_by.display_name }}
+
+                </strong>
+
+                {% else %}
+
+                <strong>Group Creator</strong>
+
+                {% endif %}
+
+            </p>
+
+            <span class="groups-private">
+
+                <i class="bi bi-lock"></i>
+
+                Private Group
+
+            </span>
+
+            <p class="groups-description">
+
+                Accept this invitation to become a group member.
+
+            </p>
+
+            <div class="groups-invitation-date">
+
+                <i class="bi bi-calendar"></i>
+
+                {{ invitation.updated_at|date:"d M Y, h:i A" }}
+
+            </div>
+
+            <form method="POST" action="{% url 'community:group_invitation_action' invitation.pk %}"
+                class="groups-invitation-actions">
+
+                {% csrf_token %}
+
+                <button type="submit" name="action" value="accept" class="groups-btn groups-primary">
+
+                    <i class="bi bi-check-circle"></i>
+
+                    Accept
+
+                </button>
+
+                <button type="submit" name="action" value="decline" class="groups-btn groups-decline">
+
+                    <i class="bi bi-x-circle"></i>
+
+                    Decline
+
+                </button>
+
+            </form>
+
+        </div>
+
+        {% empty %}
+
+        <div class="groups-card groups-empty">
+
+            <i class="bi bi-envelope"></i>
+
+            <h3>No Pending Invitations</h3>
+
+            <p>New group invitations will appear here.</p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

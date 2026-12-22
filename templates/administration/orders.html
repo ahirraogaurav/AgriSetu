@@ -1,0 +1,344 @@
+{% extends "administration/base.html" %}
+
+{% block content %}
+
+<div class="admin-page">
+
+    <div class="admin-list-header">
+
+        <div>
+
+            <h2>
+
+                <i class="bi bi-bag-check"></i>
+
+                {{ page_title }}
+
+            </h2>
+
+            <p>Monitor marketplace orders and their current status.</p>
+
+        </div>
+
+        <div class="admin-market-tabs">
+
+            <a href="{% url 'administration:orders' 'crop' %}"
+                class="admin-market-tab {% if is_crop %}active{% endif %}">
+
+                <i class="bi bi-flower1"></i>
+
+                Crop Orders
+
+            </a>
+
+            <a href="{% url 'administration:orders' 'product' %}"
+                class="admin-market-tab {% if not is_crop %}active{% endif %}">
+
+                <i class="bi bi-bag"></i>
+
+                Product Orders
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- ORDER STATISTICS -->
+
+    <div class="admin-order-stats">
+
+        <div class="admin-card">
+
+            <i class="bi bi-bag admin-market-icon"></i>
+
+            <p>Total Orders</p>
+
+            <h2>{{ total_orders }}</h2>
+
+        </div>
+
+        <div class="admin-card">
+
+            <i class="bi bi-hourglass-split admin-market-icon"></i>
+
+            <p>In Progress</p>
+
+            <h2>{{ ongoing_orders }}</h2>
+
+        </div>
+
+        <div class="admin-card">
+
+            <i class="bi bi-check-circle admin-market-icon"></i>
+
+            <p>Completed</p>
+
+            <h2>{{ completed_orders }}</h2>
+
+        </div>
+
+        <div class="admin-card">
+
+            <i class="bi bi-x-circle admin-market-icon suspended"></i>
+
+            <p>Cancelled</p>
+
+            <h2>{{ cancelled_orders }}</h2>
+
+        </div>
+
+    </div>
+
+
+    <!-- SEARCH FILTERS -->
+
+    <div class="admin-card">
+
+        <h3>Search Orders</h3>
+
+        <form data-partial-form="true" method="GET" class="admin-order-filters">
+
+            <div>
+
+                <label for="order-search">Search</label>
+
+                <input type="search" id="order-search" name="q" value="{{ query }}" maxlength="100"
+                    placeholder="Order number, product or username">
+
+            </div>
+
+            <div>
+
+                <label for="order-status">Order Status</label>
+
+                <select name="status" id="order-status">
+
+                    <option value="">All Statuses</option>
+
+                    {% for option in status_options %}
+
+                    <option value="{{ option.value }}" {% if option.selected %}selected{% endif %}>
+
+                        {{ option.label }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="admin-market-filter-actions">
+
+                <button type="submit" class="admin-primary-btn">
+
+                    <i class="bi bi-search"></i>
+
+                    Search
+
+                </button>
+
+                <a href="{% url 'administration:orders' order_type %}" class="admin-market-reset">
+
+                    Reset
+
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- ORDERS TABLE -->
+
+    <div class="admin-card admin-market-list">
+
+        <div class="admin-market-table-heading">
+
+            <h3>{{ page_title }}</h3>
+
+            <span>{{ filtered_count }} results</span>
+
+        </div>
+
+        <div class="admin-market-table-wrapper">
+
+            <table class="admin-market-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Order Number</th>
+
+                        {% if is_crop %}
+
+                        <th>Crop</th>
+
+                        {% else %}
+
+                        <th>Products</th>
+
+                        {% endif %}
+
+                        <th>Customer</th>
+
+                        {% if is_crop %}
+
+                        <th>Farmer</th>
+
+                        {% else %}
+
+                        <th>Seller</th>
+
+                        {% endif %}
+
+                        <th>Order Amount</th>
+
+                        <th>Status</th>
+
+                        <th>Order Date</th>
+
+                        <th>Actions</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for order in order_rows %}
+
+                    <tr>
+
+                        <td>
+
+                            <strong>{{ order.order_number }}</strong>
+
+                        </td>
+
+                        <td>{{ order.name }}</td>
+
+                        <td>{{ order.customer.username }}</td>
+
+                        <td>{{ order.supplier.username }}</td>
+
+                        <td>
+
+                            <strong>
+
+                                ₹{{ order.total_amount|floatformat:2 }}
+
+                            </strong>
+
+                        </td>
+
+                        <td>
+
+                            <span class="admin-order-status {{ order.status_value }}">
+
+                                {{ order.status }}
+
+                            </span>
+
+                        </td>
+
+                        <td>
+
+                            {{ order.created_at|date:"d M Y" }}
+
+                            <small>
+
+                                {{ order.created_at|time:"h:i A" }}
+
+                            </small>
+
+                        </td>
+
+                        <td>
+
+                            <a href="{% url 'administration:order_detail' order_type order.id %}"
+                                class="admin-market-detail-btn">
+
+                                <i class="bi bi-eye"></i>
+
+                                View
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% empty %}
+
+                    <tr>
+
+                        <td colspan="8" class="admin-market-empty">
+
+                            <i class="bi bi-bag-x"></i>
+
+                            <h3>No Orders Found</h3>
+
+                            <p>No orders match your search.</p>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        <!-- PAGINATION -->
+
+        {% if page_obj.has_other_pages %}
+
+        <div class="admin-pagination">
+
+            {% if page_obj.has_previous %}
+
+            <a data-partial-link="true" href="?{{ filter_query }}&amp;page={{ page_obj.previous_page_number }}">
+
+                Previous
+
+            </a>
+
+            {% endif %}
+
+            <span>
+
+                Page {{ page_obj.number }}
+                of {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+            <a data-partial-link="true" href="?{{ filter_query }}&amp;page={{ page_obj.next_page_number }}">
+
+                Next
+
+            </a>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

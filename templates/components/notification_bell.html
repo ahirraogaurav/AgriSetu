@@ -1,0 +1,29 @@
+{% load static %}
+
+<a href="{% url 'accounts:notification_center' %}"
+   class="topbar-notification-bell"
+   aria-label="Notifications"
+   title="Notifications">
+
+    <i class="bi bi-bell"></i>
+
+    <span id="platformNotificationBadge"
+          class="topbar-notification-badge"
+          data-count-url="{% url 'accounts:notification_unread_count' %}"
+          aria-live="polite"
+          {% if not platform_unread_count %}hidden{% endif %}>
+
+        {% if platform_unread_count > 99 %}
+
+        99+
+
+        {% else %}
+
+        {{ platform_unread_count }}
+
+        {% endif %}
+
+    </span>
+
+</a>
+

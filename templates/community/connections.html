@@ -1,0 +1,258 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+My Connections | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/community.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="community-page">
+
+    <div class="community-header">
+
+        <div>
+
+            <h2>My Connections</h2>
+
+            <p>
+
+                Manage your agricultural network.
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'community:members' %}"
+           class="community-primary">
+
+            <i class="bi bi-person-plus"></i>
+
+            Discover Members
+
+        </a>
+
+    </div>
+
+    <div class="connection-stats">
+
+        <div class="community-card community-padding">
+
+            <i class="bi bi-people"></i>
+
+            <p>Total Connections</p>
+
+            <h2>{{ total_connections }}</h2>
+
+        </div>
+
+        <div class="community-card community-padding">
+
+            <i class="bi bi-person-down"></i>
+
+            <p>Received Requests</p>
+
+            <h2>{{ received_count }}</h2>
+
+        </div>
+
+        <div class="community-card community-padding">
+
+            <i class="bi bi-send"></i>
+
+            <p>Sent Requests</p>
+
+            <h2>{{ sent_count }}</h2>
+
+        </div>
+
+    </div>
+
+    <div class="connection-tabs">
+
+        <a href="?tab=connected"
+           class="connection-tab {% if connected_active %}active{% endif %}">
+
+            <i class="bi bi-people"></i>
+
+            Connections
+
+            ({{ total_connections }})
+
+        </a>
+
+        <a href="?tab=received"
+           class="connection-tab {% if received_active %}active{% endif %}">
+
+            Received Requests
+
+            ({{ received_count }})
+
+        </a>
+
+        <a href="?tab=sent"
+           class="connection-tab {% if sent_active %}active{% endif %}">
+
+            Sent Requests
+
+            ({{ sent_count }})
+
+        </a>
+
+    </div>
+
+    <div class="community-member-grid">
+
+        {% for connection in connection_rows %}
+
+        <div class="community-card community-member-card">
+
+            <div class="member-role-icon">
+
+                <i class="bi bi-person"></i>
+
+            </div>
+
+            <h4>
+
+                {{ connection.display_name }}
+
+            </h4>
+
+            {% if connection.role %}
+
+            <span class="community-role">
+
+                {{ connection.role }}
+
+            </span>
+
+            {% endif %}
+
+            <div class="connection-status connection-{{ connection.status }}">
+
+                {{ connection.status_label }}
+
+            </div>
+
+            <p class="community-note">
+
+                Updated:
+
+                {{ connection.updated_at|date:"d M Y" }}
+
+            </p>
+
+            <div class="connection-card-actions">
+
+                {% if connection.profile_id %}
+
+                <a href="{% url 'community:member_detail' connection.profile_id %}"
+                   class="btn btn-outline-success">
+
+                    <i class="bi bi-person"></i>
+
+                    View Profile
+
+                </a>
+
+                {% endif %}
+
+                {% for action in connection.actions %}
+
+                <form method="POST"
+                      action="{% url 'community:connection_action' connection.id %}">
+
+                    {% csrf_token %}
+
+                    <input type="hidden"
+                           name="action"
+                           value="{{ action.value }}">
+
+                    <button type="submit"
+                            class="btn {{ action.css }}">
+
+                        {{ action.label }}
+
+                    </button>
+
+                </form>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="community-card community-member-empty">
+
+            <i class="bi bi-people"></i>
+
+            <h4>No records found</h4>
+
+            <p>
+
+                Your connections and requests
+                will appear here.
+
+            </p>
+
+            <a href="{% url 'community:members' %}"
+               class="community-primary">
+
+                Discover Members
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="community-pagination">
+
+        {% if page_obj.has_previous %}
+
+        <a data-partial-link="true" href="?tab={{ selected_tab }}&page={{ page_obj.previous_page_number }}"
+           class="btn btn-outline-success">
+
+            Previous
+
+        </a>
+
+        {% endif %}
+
+        <span>
+
+            Page {{ page_obj.number }}
+
+            of {{ page_obj.paginator.num_pages }}
+
+        </span>
+
+        {% if page_obj.has_next %}
+
+        <a data-partial-link="true" href="?tab={{ selected_tab }}&page={{ page_obj.next_page_number }}"
+           class="btn btn-outline-success">
+
+            Next
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

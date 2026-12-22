@@ -1,0 +1,309 @@
+{% extends "intelligence/quality_base.html" %}
+
+{% block quality_content %}
+
+<div class="quality-header">
+
+    <div>
+
+        <h1>Quality Scan History</h1>
+
+        <p>Review your previous crop freshness assessments.</p>
+
+    </div>
+
+    <a href="{% url 'intelligence:crop_quality' %}"
+       class="quality-btn quality-btn-primary">
+
+        <i class="bi bi-plus-circle"></i>
+        New Scan
+
+    </a>
+
+</div>
+
+
+<div class="quality-stats quality-stats-three">
+
+    <div class="quality-stat">
+
+        <i class="bi bi-clock-history"></i>
+
+        <h2>{{ total_scans }}</h2>
+
+        <p>Total Scans</p>
+
+    </div>
+
+    <div class="quality-stat">
+
+        <i class="bi bi-check-circle"></i>
+
+        <h2>{{ accepted_scans }}</h2>
+
+        <p>Accepted Predictions</p>
+
+    </div>
+
+    <div class="quality-stat">
+
+        <i class="bi bi-question-circle"></i>
+
+        <h2>{{ uncertain_scans }}</h2>
+
+        <p>Uncertain Predictions</p>
+
+    </div>
+
+</div>
+
+
+<section class="quality-card">
+
+    <form data-partial-form="true" method="GET" class="quality-filters">
+
+        <div class="quality-field">
+
+            <label for="filterCrop">Produce</label>
+
+            <select name="crop"
+                    id="filterCrop"
+                    class="form-select">
+
+                <option value="">All Produce</option>
+
+                {% for value, name in produce_choices %}
+
+                    <option value="{{ value }}"
+                        {% if selected_crop == value %}
+                            selected
+                        {% endif %}>
+
+                        {{ name }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+        </div>
+
+
+        <div class="quality-field">
+
+            <label for="filterStatus">Status</label>
+
+            <select name="status"
+                    id="filterStatus"
+                    class="form-select">
+
+                <option value="">All Statuses</option>
+
+                <option value="Accepted"
+                    {% if selected_status == "Accepted" %}
+                        selected
+                    {% endif %}>
+
+                    Accepted
+
+                </option>
+
+                <option value="Uncertain"
+                    {% if selected_status == "Uncertain" %}
+                        selected
+                    {% endif %}>
+
+                    Uncertain
+
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <button type="submit"
+                class="quality-btn quality-btn-primary">
+
+            <i class="bi bi-funnel"></i>
+            Filter
+
+        </button>
+
+        <a href="{% url 'intelligence:crop_quality_history' %}"
+           class="quality-btn quality-btn-outline">
+
+            Reset
+
+        </a>
+
+    </form>
+
+</section>
+
+
+<section class="quality-card">
+
+    <div class="quality-table-wrapper">
+
+        <table class="quality-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Produce</th>
+                    <th>Freshness</th>
+                    <th>Confidence</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for scan in scans %}
+
+                <tr>
+
+                    <td>
+
+                        {{ scan.result_data.selected_crop_name }}
+
+                    </td>
+
+                    <td>
+
+                        {% if scan.status == "Accepted" %}
+
+                            <span class="quality-badge {{ scan.freshness }}">
+
+                                {{ scan.result_data.freshness_name }}
+
+                            </span>
+
+                        {% else %}
+
+                            Not classified
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+                        {{ scan.confidence_percent|floatformat:2 }}%
+                    </td>
+
+                    <td>{{ scan.status }}</td>
+
+                    <td>
+                        {{ scan.created_at|date:"d M Y" }}
+                    </td>
+
+                    <td>
+
+                        <div class="quality-table-actions">
+
+                            <a href="{% url 'intelligence:crop_quality_result' scan.pk %}"
+                               class="quality-icon-btn"
+                               aria-label="View scan">
+
+                                <i class="bi bi-eye"></i>
+
+                            </a>
+
+                            <form method="POST"
+                                  action="{% url 'intelligence:delete_quality_scan' scan.pk %}"
+                                  class="quality-delete-form">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="quality-icon-btn quality-delete"
+                                        aria-label="Delete scan">
+
+                                    <i class="bi bi-trash"></i>
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="6">
+
+                        <div class="quality-empty">
+
+                            <i class="bi bi-images"></i>
+
+                            <h3>No scans found</h3>
+
+                            <p>Start a new produce freshness scan or change your filters.</p>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    {% if page_obj.paginator.num_pages > 1 %}
+
+        <div class="quality-pagination">
+
+            {% if page_obj.has_previous %}
+
+                <a data-partial-link="true" class="quality-btn quality-btn-outline"
+                   href="?page={{ page_obj.previous_page_number }}&crop={{ selected_crop|urlencode }}&status={{ selected_status|urlencode }}">
+
+                    Previous
+
+                </a>
+
+            {% endif %}
+
+            <span>
+
+                Page {{ page_obj.number }}
+                of {{ page_obj.paginator.num_pages }}
+
+            </span>
+
+            {% if page_obj.has_next %}
+
+                <a data-partial-link="true" class="quality-btn quality-btn-outline"
+                   href="?page={{ page_obj.next_page_number }}&crop={{ selected_crop|urlencode }}&status={{ selected_status|urlencode }}">
+
+                    Next
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

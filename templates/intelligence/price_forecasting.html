@@ -1,0 +1,228 @@
+{% extends "layouts/farmer_base.html" %}
+{% load static %}
+
+{% block title %}Crop Price Forecasting | AgriSetu{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/price.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="price-page">
+
+    <div class="price-banner">
+
+        <div>
+
+            <h1>
+                <i class="bi bi-graph-up-arrow"></i>
+                Crop Price Forecasting
+            </h1>
+
+            <p>
+                Explore historical mandi prices and estimate
+                possible price ranges.
+            </p>
+
+        </div>
+
+        <a href="{% url 'intelligence:price_history' %}"
+           class="price-btn-light">
+
+            <i class="bi bi-clock-history"></i>
+            My History
+
+        </a>
+
+    </div>
+
+    <div class="price-layout">
+
+        <section class="price-card">
+
+            <h3>Forecast details</h3>
+
+            <p class="price-muted">
+                Select your crop and market details.
+            </p>
+
+            {% if form %}
+
+            <form method="post"
+                  id="priceForecastForm"
+                  data-choices-url="{% url 'intelligence:price_choices' %}">
+
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+
+                <div class="price-error">
+                    {{ form.non_field_errors }}
+                </div>
+
+                {% endif %}
+
+                <div class="price-grid">
+
+                    <div class="price-field">
+
+                        <label>State</label>
+
+                        <div class="price-static-field">
+                            Maharashtra
+                        </div>
+
+                    </div>
+
+                    {% for field in form %}
+
+                    <div class="price-field">
+
+                        <label for="{{ field.id_for_label }}">
+                            {{ field.label }}
+                        </label>
+
+                        {{ field }}
+
+                        {% if field.help_text %}
+
+                        <small class="price-muted">
+                            {{ field.help_text }}
+                        </small>
+
+                        {% endif %}
+
+                        {% if field.errors %}
+
+                        <div class="price-field-error">
+                            {{ field.errors }}
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <p id="priceDropdownStatus"
+                   class="price-muted"
+                   role="status"
+                   aria-live="polite">
+                </p>
+
+                <button type="submit"
+                        id="priceSubmitButton"
+                        class="price-btn-primary">
+
+                    <i class="bi bi-graph-up"></i>
+                    Generate Forecast
+
+                </button>
+
+            </form>
+
+            {% else %}
+
+            <div class="price-error">
+                Price forecasting is currently unavailable.
+                Please try again later.
+            </div>
+
+            {% endif %}
+
+        </section>
+
+        <aside>
+
+            <section class="price-card">
+
+                <h3>
+                    <i class="bi bi-database"></i>
+                    Historical Data
+                </h3>
+
+                <div class="price-info-row">
+                    <span>Coverage</span>
+                    <strong>Maharashtra</strong>
+                </div>
+
+                <div class="price-info-row">
+                    <span>Price records</span>
+                    <strong>
+                        {{ config.screened_records|default:"Unavailable" }}
+                    </strong>
+                </div>
+
+                <div class="price-info-row">
+                    <span>Supported crops</span>
+                    <strong>
+                        {{ config.supported_crops|length }}
+                    </strong>
+                </div>
+
+                <div class="price-info-row">
+                    <span>Data from</span>
+                    <strong>{{ config.historical_start_date }}</strong>
+                </div>
+
+                <div class="price-info-row">
+                    <span>Data until</span>
+                    <strong>{{ config.historical_end_date }}</strong>
+                </div>
+
+                <div class="price-info-row">
+                    <span>Forecast periods</span>
+                    <strong>1, 7, 15, 30 days</strong>
+                </div>
+
+            </section>
+
+            <section class="price-card price-warning">
+
+                <h3>
+                    <i class="bi bi-info-circle"></i>
+                    Important Information
+                </h3>
+
+                <p>
+                    This research prototype uses historical
+                    price changes to estimate a price range.
+                </p>
+
+                <p>
+                    Current prices must be entered manually.
+                    Live mandi prices are not connected.
+                </p>
+
+                {% if not config.price_unit_verified %}
+
+                <p>
+                    The historical dataset's price measurement
+                    unit is not yet verified.
+                </p>
+
+                {% endif %}
+
+                <p>
+                    Estimated ranges are not guaranteed
+                    future prices.
+                </p>
+
+            </section>
+
+        </aside>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+{{ block.super }}
+
+{% endblock %}

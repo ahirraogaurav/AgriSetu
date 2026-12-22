@@ -1,0 +1,178 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+{{ page_title }} | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/community.css' %}">
+
+<link rel="stylesheet"
+      href="{% static 'css/community_feed.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="community-page">
+
+    <div class="community-header">
+
+        <div>
+
+            <h2>{{ page_title }}</h2>
+
+            <p>
+
+                Share information with the agricultural community.
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'community:feed' %}"
+           class="btn btn-outline-success">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Feed
+
+        </a>
+
+    </div>
+
+    <div class="community-post-form-container">
+
+        <div class="community-card community-padding">
+
+            <form method="POST"
+                  enctype="multipart/form-data"
+                  id="communityPostForm">
+
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                <div class="mb-4">
+
+                    {{ form.category.label_tag }}
+
+                    {{ form.category }}
+
+                    {{ form.category.errors }}
+
+                </div>
+
+                <div class="mb-4">
+
+                    {{ form.content.label_tag }}
+
+                    {{ form.content }}
+
+                    <div class="feed-character-count">
+
+                        <span id="postCharacterCount">0</span>
+
+                        / 2000 characters
+
+                    </div>
+
+                    {{ form.content.errors }}
+
+                </div>
+
+                {% if post.image %}
+
+                <div class="mb-4">
+
+                    <label class="form-label">
+
+                        Current Photo
+
+                    </label>
+
+                    <img src="{% url 'community:post_image' post.pk %}"
+                         class="post-upload-preview"
+                         alt="Current post photo">
+
+                </div>
+
+                {% endif %}
+
+                <div class="mb-4">
+
+                    {{ form.image.label_tag }}
+
+                    {{ form.image }}
+
+                    {{ form.image.errors }}
+
+                    <p class="community-note">
+
+                        JPEG, PNG or WEBP. Maximum file size: 5 MB.
+
+                    </p>
+
+                    <p id="imagePreviewError"
+                       class="text-danger small"
+                       hidden>
+
+                    </p>
+
+                    <img id="postImagePreview"
+                         class="post-upload-preview"
+                         alt="Selected photo preview"
+                         hidden>
+
+                </div>
+
+                <div class="alert alert-light border">
+
+                    <i class="bi bi-shield-check text-success"></i>
+
+                    <span>
+
+                        Your published post can be viewed by other
+                        signed-in community members while your
+                        community profile is visible.
+
+                        Avoid sharing private contact information.
+
+                    </span>
+
+                </div>
+
+                <div class="feed-form-actions">
+
+                    <button type="submit"
+                            class="feed-primary"
+                            id="publishPostButton">
+
+                        <i class="bi bi-send"></i>
+
+                        {{ button_text }}
+
+                    </button>
+
+                    <a href="{% url 'community:feed' %}"
+                       class="btn btn-outline-secondary">
+
+                        Cancel
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+

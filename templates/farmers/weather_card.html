@@ -1,0 +1,153 @@
+<div class="farmer-overview-panel h-100">
+
+    <h5>
+        <i class="bi bi-cloud-sun"></i>
+        Local Weather
+    </h5>
+
+    {% if farm_profile.district and farm_profile.state %}
+
+    <div id="farmerWeather"
+         data-weather-url="{% url 'farmers:weather_current' %}">
+
+        <div class="weather-location">
+
+            <i class="bi bi-geo-alt"></i>
+
+            {{ farm_profile.district }},
+            {{ farm_profile.state }}
+
+        </div>
+
+        <div id="weatherStatus"
+             class="weather-status"
+             role="status">
+
+            <div class="spinner-border spinner-border-sm
+                        text-success me-2"></div>
+
+            Loading local weather...
+
+        </div>
+
+        <div id="weatherDetails" hidden>
+
+            <div class="weather-main">
+
+                <div>
+
+                    <div id="weatherTemperature"
+                         class="weather-temperature">
+                        --
+                    </div>
+
+                    <strong id="weatherDescription"></strong>
+
+                    <p class="text-muted mb-0">
+
+                        Feels like
+                        <span id="weatherFeelsLike">--</span>
+
+                    </p>
+
+                </div>
+
+                <i class="bi bi-cloud-sun weather-main-icon"></i>
+
+            </div>
+
+            <div class="weather-metrics">
+
+                <div class="weather-metric">
+
+                    <i class="bi bi-droplet-half"></i>
+
+                    <strong id="weatherHumidity">--</strong>
+
+                    <span>Humidity</span>
+
+                </div>
+
+                <div class="weather-metric">
+
+                    <i class="bi bi-wind"></i>
+
+                    <strong id="weatherWind">--</strong>
+
+                    <span>Wind Speed</span>
+
+                </div>
+
+                <div class="weather-metric">
+
+                    <i class="bi bi-cloud-rain"></i>
+
+                    <strong id="weatherPrecipitation">--</strong>
+
+                    <span id="weatherPrecipitationLabel">
+                        Precipitation
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="weather-source">
+
+                <span id="weatherTime"></span>
+
+                <div id="weatherLocation"></div>
+
+                Weather:
+                <a href="https://open-meteo.com/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Open-Meteo
+                </a>
+
+                | Location data:
+                <a href="https://www.geonames.org/"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    GeoNames
+                </a>
+
+            </div>
+
+        </div>
+
+        <noscript>
+            Enable JavaScript to view local weather.
+        </noscript>
+
+    </div>
+
+    {% else %}
+
+    <div class="farmer-weather-content">
+
+        <i class="bi bi-cloud-sun farmer-weather-icon"></i>
+
+        <div>
+
+            <h4>Set your farm location</h4>
+
+            <p class="text-muted">
+                Add your state and district to view local weather.
+            </p>
+
+            <a href="{% url 'farmers:edit_profile' %}"
+               class="btn btn-outline-success">
+
+                <i class="bi bi-geo-alt"></i>
+                Update Location
+
+            </a>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+</div>

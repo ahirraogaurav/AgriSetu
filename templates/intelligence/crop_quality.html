@@ -1,0 +1,261 @@
+{% extends "intelligence/quality_base.html" %}
+
+{% block quality_content %}
+
+<div class="quality-header">
+
+    <div>
+
+        <span class="quality-eyebrow">
+            AgriSetu AI Tools
+        </span>
+
+        <h1>
+            <i class="bi bi-camera"></i>
+            Crop Quality Classification
+        </h1>
+
+        <p>
+            Assess the visual freshness of fruits and vegetables
+            using image classification.
+        </p>
+
+    </div>
+
+    <a href="{% url 'intelligence:crop_quality_history' %}"
+       class="quality-btn quality-btn-outline">
+
+        <i class="bi bi-clock-history"></i>
+        Scan History
+
+    </a>
+
+</div>
+
+
+<div class="quality-stats">
+
+    <div class="quality-stat">
+        <i class="bi bi-basket"></i>
+        <h2>{{ supported_produce_count }}</h2>
+        <p>Supported Produce</p>
+    </div>
+
+    <div class="quality-stat">
+        <i class="bi bi-layers"></i>
+        <h2>24</h2>
+        <p>Classification Classes</p>
+    </div>
+
+    <div class="quality-stat">
+        <i class="bi bi-tags"></i>
+        <h2>3</h2>
+        <p>Freshness Categories</p>
+    </div>
+
+    <div class="quality-stat">
+        <i class="bi bi-image"></i>
+        <h2>{{ total_scans }}</h2>
+        <p>Your Quality Scans</p>
+    </div>
+
+</div>
+
+
+<div class="quality-layout">
+
+    <section class="quality-card">
+
+        <h2>Check Produce Freshness</h2>
+
+        <form method="POST"
+              enctype="multipart/form-data"
+              id="qualityForm">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div class="quality-field">
+
+                <label for="selectedCrop">
+                    Select Fruit or Vegetable
+                </label>
+
+                {{ form.selected_crop }}
+
+                {{ form.selected_crop.errors }}
+
+            </div>
+
+
+            <div class="quality-upload">
+
+                <i class="bi bi-cloud-arrow-up"></i>
+
+                <h3>Upload Produce Image</h3>
+
+                <p>
+                    Choose a clear JPG, PNG or WEBP image.
+                    Maximum size: 5 MB.
+                </p>
+
+                <label for="qualityImage" class="quality-file-label">
+                    Select Image
+                </label>
+
+                {{ form.image }}
+
+                {{ form.image.errors }}
+
+                <p id="imageError"
+                   class="quality-error"
+                   role="alert"></p>
+
+            </div>
+
+
+            <div id="previewContainer"
+                 class="quality-preview"
+                 hidden>
+
+                <img id="imagePreview"
+                     alt="Selected produce preview">
+
+                <div>
+
+                    <p id="imageName"></p>
+
+                    <button type="button"
+                            id="removeImage"
+                            class="quality-btn quality-btn-outline">
+
+                        <i class="bi bi-x-circle"></i>
+                        Remove Image
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <button type="submit"
+                    id="qualitySubmit"
+                    class="quality-btn quality-btn-primary quality-full">
+
+                <i class="bi bi-stars"></i>
+                Analyze Freshness
+
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <aside class="quality-card">
+
+        <h2>Supported Produce</h2>
+
+        <div class="quality-produce-grid">
+
+            <div><span>🍌</span>Banana</div>
+
+            <div><span>🥒</span>Bitter Melon</div>
+
+            <div><span>🥒</span>Cucumber</div>
+
+            <div><span>🍆</span>Eggplant</div>
+
+            <div><span>🍊</span>Orange</div>
+
+            <div><span>🟠</span>Papaya</div>
+
+            <div><span>🍍</span>Pineapple</div>
+
+            <div><span>🍅</span>Tomato</div>
+
+        </div>
+
+        <h2>Image Guidelines</h2>
+
+        <ul class="quality-guidelines">
+
+            <li>Select the correct produce type.</li>
+
+            <li>Use natural lighting.</li>
+
+            <li>Capture visible surface details.</li>
+
+            <li>Avoid blurry or dark images.</li>
+
+            <li>Photograph one produce item at a time.</li>
+
+        </ul>
+
+    </aside>
+
+</div>
+
+
+<section class="quality-card quality-category-section">
+
+    <h2>Freshness Categories</h2>
+
+    <div class="quality-categories">
+
+        <div class="quality-category fresh">
+
+            <i class="bi bi-check-circle"></i>
+
+            <h3>Fresh</h3>
+
+            <p>Appearance consistent with the model's fresh category.</p>
+
+        </div>
+
+        <div class="quality-category semi">
+
+            <i class="bi bi-hourglass-split"></i>
+
+            <h3>Semi-fresh</h3>
+
+            <p>Visible changes associated with reduced freshness.</p>
+
+        </div>
+
+        <div class="quality-category rotten">
+
+            <i class="bi bi-exclamation-circle"></i>
+
+            <h3>Rotten</h3>
+
+            <p>Appearance consistent with visible deterioration.</p>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<div class="quality-notice">
+
+    <i class="bi bi-info-circle"></i>
+
+    <div>
+
+        <strong>Research Prototype</strong>
+
+        <p>
+            This tool assesses visual freshness only.
+            It cannot certify food safety or reliably reject every
+            unsupported image.
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,345 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Group Moderation | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/community.css' %}">
+
+<link rel="stylesheet"
+      href="{% static 'css/community_groups.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="community-groups-page">
+
+    <!-- HEADER -->
+
+    <div class="groups-header">
+
+        <div>
+
+            <h1>
+
+                <i class="bi bi-shield-check"></i>
+
+                Group Moderation
+
+            </h1>
+
+            <p>{{ group.name }}</p>
+
+        </div>
+
+        <a href="{% url 'community:manage_group' group.pk %}"
+           class="groups-btn groups-outline">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Manage Group
+
+        </a>
+
+    </div>
+
+
+    <!-- REPORT STATISTICS -->
+
+    <div class="groups-stats">
+
+        <div class="groups-card">
+
+            <i class="bi bi-hourglass-split groups-stat-icon"></i>
+
+            <p>Pending Reports</p>
+
+            <h2>{{ pending_count }}</h2>
+
+        </div>
+
+        <div class="groups-card">
+
+            <i class="bi bi-check-circle groups-stat-icon"></i>
+
+            <p>Resolved Reports</p>
+
+            <h2>{{ resolved_count }}</h2>
+
+        </div>
+
+        <div class="groups-card">
+
+            <i class="bi bi-x-circle groups-stat-icon"></i>
+
+            <p>Dismissed Reports</p>
+
+            <h2>{{ dismissed_count }}</h2>
+
+        </div>
+
+    </div>
+
+
+    <!-- FILTERS -->
+
+    <div class="report-review-filters">
+
+        <a href="?status=pending"
+           class="groups-btn {% if selected_status == 'pending' %}groups-primary{% else %}groups-outline{% endif %}">
+
+            Pending
+
+        </a>
+
+        <a href="?status=resolved"
+           class="groups-btn {% if selected_status == 'resolved' %}groups-primary{% else %}groups-outline{% endif %}">
+
+            Resolved
+
+        </a>
+
+        <a href="?status=dismissed"
+           class="groups-btn {% if selected_status == 'dismissed' %}groups-primary{% else %}groups-outline{% endif %}">
+
+            Dismissed
+
+        </a>
+
+        <a href="?status=all"
+           class="groups-btn {% if selected_status == 'all' %}groups-primary{% else %}groups-outline{% endif %}">
+
+            All Reports
+
+        </a>
+
+    </div>
+
+
+    <!-- REPORT LIST -->
+
+    {% for report in page_obj %}
+
+    <div class="groups-card report-review-card">
+
+        <div class="report-review-header">
+
+            <div>
+
+                <h3>
+
+                    {% if report.comment %}
+
+                        Reported Comment or Reply
+
+                    {% else %}
+
+                        Reported Post
+
+                    {% endif %}
+
+                </h3>
+
+                <small class="text-muted">
+
+                    Report #{{ report.pk }}
+
+                    ·
+
+                    {{ report.created_at|date:"d M Y, h:i A" }}
+
+                </small>
+
+            </div>
+
+            <span class="groups-badge {% if report.status == 'pending' %}groups-pending{% else %}groups-active{% endif %}">
+
+                {{ report.get_status_display }}
+
+            </span>
+
+        </div>
+
+        <div class="report-review-reason">
+
+            <strong>Reason:</strong>
+
+            {{ report.get_reason_display }}
+
+        </div>
+
+        {% if report.details %}
+
+        <p class="report-review-details">
+
+            {{ report.details|linebreaksbr }}
+
+        </p>
+
+        {% endif %}
+
+
+        <!-- REPORTED CONTENT -->
+
+        <div class="report-target-content">
+
+            <strong>Reported Content</strong>
+
+            {% if report.comment %}
+
+            <p>
+
+                {{ report.comment.content|truncatechars:400|linebreaksbr }}
+
+            </p>
+
+            {% else %}
+
+            <p>
+
+                {{ report.post.content|truncatechars:400|linebreaksbr }}
+
+            </p>
+
+            {% endif %}
+
+        </div>
+
+        {% if report.post.status == "published" and report.post.author.is_visible and report.post.author.user.is_active %}
+
+        <a href="{% url 'community:post_discussion' report.post.pk %}"
+           class="groups-btn groups-outline mt-3">
+
+            <i class="bi bi-eye"></i>
+
+            View Discussion
+
+        </a>
+
+        {% endif %}
+
+
+        <!-- MODERATION ACTIONS -->
+
+        {% if report.can_review %}
+
+        <form method="POST"
+              class="report-review-actions">
+
+            {% csrf_token %}
+
+            <input type="hidden"
+                   name="report_id"
+                   value="{{ report.pk }}">
+
+            <button type="submit"
+                    name="action"
+                    value="hide"
+                    class="groups-btn groups-decline"
+                    onclick="return confirm('Hide this reported content?');">
+
+                <i class="bi bi-eye-slash"></i>
+
+                Hide Content
+
+            </button>
+
+            <button type="submit"
+                    name="action"
+                    value="dismiss"
+                    class="groups-btn groups-outline">
+
+                <i class="bi bi-x-circle"></i>
+
+                Dismiss Report
+
+            </button>
+
+        </form>
+
+        {% elif report.status == "pending" %}
+
+        <div class="alert alert-warning mt-3">
+
+            Another group manager must review this report.
+
+        </div>
+
+        {% else %}
+
+        <div class="report-reviewed-info">
+
+            <i class="bi bi-check-circle"></i>
+
+            Reviewed on
+
+            {{ report.reviewed_at|date:"d M Y, h:i A" }}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+    {% empty %}
+
+    <div class="groups-card groups-empty">
+
+        <i class="bi bi-shield-check"></i>
+
+        <h3>No Reports Found</h3>
+
+        <p>Reports matching the selected status will appear here.</p>
+
+    </div>
+
+    {% endfor %}
+
+
+    <!-- PAGINATION -->
+
+    {% if page_obj.has_other_pages %}
+
+    <div class="group-pagination">
+
+        {% if page_obj.has_previous %}
+
+        <a data-partial-link="true" href="?status={{ selected_status }}&page={{ page_obj.previous_page_number }}"
+           class="groups-btn groups-outline">
+
+            Previous
+
+        </a>
+
+        {% endif %}
+
+        <span>
+
+            Page {{ page_obj.number }}
+            of {{ page_obj.paginator.num_pages }}
+
+        </span>
+
+        {% if page_obj.has_next %}
+
+        <a data-partial-link="true" href="?status={{ selected_status }}&page={{ page_obj.next_page_number }}"
+           class="groups-btn groups-outline">
+
+            Next
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

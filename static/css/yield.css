@@ -1,0 +1,338 @@
+/* AgriSetu Crop Yield Prediction */
+
+.yield-page {
+    --yield-green: #237a43;
+    --yield-dark: #103c25;
+    --yield-light: #eef6ef;
+    --yield-border: #dfe8e0;
+    --yield-muted: #68776d;
+
+    color: var(--yield-dark);
+}
+
+/* Banner */
+
+.yield-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 20px;
+    padding: 30px;
+    margin-bottom: 26px;
+    border-radius: 18px;
+
+    background: linear-gradient(
+        130deg,
+        #103c25,
+        #237a43
+    );
+
+    color: #ffffff;
+}
+
+.yield-banner h2 {
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.yield-banner p {
+    max-width: 650px;
+    opacity: 0.95;
+    margin-bottom: 18px;
+}
+
+.yield-banner-icon {
+    font-size: 65px;
+    opacity: 0.75;
+}
+
+/* Panels */
+
+.yield-panel {
+    background: #ffffff;
+    border: 1px solid var(--yield-border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 18px rgba(16, 60, 37, 0.04);
+}
+
+.yield-panel h4,
+.yield-panel h5 {
+    color: var(--yield-dark);
+    font-weight: 650;
+    margin-bottom: 15px;
+}
+
+.yield-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    border-bottom: 1px solid #e7eee7;
+    padding-bottom: 12px;
+    margin-top: 12px;
+}
+
+.yield-section-title i {
+    color: var(--yield-green);
+}
+
+/* Form fields */
+
+.yield-page .form-label {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.yield-page .form-control,
+.yield-page .form-select {
+    min-height: 44px;
+    border: 1px solid #cfded2;
+    border-radius: 9px;
+}
+
+.yield-page .form-control:focus,
+.yield-page .form-select:focus {
+    border-color: var(--yield-green);
+    box-shadow: 0 0 0 3px rgba(35, 122, 67, 0.12);
+}
+
+.yield-page .form-text {
+    font-size: 12px;
+    color: var(--yield-muted);
+    overflow-wrap: anywhere;
+}
+
+.yield-range-status {
+    background: var(--yield-light);
+    color: var(--yield-green);
+    padding: 13px;
+    font-size: 14px;
+    border-radius: 8px;
+    margin-bottom: 5px;
+}
+
+/* Buttons */
+
+.yield-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    background: var(--yield-green);
+    color: #ffffff;
+
+    padding: 12px 22px;
+
+    border: none;
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background 0.2s ease;
+}
+
+.yield-primary-btn:hover {
+    background: var(--yield-dark);
+    color: #ffffff;
+}
+
+.yield-primary-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.yield-loading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--yield-green);
+}
+
+.yield-loading[hidden] {
+    display: none !important;
+}
+
+/* Information */
+
+.yield-info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid #edf1ed;
+}
+
+.yield-info-row:last-child {
+    border-bottom: none;
+}
+
+.yield-info-row span {
+    color: var(--yield-muted);
+}
+
+.yield-info-row strong {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.yield-notice {
+    background: #fff8e6;
+    color: #765816;
+    border-left: 4px solid #e8b84d;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.yield-guidelines {
+    padding-left: 20px;
+    color: var(--yield-muted);
+}
+
+.yield-guidelines li {
+    margin-bottom: 12px;
+}
+
+/* Result */
+
+.yield-result-card {
+    background: linear-gradient(
+        145deg,
+        #ffffff,
+        #f0f8f0
+    );
+
+    border: 1px solid var(--yield-border);
+    border-radius: 18px;
+
+    padding: 30px;
+    text-align: center;
+}
+
+.yield-result-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #dcefe1;
+    color: var(--yield-green);
+
+    width: 85px;
+    height: 85px;
+    font-size: 38px;
+
+    border-radius: 50%;
+    margin: 0 auto 18px;
+}
+
+.yield-result-card h1 {
+    font-size: 46px;
+    font-weight: 750;
+    color: var(--yield-green);
+}
+
+.yield-stat {
+    background: #ffffff;
+    border: 1px solid var(--yield-border);
+    padding: 20px;
+    height: 100%;
+    border-radius: 14px;
+}
+
+.yield-stat i {
+    display: block;
+    font-size: 28px;
+    color: var(--yield-green);
+    margin-bottom: 14px;
+}
+
+.yield-stat span {
+    display: block;
+    color: var(--yield-muted);
+    font-size: 14px;
+    margin-bottom: 8px;
+}
+
+.yield-stat h4 {
+    font-size: 21px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* History */
+
+.yield-table {
+    min-width: 850px;
+    margin-bottom: 0;
+}
+
+.yield-table thead th {
+    background: var(--yield-light);
+    color: var(--yield-dark);
+    padding: 14px;
+    white-space: nowrap;
+}
+
+.yield-table td {
+    padding: 14px;
+}
+
+.yield-badge {
+    display: inline-block;
+    border-radius: 7px;
+    background: #e5f3e7;
+    color: var(--yield-green);
+    font-weight: 600;
+    padding: 7px 12px;
+}
+
+.yield-empty {
+    padding: 50px 15px;
+    text-align: center;
+}
+
+.yield-empty > i {
+    display: block;
+    color: #a0bba5;
+    font-size: 55px;
+    margin-bottom: 18px;
+}
+
+/* Responsive design */
+
+@media (max-width: 767px) {
+
+    .yield-banner {
+        padding: 22px;
+        border-radius: 14px;
+    }
+
+    .yield-banner h2 {
+        font-size: 24px;
+    }
+
+    .yield-banner-icon {
+        display: none;
+    }
+
+    .yield-panel {
+        padding: 18px;
+    }
+
+    .yield-primary-btn {
+        width: 100%;
+    }
+
+    .yield-result-card {
+        padding: 22px;
+    }
+
+    .yield-result-card h1 {
+        font-size: 36px;
+    }
+}

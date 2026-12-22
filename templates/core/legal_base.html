@@ -1,0 +1,82 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+
+{{ block.super }}
+
+<link rel="stylesheet" href="{% static 'css/legal.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<section class="legal-section">
+
+    <div class="container">
+
+        <div class="legal-container">
+
+            <h1>
+
+                {% block legal_heading %}{% endblock %}
+
+            </h1>
+
+            <p class="legal-version">
+
+                Development version
+
+            </p>
+
+            <nav class="legal-navigation" aria-label="Platform policies">
+
+                <a href="{% url 'core:privacy_policy' %}">
+
+                    Privacy Policy
+
+                </a>
+
+                <a href="{% url 'core:terms_and_conditions' %}">
+
+                    Terms and Conditions
+
+                </a>
+
+                <a href="{% url 'core:ai_disclaimer' %}">
+
+                    AI Disclaimer
+
+                </a>
+
+            </nav>
+
+            <div class="legal-content">
+
+                {% block legal_content %}{% endblock %}
+
+            </div>
+
+            <hr>
+
+            <p>
+
+                For questions, please use our
+
+                <a href="{% url 'support:contact' %}">
+
+                    Contact Us
+
+                </a>
+
+                page.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

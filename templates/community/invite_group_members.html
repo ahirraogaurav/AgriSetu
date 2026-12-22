@@ -1,0 +1,270 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Invite Group Members | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/community.css' %}">
+
+<link rel="stylesheet"
+      href="{% static 'css/community_groups.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="community-groups-page">
+
+    <div class="groups-header">
+
+        <div>
+
+            <h1>
+
+                <i class="bi bi-person-plus"></i>
+
+                Invite Members
+
+            </h1>
+
+            <p>{{ group.name }}</p>
+
+        </div>
+
+        <a href="{% url 'community:my_groups' %}"
+           class="groups-btn groups-outline">
+
+            <i class="bi bi-arrow-left"></i>
+
+            My Groups
+
+        </a>
+
+    </div>
+
+
+    <!-- FARMER REQUIREMENT -->
+
+    <div class="groups-card">
+
+        <h3>
+
+            Farmer Requirement
+
+        </h3>
+
+        <h2>
+
+            {{ farmer_count }}/{{ minimum_farmers }}
+
+        </h2>
+
+        <div class="groups-progress">
+
+            <div class="progress"
+                 role="progressbar"
+                 aria-label="Farmer membership"
+                 aria-valuenow="{{ progress_percent }}"
+                 aria-valuemin="0"
+                 aria-valuemax="100">
+
+                <div class="progress-bar bg-success"
+                     style="width: {{ progress_percent }}%">
+
+                </div>
+
+            </div>
+
+            {% if farmers_needed > 0 %}
+
+            <small>
+
+                Invite {{ farmers_needed }} more
+                farmer{{ farmers_needed|pluralize }}
+                to activate group posting.
+
+            </small>
+
+            {% else %}
+
+            <small class="text-success">
+
+                <i class="bi bi-check-circle"></i>
+
+                Minimum farmer requirement completed.
+
+            </small>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- AVAILABLE MEMBERS -->
+
+    <h2 class="groups-section-title">
+
+        Available Connections
+
+    </h2>
+
+    <div class="groups-card">
+
+        {% for member in available_members %}
+
+        <div class="groups-member-row">
+
+            <div class="groups-member-person">
+
+                {% if member.user.profile_image %}
+
+                <img src="{{ member.user.profile_image.url }}"
+                     class="groups-member-avatar"
+                     alt="Profile">
+
+                {% else %}
+
+                <div class="groups-member-avatar">
+
+                    <i class="bi bi-person"></i>
+
+                </div>
+
+                {% endif %}
+
+                <div>
+
+                    <strong>
+
+                        {{ member.display_name }}
+
+                    </strong>
+
+                    <div class="groups-member-role">
+
+                        {{ member.user.get_role_display }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <form method="POST">
+
+                {% csrf_token %}
+
+                <input type="hidden"
+                       name="profile_id"
+                       value="{{ member.pk }}">
+
+                <button type="submit"
+                        class="groups-btn groups-primary">
+
+                    <i class="bi bi-person-plus"></i>
+
+                    Invite
+
+                </button>
+
+            </form>
+
+        </div>
+
+        {% empty %}
+
+        <div class="groups-empty">
+
+            <i class="bi bi-people"></i>
+
+            <h3>No Available Connections</h3>
+
+            <p>Connect with more community members to invite them.</p>
+
+            <a href="{% url 'community:members' %}"
+               class="groups-btn groups-primary mt-3">
+
+                Discover Members
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- SENT INVITATIONS -->
+
+    <h2 class="groups-section-title">
+
+        Sent Invitations
+
+    </h2>
+
+    <div class="groups-card">
+
+        {% for invitation in sent_invitations %}
+
+        <div class="groups-member-row">
+
+            <div class="groups-member-person">
+
+                <div class="groups-member-avatar">
+
+                    <i class="bi bi-person"></i>
+
+                </div>
+
+                <div>
+
+                    <strong>
+
+                        {{ invitation.member.display_name }}
+
+                    </strong>
+
+                    <div class="groups-member-role">
+
+                        {{ invitation.member.user.get_role_display }}
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <span class="groups-badge groups-pending">
+
+                Invitation Sent
+
+            </span>
+
+        </div>
+
+        {% empty %}
+
+        <div class="groups-empty">
+
+            <i class="bi bi-envelope"></i>
+
+            <h3>No Pending Invitations</h3>
+
+            <p>Your sent invitations will appear here.</p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

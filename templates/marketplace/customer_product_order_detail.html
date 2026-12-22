@@ -1,0 +1,281 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Track {{ order.order_number }} | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/seller_product_orders.css' %}">
+
+<link rel="stylesheet" href="{% static 'css/customer_product_orders.css' %}">
+<link rel="stylesheet" href="{% static 'css/order_tracking.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="seller-orders-page">
+
+    <div class="orders-detail-header">
+
+        <div>
+
+            <h2>{{ order.order_number }}</h2>
+
+            <p>
+
+                Ordered on {{ order.created_at|date:"d M Y, h:i A" }}
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'marketplace:my_product_orders' %}" class="btn btn-outline-success">
+
+            <i class="bi bi-arrow-left"></i>
+
+            My Product Orders
+
+        </a>
+
+    </div>
+
+    <div class="seller-order-card mb-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+
+            <h4 class="mb-0">
+
+                Order Tracking
+
+            </h4>
+
+            <span class="order-badge order-{{ order.status }}">
+
+                {{ order.get_status_display }}
+
+            </span>
+
+        </div>
+
+        {% include "components/product_order_timeline.html" with timeline=progress_steps only %}
+
+        <div class="product-tracking-updated">
+
+            <i class="bi bi-clock-history"></i>
+
+            <span>
+
+                Last updated:
+
+                {{ order.updated_at|date:"d M Y, h:i A" }}
+
+            </span>
+
+        </div>
+
+    </div>
+
+    <div class="seller-order-detail-grid">
+
+        <div>
+
+            <div class="seller-order-card">
+
+                <h4>Purchased Products</h4>
+
+                {% for item in order.items.all %}
+
+                <div class="order-product-row">
+
+                    <div class="ordered-product-info">
+
+                        {% if item.product.image %}
+
+                        <img src="{{ item.product.image.url }}" class="ordered-product-image"
+                            alt="{{ item.product_name }}">
+
+                        {% else %}
+
+                        <div class="ordered-product-placeholder">
+
+                            <i class="bi bi-box-seam"></i>
+
+                        </div>
+
+                        {% endif %}
+
+                        <div>
+
+                            <h6>{{ item.product_name }}</h6>
+
+                            <p>{{ item.package_size }}</p>
+
+                            <small>
+
+                                ₹{{ item.price_per_unit|floatformat:2 }}
+
+                                × {{ item.quantity }}
+
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                    <strong>
+
+                        ₹{{ item.line_total|floatformat:2 }}
+
+                    </strong>
+                    {% if order.status == "completed" %}
+
+                    <div class="mt-2">
+
+                        {% if item.review %}
+
+                        <span class="badge text-bg-success">
+
+                            <i class="bi bi-patch-check"></i>
+
+                            Reviewed
+
+                        </span>
+
+                        {% else %}
+
+                        <a href="{% url 'marketplace:write_product_review' item.pk %}"
+                            class="btn btn-sm btn-outline-success" data-partial-link="true">
+
+                            <i class="bi bi-star"></i>
+
+                            Write Review
+
+                        </a>
+
+                        {% endif %}
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+                {% endfor %}
+
+                <div class="order-total">
+
+                    <span>Product Total</span>
+
+                    <strong>
+
+                        ₹{{ order.total_amount|floatformat:2 }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div>
+
+            <div class="seller-order-card">
+
+                <h4>
+
+                    <i class="bi bi-shop text-success"></i>
+
+                    Seller Information
+
+                </h4>
+
+                <h5>{{ order.seller_business_name }}</h5>
+
+                {% if order.seller.seller_profile %}
+
+                <p class="text-muted">
+
+                    <i class="bi bi-geo-alt"></i>
+
+                    {{ order.seller.seller_profile.village }},
+
+                    {{ order.seller.seller_profile.district }},
+
+                    {{ order.seller.seller_profile.state }}
+
+                </p>
+
+                {% endif %}
+
+            </div>
+
+            <div class="seller-order-card mt-4">
+
+                <h4>Collection Information</h4>
+
+                <p>
+
+                    {{ order.checkout.get_fulfillment_method_display }}
+
+                </p>
+
+                {% if order.checkout.delivery_address %}
+
+                <div class="order-address">
+
+                    <strong>Delivery Address</strong>
+
+                    <p class="mt-2 mb-0">
+
+                        {{ order.checkout.delivery_address|linebreaksbr }}
+
+                    </p>
+
+                </div>
+
+                <p class="text-muted small mt-3">
+
+                    Delivery availability and charges
+                    must be confirmed with the seller.
+
+                </p>
+
+                {% else %}
+
+                <p class="text-muted">
+
+                    Confirm collection arrangements with the
+                    seller before visiting the store.
+
+                </p>
+
+                {% endif %}
+
+            </div>
+
+            <div class="seller-order-card mt-4">
+
+                <h4>Payment Information</h4>
+
+                <p class="text-muted mb-0">
+
+                    Online payment is not enabled.
+
+                    The product total does not indicate
+                    that payment has been completed.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,383 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Agricultural Products | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/product_marketplace.css' %}">
+<link rel="stylesheet" href="{% static 'css/reviews.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="agri-products-page">
+
+    <div class="mb-4">
+
+        <h1>Agricultural Products</h1>
+
+        <p class="text-muted">
+
+            Browse seeds, fertilizers, farming tools and other agricultural supplies.
+
+        </p>
+
+        {% if user_district %}
+
+        <span class="agri-location-tag">
+
+            <i class="bi bi-geo-alt"></i>
+
+            {{ user_village }} · {{ user_district }} · {{ user_state }}
+
+        </span>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- PRODUCT FILTERS -->
+
+    <div class="agri-product-panel mb-4">
+
+        <form method="get" data-partial-form="true">
+
+            <div class="row g-3">
+
+                <div class="col-md-8">
+
+                    <label class="form-label">
+
+                        Search Products
+
+                    </label>
+
+                    <input type="search" name="q" value="{{ search }}" class="form-control"
+                        placeholder="Search product, brand or shop">
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label class="form-label">Category</label>
+
+                    <select name="category" class="form-select">
+
+                        {% for option in category_options %}
+
+                        <option value="{{ option.value }}" {% if option.selected %}selected{% endif %}>
+
+                            {{ option.label }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label class="form-label">State</label>
+
+                    <select name="state" id="productStateFilter" class="form-select">
+
+                        {% for option in state_options %}
+
+                        <option value="{{ option.value }}" {% if option.selected %}selected{% endif %}>
+
+                            {{ option.label }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label class="form-label">District</label>
+
+                    <select name="district" class="form-select">
+
+                        {% for option in district_options %}
+
+                        <option value="{{ option.value }}" {% if option.selected %}selected{% endif %}>
+
+                            {{ option.label }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label class="form-label">Sort By</label>
+
+                    <select name="sort" class="form-select">
+
+                        {% for option in sort_options %}
+
+                        <option value="{{ option.value }}" {% if option.selected %}selected{% endif %}>
+
+                            {{ option.label }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="col-12 d-flex gap-2">
+
+                    <button type="submit" class="btn agri-primary">
+
+                        <i class="bi bi-search"></i>
+
+                        Apply Filters
+
+                    </button>
+
+                    <a href="{% url 'marketplace:product_catalogue' %}" class="btn btn-outline-success">
+
+                        Reset
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <p class="text-muted">
+
+        {{ total_products }} products available
+
+    </p>
+
+
+    <!-- PRODUCT CARDS -->
+
+    <div class="row g-4">
+
+        {% for product in page_obj %}
+
+        <div class="col-sm-6 col-xl-4">
+
+            <div class="agri-product-card d-flex flex-column">
+
+                {% if product.image %}
+
+                <img src="{{ product.image.url }}" class="agri-product-image" loading="lazy"
+                    alt="{{ product.product_name }}">
+
+
+                {% else %}
+
+                <div class="agri-product-placeholder">
+
+                    <i class="bi bi-box-seam"></i>
+
+                </div>
+
+                {% endif %}
+
+                <div class="p-4 d-flex flex-column flex-grow-1">
+
+                    <div class="mb-2">
+
+                        {% if product.location_rank == 3 %}
+
+                        <span class="agri-location-tag">
+
+                            <i class="bi bi-geo-alt"></i>
+
+                            Same Village / City
+
+                        </span>
+
+                        {% elif product.location_rank == 2 %}
+
+                        <span class="agri-location-tag">
+
+                            <i class="bi bi-geo-alt"></i>
+
+                            Same District
+
+                        </span>
+
+                        {% elif product.location_rank == 1 %}
+
+                        <span class="agri-location-tag">
+
+                            <i class="bi bi-geo-alt"></i>
+
+                            Same State
+
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <h4>{{ product.product_name }}</h4>
+                    {% include "components/marketplace_card_rating.html" with rated_item=product only %}
+
+                    <p class="text-muted">
+
+                        {{ product.get_category_display }}
+
+                    </p>
+
+                    <p>
+
+                        {{ product.package_size }}
+
+                    </p>
+
+                    <div class="agri-product-price">
+
+                        ₹{{ product.price_per_unit|floatformat:2 }}
+
+                    </div>
+
+                    <small class="text-muted mb-3">
+
+                        Per package
+
+                    </small>
+
+                    <p>
+
+                        <i class="bi bi-shop"></i>
+
+                        {{ product.seller.seller_profile.business_name }}
+
+                    </p>
+
+                    <p>
+
+                        <i class="bi bi-geo-alt"></i>
+
+                        {{ product.seller.seller_profile.village }},
+
+                        {{ product.seller.seller_profile.district }}
+
+                    </p>
+
+                    <p>
+
+                        <i class="bi bi-box-seam"></i>
+
+                        {{ product.stock_quantity }} packages available
+
+                    </p>
+
+                    <a href="{% url 'marketplace:product_detail' product.pk %}" class="btn agri-primary w-100 mt-auto">
+
+                        View Product
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% empty %}
+
+        <div class="col-12">
+
+            <div class="agri-product-panel text-center py-5">
+
+                <i class="bi bi-box-seam text-success fs-1"></i>
+
+                <h3 class="mt-3">
+
+                    No Products Found
+
+                </h3>
+
+                <p class="text-muted">
+
+                    Try another category or location.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- PAGINATION -->
+
+    <div class="d-flex justify-content-center
+                align-items-center gap-3 mt-4">
+
+        {% if page_obj.has_previous %}
+
+        <a data-partial-link="true" href="?page={{ page_obj.previous_page_number }}&{{ filter_query }}"
+            class="btn btn-outline-success">
+
+            Previous
+
+        </a>
+
+        {% endif %}
+
+        <span>
+
+            Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+
+        </span>
+
+        {% if page_obj.has_next %}
+
+        <a data-partial-link="true" href="?page={{ page_obj.next_page_number }}&{{ filter_query }}"
+            class="btn btn-outline-success">
+
+            Next
+
+        </a>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+
+{% block extra_js %}
+
+{% if layout_template != "layouts/farmer_base.html" and layout_template != "layouts/buyer_base.html" %}
+
+<script src="{% static 'js/marketplace.js' %}" defer></script>
+
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,738 @@
+/* HOME PAGE */
+
+.home-hero {
+
+    background: #f4f7f0;
+    padding: 80px 0 65px;
+    color: #123d29;
+
+}
+
+.hero-grid {
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 55px;
+
+}
+
+.hero-content h1 {
+
+    font-size: clamp(36px, 4.2vw, 62px);
+    font-weight: 750;
+    line-height: 1.15;
+    color: #123d29;
+    letter-spacing: -1.6px;
+    margin-bottom: 24px;
+
+}
+
+.hero-content h1 span {
+
+    color: #267647;
+
+}
+
+.hero-content p {
+
+    font-size: 18px;
+    line-height: 1.8;
+    color: #657269;
+    max-width: 600px;
+
+}
+
+.hero-buttons,
+.about-actions {
+
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 28px;
+
+}
+
+.hero-btn,
+.hero-outline-btn,
+.marketplace-button,
+.role-button {
+
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 24px;
+    text-decoration: none;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: background 0.2s ease;
+
+}
+
+.hero-btn {
+
+    background: #267647;
+    border: 1px solid #267647;
+    color: #ffffff;
+
+}
+
+.hero-btn:hover,
+.role-button:hover {
+
+    background: #195d36;
+    color: #ffffff;
+
+}
+
+.hero-outline-btn {
+
+    background: transparent;
+    color: #267647;
+    border: 1px solid #267647;
+
+}
+
+.hero-outline-btn:hover {
+
+    background: #e4f1e7;
+    color: #123d29;
+
+}
+
+.hero-benefits {
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 28px;
+    font-size: 13px;
+    color: #657269;
+
+}
+
+.hero-benefits i {
+
+    color: #267647;
+    margin-right: 4px;
+
+}
+
+.hero-image-wrapper {
+
+    border-radius: 26px;
+    overflow: hidden;
+
+}
+
+.hero-image {
+
+    width: 100%;
+    aspect-ratio: 5 / 4;
+    object-fit: cover;
+    display: block;
+
+}
+
+
+/* QUICK NAVIGATION */
+
+.home-quick-navigation {
+
+    background: #f4f7f0;
+    padding-bottom: 65px;
+
+}
+
+.quick-navigation-grid {
+
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+
+}
+
+.quick-navigation-card {
+
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: #ffffff;
+    border: 1px solid #dbe5dc;
+    padding: 22px;
+    border-radius: 16px;
+    color: #123d29;
+    text-decoration: none;
+
+}
+
+.quick-navigation-card:hover {
+
+    border-color: #267647;
+    color: #267647;
+
+}
+
+.quick-navigation-card > i:first-child {
+
+    color: #267647;
+    font-size: 28px;
+
+}
+
+.quick-navigation-card > i:last-child {
+
+    margin-left: auto;
+
+}
+
+.quick-navigation-card strong,
+.quick-navigation-card small {
+
+    display: block;
+
+}
+
+.quick-navigation-card small {
+
+    font-size: 13px;
+    color: #67756d;
+    margin-top: 5px;
+
+}
+
+
+/* SHARED SECTIONS */
+
+.home-tools,
+.roles-section,
+.marketplace-section,
+.home-connected-section,
+.about-section {
+
+    padding: 80px 0;
+    scroll-margin-top: 100px;
+
+}
+
+.section-heading {
+
+    text-align: center;
+    margin-bottom: 40px;
+
+}
+
+.home-section-title {
+
+    font-size: clamp(27px, 3vw, 38px);
+    font-weight: 700;
+    color: #123d29;
+    margin-bottom: 14px;
+
+}
+
+.home-section-description {
+
+    color: #67756d;
+    max-width: 680px;
+    margin: auto;
+    line-height: 1.8;
+
+}
+
+
+/* AI TOOLS */
+
+.home-tools,
+.home-connected-section {
+
+    background: #ffffff;
+
+}
+
+.tool-card,
+.connected-card {
+
+    height: 100%;
+    border: 1px solid #dce5db;
+    border-radius: 18px;
+    padding: 28px;
+    background: #ffffff;
+
+}
+
+.tool-card {
+
+    transition: border-color 0.2s ease,
+                transform 0.2s ease;
+
+}
+
+.tool-card:hover {
+
+    border-color: #83ad8e;
+    transform: translateY(-4px);
+
+}
+
+.tool-icon {
+
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    background: #e4f1e7;
+    color: #267647;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    margin-bottom: 20px;
+
+}
+
+.tool-card h5,
+.connected-card h3 {
+
+    color: #123d29;
+    font-weight: 650;
+    margin-bottom: 12px;
+
+}
+
+.tool-card p,
+.connected-card p {
+
+    color: #657269;
+    line-height: 1.8;
+    margin-bottom: 0;
+
+}
+
+.home-tools-notice {
+
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 30px;
+    color: #67756d;
+    font-size: 13px;
+
+}
+
+.home-tools-notice a {
+
+    color: #267647;
+
+}
+
+
+/* USER ROLES */
+
+.roles-section {
+
+    background: #f4f7f0;
+
+}
+
+.role-card {
+
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid #dce5db;
+    border-radius: 22px;
+    padding: 30px;
+    height: 100%;
+
+}
+
+.role-icon-wrapper {
+
+    width: 65px;
+    height: 65px;
+    background: #e4f1e7;
+    color: #267647;
+    border-radius: 16px;
+    font-size: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 22px;
+
+}
+
+.role-card h3 {
+
+    color: #123d29;
+    font-weight: 700;
+
+}
+
+.role-card p {
+
+    color: #657269;
+    line-height: 1.7;
+
+}
+
+.role-features {
+
+    list-style: none;
+    padding: 0;
+    margin: 18px 0 26px;
+
+}
+
+.role-features li {
+
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 13px;
+    color: #435348;
+    font-size: 15px;
+
+}
+
+.role-features i {
+
+    color: #267647;
+
+}
+
+.role-button {
+
+    background: #267647;
+    color: #ffffff;
+    margin-top: auto;
+    justify-content: space-between;
+
+}
+
+
+/* MARKETPLACE */
+
+.marketplace-section {
+
+    background: #ffffff;
+
+}
+
+.marketplace-box {
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+    border-radius: 26px;
+    background: #123d29;
+    padding: 50px;
+    color: #ffffff;
+
+}
+
+.marketplace-content h2 {
+
+    font-weight: 700;
+    font-size: clamp(27px, 3vw, 38px);
+    margin-bottom: 20px;
+
+}
+
+.marketplace-content p,
+.marketplace-category p {
+
+    color: #d6e5da;
+    line-height: 1.8;
+
+}
+
+.marketplace-button {
+
+    background: #ffffff;
+    color: #123d29;
+    margin-top: 15px;
+
+}
+
+.marketplace-button:hover {
+
+    background: #e4f1e7;
+    color: #123d29;
+
+}
+
+.marketplace-categories {
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+
+}
+
+.marketplace-category {
+
+    padding: 22px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 16px;
+
+}
+
+.marketplace-category i {
+
+    font-size: 35px;
+    color: #b9dfc3;
+    display: block;
+    margin-bottom: 18px;
+
+}
+
+.marketplace-category h4 {
+
+    font-size: 18px;
+    font-weight: 600;
+
+}
+
+.marketplace-category p {
+
+    font-size: 14px;
+    margin-bottom: 0;
+
+}
+
+
+/* ABOUT */
+
+.about-section {
+
+    background: #f4f7f0;
+
+}
+
+.about-container {
+
+    text-align: center;
+    max-width: 800px;
+    margin: auto;
+
+}
+
+.about-text {
+
+    color: #657269;
+    font-size: 17px;
+    line-height: 1.8;
+
+}
+
+.about-actions {
+
+    justify-content: center;
+
+}
+
+
+/* RESPONSIVE LAYOUT */
+
+@media (max-width: 991px) {
+
+    .hero-grid,
+    .marketplace-box {
+
+        grid-template-columns: 1fr;
+        gap: 30px;
+
+    }
+
+    .home-hero {
+
+        padding: 45px 0;
+
+    }
+
+    .hero-image {
+
+        aspect-ratio: 16 / 9;
+
+    }
+
+    .quick-navigation-grid {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .home-quick-navigation {
+
+        padding-bottom: 45px;
+
+    }
+
+}
+
+@media (max-width: 576px) {
+
+    .hero-content h1 {
+
+        font-size: 37px;
+        letter-spacing: -0.8px;
+
+    }
+
+    .hero-content p {
+
+        font-size: 16px;
+
+    }
+
+    .hero-buttons,
+    .about-actions {
+
+        display: grid;
+        grid-template-columns: 1fr;
+
+    }
+
+    .home-tools,
+    .roles-section,
+    .marketplace-section,
+    .home-connected-section,
+    .about-section {
+
+        padding: 45px 0;
+
+    }
+
+    .marketplace-box,
+    .role-card,
+    .connected-card {
+
+        padding: 24px;
+
+    }
+
+    .marketplace-categories {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .role-features li {
+
+        font-size: 14px;
+
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .tool-card,
+    .hero-btn,
+    .hero-outline-btn,
+    .role-button {
+
+        transition: none;
+
+    }
+
+    .tool-card:hover {
+
+        transform: none;
+
+    }
+
+}
+/* Platform statistics */
+
+.home-statistics {
+    background: #ffffff;
+    padding: 40px 0;
+    border-bottom: 1px solid #e2ebe4;
+}
+
+.home-statistics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.home-statistic-card {
+    text-align: center;
+    padding: 24px 15px;
+}
+
+.home-statistic-icon {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 14px;
+    background: #e8f4ec;
+    color: #237543;
+    border-radius: 16px;
+    font-size: 25px;
+}
+
+.home-statistic-card h3 {
+    color: #123c28;
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.home-statistic-card p {
+    color: #68776e;
+    font-size: 15px;
+    margin: 0;
+}
+
+@media (max-width: 767px) {
+    .home-statistics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+    }
+
+    .home-statistic-card h3 {
+        font-size: 30px;
+    }
+
+    .home-statistics {
+        padding: 24px 0;
+    }
+}
+/* Home page anchor navigation */
+
+#features,
+#roles,
+#marketplace,
+#community,
+#about {
+    scroll-margin-top: 100px;
+}
+
+@media (max-width: 575px) {
+
+    #features,
+    #roles,
+    #marketplace,
+    #community,
+    #about {
+        scroll-margin-top: 85px;
+    }
+
+    .hero-content h1 {
+        overflow-wrap: break-word;
+    }
+
+    .home-statistic-card {
+        min-width: 0;
+    }
+
+}

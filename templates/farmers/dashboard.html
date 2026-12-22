@@ -1,0 +1,324 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static %}
+
+{% block title %}
+Farmer Dashboard | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/farmer_dashboard.css' %}">
+<link rel="stylesheet" href="{% static 'css/reviews.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="farmer-overview">
+
+    <!-- Welcome banner -->
+
+    <div class="dashboard-welcome">
+
+        <h2>
+            Welcome,
+            {{ request.user.first_name|default:request.user.username }}!
+        </h2>
+
+        <p>
+            Manage your farm, explore AI tools and grow
+            your agricultural business.
+        </p>
+
+    </div>
+
+
+    <!-- Live statistics -->
+
+    <div class="row g-3 mb-4">
+
+        {% for stat in statistics %}
+
+        <div class="col-xl-3 col-sm-6">
+
+            <div class="stat-card h-100">
+
+                <div class="stat-icon mb-3">
+                    <i class="bi {{ stat.icon }}"></i>
+                </div>
+
+                <p class="text-muted mb-2">
+                    {{ stat.title }}
+                </p>
+
+                <h3 class="text-primary mb-0 fw-bold">
+                    {{ stat.value }}
+                </h3>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- Weather and farm summary -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-7">
+
+            {% include "farmers/weather_card.html" %}
+
+        </div>
+
+
+        <div class="col-xl-5">
+
+            <div class="farmer-overview-panel h-100">
+
+                <h5>
+                    <i class="bi bi-flower1"></i>
+                    My Farm
+                </h5>
+
+                <div class="farmer-summary-row">
+
+                    <span>Farm Size</span>
+
+                    <strong>
+                        {% if farm_profile.farm_size_acres %}
+                        {{ farm_profile.farm_size_acres }} acres
+                        {% else %}
+                        Not provided
+                        {% endif %}
+                    </strong>
+
+                </div>
+
+                <div class="farmer-summary-row">
+
+                    <span>Crops Grown</span>
+
+                    <strong>
+                        {{ farm_profile.crops_grown|default:"Not provided" }}
+                    </strong>
+
+                </div>
+
+                <div class="farmer-summary-row">
+
+                    <span>Irrigation</span>
+
+                    <strong>
+                        {{ farm_profile.get_irrigation_method_display|default:"Not provided" }}
+                    </strong>
+
+                </div>
+
+                <a href="{% url 'farmers:profile' %}" data-partial-link="true"
+                    class="btn btn-outline-success w-100 mt-3">
+
+                    View Farm Profile
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% include "farmers/weather_forecast.html" %}
+    {% include "farmers/farm_overview.html" %}
+    {% include "farmers/financial_overview.html" %}
+    <!-- Management shortcuts -->
+
+
+    <h4 class="farmer-section-title">
+
+        <i class="bi bi-grid"></i>
+        Farm Management
+
+    </h4>
+
+    <div class="row g-3 mb-4">
+
+        {% for tool in farm_tools %}
+
+        <div class="col-xl-3 col-sm-6">
+
+            <a href="{{ tool.url }}" data-partial-link="true" class="farmer-shortcut">
+
+                <div class="farmer-shortcut-icon">
+                    <i class="bi {{ tool.icon }}"></i>
+                </div>
+
+                <div class="farmer-shortcut-info">
+
+                    <strong>{{ tool.title }}</strong>
+
+                    <small>{{ tool.description }}</small>
+
+                </div>
+
+                <i class="bi bi-chevron-right"></i>
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- AI Assistant -->
+
+    {% url 'assistant:home' as assistant_url %}
+
+    {% if assistant_url %}
+
+    <div class="farmer-assistant-banner mb-4">
+
+        <div class="farmer-assistant-icon">
+            <i class="bi bi-robot"></i>
+        </div>
+
+        <div class="farmer-assistant-info">
+
+            <h5>AgriSetu AI Assistant</h5>
+
+            <p>
+                Ask farming questions in English,
+                Hindi or Marathi.
+            </p>
+
+        </div>
+
+        <a href="{{ assistant_url }}" class="btn btn-light">
+
+            Start Conversation
+            <i class="bi bi-arrow-right ms-1"></i>
+
+        </a>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- Agricultural AI tools -->
+
+    <h4 class="farmer-section-title">
+
+        <i class="bi bi-cpu"></i>
+        AI Farming Tools
+
+    </h4>
+
+    <div class="row g-3 mb-4">
+
+        {% for tool in ai_tools %}
+
+        <div class="col-xl-3 col-md-6">
+
+            <div class="dashboard-tool h-100">
+
+                <div class="dashboard-tool-icon">
+                    <i class="bi {{ tool.icon }}"></i>
+                </div>
+
+                <h5>{{ tool.title }}</h5>
+
+                <p>{{ tool.description }}</p>
+
+                {% if tool.url %}
+
+                <a href="{{ tool.url }}" data-partial-link="true" class="btn btn-success w-100 mt-auto">
+
+                    Open Tool
+                    <i class="bi bi-arrow-right ms-1"></i>
+
+                </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- Recent crop recommendations -->
+
+    <div class="farmer-overview-panel">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-2 mb-3">
+
+            <h5 class="mb-0">
+
+                <i class="bi bi-clock-history"></i>
+                Recent Crop Recommendations
+
+            </h5>
+
+            <a href="{% url 'intelligence:history' %}" data-partial-link="true" class="btn btn-sm btn-outline-success">
+                View History
+
+            </a>
+
+        </div>
+
+        {% for prediction in recent_predictions %}
+
+        <div class="farmer-activity-row">
+
+            <div class="activity-icon">
+
+                <i class="bi bi-flower1"></i>
+
+            </div>
+
+            <div class="flex-grow-1">
+
+                <strong>
+                    {{ prediction.recommended_crop|title }}
+                </strong>
+
+                <div class="small text-muted">
+                    {{ prediction.created_at|date:"d M Y, h:i A" }}
+                </div>
+
+            </div>
+
+            <a href="{% url 'intelligence:crop_result' prediction.pk %}" class="btn btn-sm btn-outline-success">
+
+                View
+
+            </a>
+
+        </div>
+
+        {% empty %}
+
+        <div class="text-center py-4">
+
+            <i class="bi bi-clock-history fs-1 text-muted"></i>
+
+            <p class="text-muted mt-3 mb-0">
+                No crop recommendations yet.
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+    {% include "components/dashboard_received_reviews.html" %}
+</div>
+{% endblock %}

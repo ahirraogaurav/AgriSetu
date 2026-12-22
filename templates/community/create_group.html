@@ -1,0 +1,191 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Create Community Group | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/community.css' %}">
+
+<link rel="stylesheet"
+      href="{% static 'css/community_groups.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="community-groups-page">
+
+    <div class="groups-header">
+
+        <div>
+
+            <h1>
+
+                <i class="bi bi-people"></i>
+
+                Create Community Group
+
+            </h1>
+
+            <p>Create a private space for agricultural discussions.</p>
+
+        </div>
+
+        <a href="{% url 'community:my_groups' %}"
+           class="groups-btn groups-outline">
+
+            <i class="bi bi-arrow-left"></i>
+
+            My Groups
+
+        </a>
+
+    </div>
+
+    <div class="groups-card groups-form-card">
+
+        <div class="groups-form-notice">
+
+            <div class="groups-avatar">
+
+                <i class="bi bi-lock-fill"></i>
+
+            </div>
+
+            <div>
+
+                <h3>Private Community Group</h3>
+
+                <p>
+
+                    Only accepted members can view posts,
+                    photos and discussions inside this group.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="groups-requirements">
+
+            <h4>
+
+                <i class="bi bi-info-circle"></i>
+
+                Group Requirements
+
+            </h4>
+
+            <ul>
+
+                <li>
+
+                    At least {{ minimum_farmers }} farmers
+                    must join before posting is enabled.
+
+                </li>
+
+                <li>
+
+                    Farmers, buyers and sellers can become members.
+
+                </li>
+
+                <li>
+
+                    Members must accept an invitation before joining.
+
+                </li>
+
+                {% if is_farmer %}
+
+                <li>
+
+                    You will count as the first farmer in your group.
+
+                </li>
+
+                {% endif %}
+
+            </ul>
+
+        </div>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+
+                <div class="alert alert-danger">
+
+                    {{ form.non_field_errors }}
+
+                </div>
+
+            {% endif %}
+
+            {% for field in form %}
+
+            <div class="groups-form-field">
+
+                <label for="{{ field.id_for_label }}">
+
+                    {{ field.label }}
+
+                    {% if field.field.required %}
+
+                    <span class="text-danger">*</span>
+
+                    {% endif %}
+
+                </label>
+
+                {{ field }}
+
+                {% for error in field.errors %}
+
+                <small class="text-danger d-block">
+
+                    {{ error }}
+
+                </small>
+
+                {% endfor %}
+
+            </div>
+
+            {% endfor %}
+
+            <div class="groups-form-actions">
+
+                <a href="{% url 'community:my_groups' %}"
+                   class="groups-btn groups-outline">
+
+                    Cancel
+
+                </a>
+
+                <button type="submit"
+                        class="groups-btn groups-primary">
+
+                    <i class="bi bi-plus-circle"></i>
+
+                    Create Group
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

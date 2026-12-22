@@ -1,0 +1,475 @@
+{% extends "layouts/seller_base.html" %}
+{% load static %}
+
+{% block title %}
+{{ order.order_number }} | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/order_tracking.css' %}">
+<link rel="stylesheet" href="{% static 'css/seller_product_orders.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="seller-orders-page">
+
+    <!-- Header -->
+
+    <div class="orders-detail-header">
+
+        <div>
+
+            <h2>{{ order.order_number }}</h2>
+
+            <p>
+
+                Placed on {{ order.created_at|date:"d M Y, h:i A" }}
+
+            </p>
+
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+
+            <a href="{{ return_to }}" data-partial-link="true" class="btn btn-outline-success">
+
+                <i class="bi bi-arrow-left me-1"></i>
+
+                Back to Orders
+
+            </a>
+
+            <a href="{% url 'sellers:download_product_order_summary' order.pk %}" data-full-navigation="true"
+                class="btn seller-order-primary">
+
+                <i class="bi bi-file-earmark-pdf me-1"></i>
+
+                Download PDF
+
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- Summary -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="seller-order-card h-100">
+
+                <i class="bi bi-box-seam fs-3 text-success"></i>
+
+                <p class="text-muted mt-3">Products</p>
+
+                <h3>{{ product_count }}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="seller-order-card h-100">
+
+                <i class="bi bi-boxes fs-3 text-success"></i>
+
+                <p class="text-muted mt-3">Total Packages</p>
+
+                <h3>{{ total_packages }}</h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="seller-order-card h-100">
+
+                <i class="bi bi-cash-stack fs-3 text-success"></i>
+
+                <p class="text-muted mt-3">Order Amount</p>
+
+                <h3>
+
+                    ₹{{ order.total_amount|floatformat:2 }}
+
+                </h3>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+
+            <div class="seller-order-card h-100">
+
+                <i class="bi bi-bag-check fs-3 text-success"></i>
+
+                <p class="text-muted mt-3">Order Status</p>
+
+                <span class="order-badge order-{{ order.status }}">
+
+                    {{ order.get_status_display }}
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Order Progress -->
+
+    <!-- Order Tracking -->
+
+    <div class="seller-order-card mb-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+
+            <h4 class="mb-0">
+
+                <i class="bi bi-clock-history me-2"></i>
+
+                Order Tracking
+
+            </h4>
+
+            <span class="order-badge order-{{ order.status }}">
+
+                {{ order.get_status_display }}
+
+            </span>
+
+        </div>
+
+        {% include "components/product_order_timeline.html" with timeline=order_timeline only %}
+
+        <div class="product-tracking-updated">
+
+            <i class="bi bi-clock-history"></i>
+
+            <span>
+
+                Last updated:
+
+                {{ order.updated_at|date:"d M Y, h:i A" }}
+
+            </span>
+
+        </div>
+
+    </div>
+
+    <div class="seller-order-detail-grid">
+
+        <div>
+
+            <!-- Customer Information -->
+
+            <div class="seller-order-card">
+
+                <h4>
+
+                    <i class="bi bi-person-circle me-2"></i>
+
+                    Customer Information
+
+                </h4>
+
+                <div class="order-info-row">
+
+                    <span>Customer Name</span>
+
+                    <strong>
+
+                        {{ order.checkout.customer.get_full_name|default:order.checkout.customer.username }}
+
+                    </strong>
+
+                </div>
+
+                <div class="order-info-row">
+
+                    <span>Customer Role</span>
+
+                    <strong>
+
+                        {{ order.checkout.customer.get_role_display }}
+
+                    </strong>
+
+                </div>
+
+                <div class="order-info-row">
+
+                    <span>Collection Method</span>
+
+                    <strong>
+
+                        {{ order.checkout.get_fulfillment_method_display }}
+
+                    </strong>
+
+                </div>
+
+                {% if order.checkout.delivery_address %}
+
+                <div class="order-address">
+
+                    <strong>
+
+                        <i class="bi bi-geo-alt me-1"></i>
+
+                        Delivery Address
+
+                    </strong>
+
+                    <p class="mb-0 mt-2">
+
+                        {{ order.checkout.delivery_address|linebreaksbr }}
+
+                    </p>
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+            <!-- Ordered Products -->
+
+            <div class="seller-order-card mt-4">
+
+                <h4>
+
+                    <i class="bi bi-box-seam me-2"></i>
+
+                    Ordered Products
+
+                </h4>
+
+                <div class="table-responsive">
+
+                    <table class="table seller-orders-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Product</th>
+
+                                <th>Unit Price</th>
+
+                                <th>Quantity</th>
+
+                                <th>Amount</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in items %}
+
+                            <tr>
+
+                                <td>
+
+                                    <strong>
+
+                                        {{ item.product_name }}
+
+                                    </strong>
+
+                                    <div class="small text-muted">
+
+                                        SKU: {{ item.sku }}
+
+                                    </div>
+
+                                    <div class="small text-muted">
+
+                                        {{ item.package_size }}
+
+                                    </div>
+
+                                </td>
+
+                                <td>
+
+                                    ₹{{ item.price_per_unit|floatformat:2 }}
+
+                                </td>
+
+                                <td>{{ item.quantity }}</td>
+
+                                <td class="fw-bold">
+
+                                    ₹{{ item.line_total|floatformat:2 }}
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <div class="order-total">
+
+                    <span>Total Product Amount</span>
+
+                    <strong>
+
+                        ₹{{ order.total_amount|floatformat:2 }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div>
+
+            <!-- Order Management -->
+
+            <div class="seller-order-card">
+
+                <h4>
+
+                    <i class="bi bi-gear me-2"></i>
+
+                    Order Management
+
+                </h4>
+
+                <div class="mb-4">
+
+                    <span class="order-badge order-{{ order.status }}">
+
+                        {{ order.get_status_display }}
+
+                    </span>
+
+                </div>
+
+                {% if allowed_actions %}
+                <form method="post" data-seller-order-status-form
+                    action="{% url 'sellers:update_product_order_status' order.pk %}">
+
+                    {% csrf_token %}
+
+                    <input type="hidden" name="return_to" value="{{ return_to }}">
+
+                    <label for="orderStatus" class="form-label">
+
+                        Update Order Status
+
+                    </label>
+
+                    <select name="status" id="orderStatus" class="form-select mb-3" required>
+
+                        <option value="">Select Status</option>
+
+                        {% for action in allowed_actions %}
+
+                        <option value="{{ action.value }}">
+
+                            {{ action.label }}
+
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <button type="submit" class="btn seller-order-primary w-100">
+
+                        Update Status
+
+                    </button>
+
+                </form>
+
+                <p class="text-muted small mt-3">
+
+                    Cancelling an order restores its inventory.
+                    Mark an order as completed only after
+                    handing over the products.
+
+                </p>
+
+                {% else %}
+
+                <div class="order-address">
+
+                    This order is closed.
+                    Further status changes are not available.
+
+                </div>
+
+                {% endif %}
+
+            </div>
+
+            <!-- Payment Information -->
+
+            <div class="seller-order-card mt-4">
+
+                <h4>
+
+                    <i class="bi bi-wallet2 me-2"></i>
+
+                    Payment Information
+
+                </h4>
+
+                <div class="order-info-row">
+
+                    <span>Order Amount</span>
+
+                    <strong>
+
+                        ₹{{ order.total_amount|floatformat:2 }}
+
+                    </strong>
+
+                </div>
+
+                <div class="order-info-row">
+
+                    <span>Online Payment</span>
+
+                    <strong>Not Enabled</strong>
+
+                </div>
+
+                <p class="text-muted small mt-3 mb-0">
+
+                    Order completion does not confirm
+                    that payment has been received.
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,176 @@
+.season-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.season-card {
+    background: white;
+    border: 1px solid #dfe7df;
+    border-radius: 16px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.season-card-header {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.season-card-title {
+    flex: 1;
+    min-width: 0;
+}
+
+.season-card-title h5 {
+    color: #123c28;
+    font-weight: 750;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+}
+
+.season-status {
+    display: inline-block;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 7px;
+    font-weight: 600;
+}
+
+.season-status-planned {
+    background: #e7efff;
+    color: #2757a5;
+}
+
+.season-status-growing {
+    background: #e3f3e8;
+    color: #217b43;
+}
+
+.season-status-harvested {
+    background: #fff1d9;
+    color: #93601c;
+}
+
+.season-status-cancelled {
+    background: #fbe7e7;
+    color: #a82e36;
+}
+
+.season-information {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    padding: 22px 0;
+}
+
+.season-information > div {
+    min-width: 0;
+}
+
+.season-information span {
+    display: block;
+    color: #6c786e;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.season-information strong {
+    display: block;
+    color: #123c28;
+    overflow-wrap: anywhere;
+}
+
+.season-information .season-status {
+    display: inline-block;
+}
+
+.season-countdown {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #eaf5ed;
+    color: #237543;
+    font-size: 13px;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 16px;
+}
+
+.season-countdown-warning {
+    background: #fff3df;
+    color: #8a5818;
+}
+
+.season-card-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: auto;
+    padding-top: 8px;
+}
+
+.season-card-actions a:first-child {
+    flex: 1;
+}
+
+.season-harvest-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px 0;
+    border-bottom: 1px solid #e9eee9;
+}
+
+.season-harvest-row:last-child {
+    border-bottom: 0;
+}
+
+.season-harvest-date {
+    color: #237543;
+    font-weight: 600;
+}
+
+.season-metric {
+    background: #eef7f0;
+    padding: 18px;
+    border-radius: 12px;
+}
+
+.season-metric span {
+    display: block;
+    color: #6c786e;
+    font-size: 14px;
+}
+
+.season-metric strong {
+    display: block;
+    color: #123c28;
+    font-size: 28px;
+    margin-top: 8px;
+}
+
+@media (max-width: 991px) {
+
+    .season-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 575px) {
+
+    .season-card {
+        padding: 18px;
+    }
+
+    .season-information {
+        gap: 14px;
+    }
+
+}

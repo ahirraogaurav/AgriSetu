@@ -1,0 +1,139 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Report Review | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+{{ block.super }}
+
+<link rel="stylesheet"
+      href="{% static 'css/marketplace.css' %}">
+
+<link rel="stylesheet"
+      href="{% static 'css/reviews.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="market-page">
+
+    <div class="market-header">
+
+        <div>
+
+            <h1>
+
+                <i class="bi bi-flag"></i>
+
+                Report Review
+
+            </h1>
+
+            <p>Report inappropriate marketplace content.</p>
+
+        </div>
+
+        <a href="{{ back_url }}"
+           class="market-btn market-outline">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Go Back
+
+        </a>
+
+    </div>
+
+    <div class="market-card review-form-card mx-auto">
+
+        <h2>{{ subject_name }}</h2>
+
+        <div class="alert alert-warning mt-3">
+
+            <i class="bi bi-info-circle"></i>
+
+            Reports are reviewed by administrators.
+            Submitting a report does not automatically
+            remove a review.
+
+        </div>
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div class="mb-4">
+
+                {{ form.reason.label_tag }}
+
+                {{ form.reason }}
+
+                {% for error in form.reason.errors %}
+
+                <p class="text-danger small">
+
+                    {{ error }}
+
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="mb-4">
+
+                {{ form.details.label_tag }}
+
+                {{ form.details }}
+
+                <small class="text-muted">
+
+                    Maximum 500 characters.
+
+                </small>
+
+                {% for error in form.details.errors %}
+
+                <p class="text-danger small">
+
+                    {{ error }}
+
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="d-flex justify-content-end flex-wrap gap-3">
+
+                <a href="{{ back_url }}"
+                   class="market-btn market-outline">
+
+                    Cancel
+
+                </a>
+
+                <button type="submit"
+                        class="btn btn-outline-danger">
+
+                    <i class="bi bi-flag"></i>
+
+                    Submit Report
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

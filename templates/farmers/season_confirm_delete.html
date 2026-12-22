@@ -1,0 +1,69 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static %}
+
+{% block title %}
+Delete Crop Season | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/farm_diary.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="diary-delete-card">
+
+    <div class="diary-delete-icon">
+
+        <i class="bi bi-trash"></i>
+
+    </div>
+
+    <h3>Delete Crop Season?</h3>
+
+    <p>
+
+        Are you sure you want to delete your
+
+        <strong>{{ season.crop_name }}</strong>
+
+        crop season?
+
+    </p>
+
+    <div class="alert alert-warning">
+
+        This will permanently delete the selected crop season.
+
+    </div>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <div class="diary-delete-actions">
+
+            <a href="{% url 'farmers:season_detail' season.pk %}"
+               class="btn btn-outline-secondary">
+
+                Cancel
+
+            </a>
+
+            <button type="submit"
+                    class="btn btn-danger">
+
+                <i class="bi bi-trash"></i>
+
+                Delete Season
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

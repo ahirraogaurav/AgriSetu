@@ -1,0 +1,210 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Edit Community Profile | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet"
+      href="{% static 'css/community.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="community-page">
+
+    <div class="community-header">
+
+        <div>
+
+            <h2>Edit Community Profile</h2>
+
+            <p>
+
+                Manage how you appear to other community members.
+
+            </p>
+
+        </div>
+
+        <a href="{% url 'community:home' %}"
+           class="btn btn-outline-success">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back to Community
+
+        </a>
+
+    </div>
+
+    <div class="community-edit-grid">
+
+        <div class="community-card community-padding">
+
+            <h4>Profile Information</h4>
+
+            <form method="POST"
+                  class="community-profile-form">
+
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                {% for hidden in form.hidden_fields %}
+
+                    {{ hidden }}
+
+                {% endfor %}
+
+                {% for field in form.visible_fields %}
+
+                <div class="community-form-field">
+
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {% if field.help_text %}
+
+                    <small class="community-note">
+
+                        {{ field.help_text }}
+
+                    </small>
+
+                    {% endif %}
+
+                    {{ field.errors }}
+
+                </div>
+
+                {% endfor %}
+
+                <div class="community-form-actions">
+
+                    <button type="submit"
+                            class="community-primary">
+
+                        <i class="bi bi-check-circle"></i>
+
+                        Save Profile
+
+                    </button>
+
+                    <a href="{% url 'community:home' %}"
+                       class="btn btn-outline-secondary">
+
+                        Cancel
+
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        <div>
+
+            <div class="community-card community-padding">
+
+                <h4>
+
+                    <i class="bi bi-geo-alt"></i>
+
+                    Saved Location
+
+                </h4>
+
+                <div class="community-info-row">
+
+                    <span>State</span>
+
+                    <strong>
+
+                        {{ user_location.state|default:"Not specified" }}
+
+                    </strong>
+
+                </div>
+
+                <div class="community-info-row">
+
+                    <span>District</span>
+
+                    <strong>
+
+                        {{ user_location.district|default:"Not specified" }}
+
+                    </strong>
+
+                </div>
+
+                <div class="community-info-row">
+
+                    <span>Village</span>
+
+                    <strong>
+
+                        {{ user_location.village|default:"Not specified" }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="community-card community-padding">
+
+                <h4>
+
+                    <i class="bi bi-shield-check"></i>
+
+                    Privacy Information
+
+                </h4>
+
+                <ul class="community-privacy-list">
+
+                    <li>
+
+                        Choose whether your community profile
+                        is visible to other members.
+
+                    </li>
+
+                    <li>
+
+                        Control which location details you share.
+
+                    </li>
+
+                    <li>
+
+                        Private phone numbers and personal
+                        addresses are not included on this page.
+
+                    </li>
+
+                    <li>
+
+                        You can change your privacy preferences
+                        at any time.
+
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

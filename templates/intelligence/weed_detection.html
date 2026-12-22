@@ -1,0 +1,167 @@
+{% extends "intelligence/weed_base.html" %}
+
+{% block weed_content %}
+
+<div class="weed-grid">
+
+    <div class="weed-card">
+
+        <h2>
+            <i class="bi bi-cloud-arrow-up"></i>
+            Upload Field Image
+        </h2>
+
+        <form method="post"
+              enctype="multipart/form-data"
+              id="weedForm">
+
+            {% csrf_token %}
+
+            {% for error in form.non_field_errors %}
+                <div class="weed-error">{{ error }}</div>
+            {% endfor %}
+
+            <div class="weed-upload" id="weedDropZone">
+
+                <i class="bi bi-cloud-arrow-up weed-upload-icon"></i>
+
+                <h3>Choose a field image</h3>
+
+                <p>Drag and drop or browse your device</p>
+
+                {{ form.image }}
+
+                <small>
+                    JPG, PNG or WEBP · Maximum 5 MB
+                </small>
+
+            </div>
+
+            {% for error in form.image.errors %}
+                <div class="weed-error">{{ error }}</div>
+            {% endfor %}
+
+            <p id="weedImageError"
+               class="weed-error"
+               aria-live="polite"
+               hidden>
+            </p>
+
+            <div id="weedPreviewContainer" hidden>
+
+                <img id="weedPreview"
+                     class="weed-preview"
+                     alt="Selected field image">
+
+                <div class="weed-preview-footer">
+
+                    <span id="weedFilename"></span>
+
+                    <button type="button"
+                            class="weed-btn weed-btn-outline"
+                            id="weedRemoveImage">
+
+                        Remove Image
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="weed-consent">
+
+                <label>
+
+                    {{ form.research_consent }}
+
+                    I understand that the results are experimental.
+
+                </label>
+
+                {{ form.research_consent.errors }}
+
+            </div>
+
+            <button type="submit"
+                    class="weed-btn weed-btn-primary weed-full"
+                    id="weedSubmit">
+
+                <i class="bi bi-search"></i>
+                Detect Weeds
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <div>
+
+        <div class="weed-card">
+
+            <h2>
+                <i class="bi bi-camera"></i>
+                Image Guidelines
+            </h2>
+
+            <ul class="weed-guidelines">
+
+                <li>Capture clear images of the crop field.</li>
+
+                <li>Use good natural lighting.</li>
+
+                <li>Avoid blurry and very dark images.</li>
+
+                <li>Include visible plants and suspected weeds.</li>
+
+                <li>Manually verify detected regions.</li>
+
+            </ul>
+
+        </div>
+
+        <div class="weed-card">
+
+            <h2>
+                <i class="bi bi-cpu"></i>
+                Model Information
+            </h2>
+
+            <div class="weed-info-row">
+                <span>Architecture</span>
+                <strong>YOLO11n</strong>
+            </div>
+
+            <div class="weed-info-row">
+                <span>Detection classes</span>
+                <strong>{{ config.num_classes }}</strong>
+            </div>
+
+            <div class="weed-info-row">
+                <span>Test images</span>
+                <strong>{{ config.test_images }}</strong>
+            </div>
+
+            <div class="weed-info-row">
+                <span>Test mAP50</span>
+                <strong>43.78%</strong>
+            </div>
+
+            <div class="weed-info-row">
+                <span>Test recall</span>
+                <strong>38.00%</strong>
+            </div>
+
+            <div class="weed-info-row">
+                <span>Automatic detection</span>
+                <strong>Disabled</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

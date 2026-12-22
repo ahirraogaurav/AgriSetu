@@ -1,0 +1,576 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+Manage Group | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/community.css' %}">
+
+<link rel="stylesheet" href="{% static 'css/community_groups.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="community-groups-page">
+
+    <!-- PAGE HEADER -->
+
+    <div class="manage-group-header">
+
+        <div>
+
+            <h1>
+                <i class="bi bi-gear"></i>
+                Manage Group
+            </h1>
+
+            <p>{{ group.name }}</p>
+
+        </div>
+
+        <div class="manage-group-header-actions">
+
+            <a href="{% url 'community:group_detail' group.pk %}" class="groups-btn groups-outline">
+
+                <i class="bi bi-arrow-left"></i>
+                Back to Group
+
+            </a>
+
+            <a href="{% url 'community:group_reports' group.pk %}" class="groups-btn groups-primary">
+
+                <i class="bi bi-shield-check"></i>
+                Moderation
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- GROUP INFORMATION -->
+
+    <div class="groups-card group-management-card">
+
+        <h3>
+
+            <i class="bi bi-pencil-square"></i>
+
+            Group Information
+
+        </h3>
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+
+            <div class="alert alert-danger">
+
+                {{ form.non_field_errors }}
+
+            </div>
+
+            {% endif %}
+
+            {% for field in form %}
+
+            <div class="groups-form-field">
+
+                <label for="{{ field.id_for_label }}">
+
+                    {{ field.label }}
+
+                    {% if field.field.required %}
+
+                    <span class="text-danger">*</span>
+
+                    {% endif %}
+
+                </label>
+
+                {{ field }}
+
+                {% for error in field.errors %}
+
+                <small class="text-danger d-block">
+
+                    {{ error }}
+
+                </small>
+
+                {% endfor %}
+
+            </div>
+
+            {% endfor %}
+
+            <div class="groups-form-actions">
+
+                <button type="submit" class="groups-btn groups-primary">
+
+                    <i class="bi bi-check-circle"></i>
+
+                    Save Changes
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- MANAGE MEMBERS -->
+
+    <div class="groups-card group-management-card">
+
+        <div class="group-management-header">
+
+            <div>
+
+                <h3>
+
+                    <i class="bi bi-people"></i>
+
+                    Manage Members
+
+                </h3>
+
+                <p class="text-muted">
+
+                    {{ farmer_count }} accepted active farmers
+
+                </p>
+
+            </div>
+
+            <a href="{% url 'community:invite_group_members' group.pk %}" class="groups-btn groups-primary">
+
+                <i class="bi bi-person-plus"></i>
+
+                Invite Members
+
+            </a>
+
+        </div>
+
+
+        <!-- MINIMUM FARMER REQUIREMENT -->
+
+        <!-- MINIMUM FARMER REQUIREMENT -->
+
+        {% if farmer_count >= minimum_farmers %}
+
+        <div class="group-readiness-notice group-readiness-success">
+
+            <i class="bi bi-check-circle-fill"></i>
+
+            <div>
+
+                <strong>Group is Active</strong>
+
+                <p>
+                    Your group has {{ farmer_count }} accepted active farmers.
+                    The minimum farmer requirement has been satisfied.
+                </p>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="group-readiness-notice group-readiness-warning">
+
+            <i class="bi bi-exclamation-circle-fill"></i>
+
+            <div>
+
+                <strong>Minimum Farmer Requirement</strong>
+
+                <p>
+                    Your group requires at least {{ minimum_farmers }}
+                    accepted active farmers to publish posts.
+                    Currently, your group has {{ farmer_count }}.
+                </p>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- ADMIN PERMISSIONS NOTICE -->
+
+        {% if is_owner %}
+
+        <div class="alert alert-success">
+
+            <i class="bi bi-shield-check"></i>
+
+            As the group creator, you can appoint admins,
+            remove admin permissions and manage group members.
+
+        </div>
+
+        {% else %}
+
+        <div class="alert alert-info">
+
+            <i class="bi bi-shield-check"></i>
+
+            You are a group admin. You can invite members,
+            edit group information and remove regular members.
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- GROUP MEMBERS LIST -->
+
+        {% for membership in members %}
+
+        <div class="groups-member-row">
+
+            <div class="groups-member-person">
+
+                {% if membership.member.is_visible and membership.member.user.is_active %}
+
+                {% if membership.member.user.profile_image %}
+
+                <img src="{{ membership.member.user.profile_image.url }}" class="groups-member-avatar" alt="Profile">
+
+                {% else %}
+
+                <div class="groups-member-avatar">
+
+                    <i class="bi bi-person"></i>
+
+                </div>
+
+                {% endif %}
+
+                {% else %}
+
+                <div class="groups-member-avatar">
+
+                    <i class="bi bi-person"></i>
+
+                </div>
+
+                {% endif %}
+
+
+                <div>
+
+                    {% if membership.member.is_visible and membership.member.user.is_active %}
+
+                    <strong>
+
+                        {{ membership.member.display_name }}
+
+                    </strong>
+
+                    <div class="groups-member-role">
+
+                        {{ membership.member.user.get_role_display }}
+
+                    </div>
+
+                    {% else %}
+
+                    <strong>
+
+                        Private Member
+
+                    </strong>
+
+                    <div class="groups-member-role">
+
+                        Profile unavailable
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- CREATOR PROTECTION -->
+
+            {% if membership.member_id == group.created_by_id %}
+
+            <span class="groups-badge groups-active">
+
+                <i class="bi bi-star-fill"></i>
+
+                Group Creator
+
+            </span>
+
+            {% else %}
+
+
+            <!-- MEMBER ACTIONS -->
+
+            <div class="group-member-actions">
+
+                <!-- MEMBER ROLE BADGE -->
+
+                {% if membership.is_admin %}
+
+                <span class="groups-badge group-admin-badge">
+
+                    <i class="bi bi-shield-check"></i>
+
+                    Admin
+
+                </span>
+
+                {% else %}
+
+                <span class="groups-badge groups-active">
+
+                    <i class="bi bi-person"></i>
+
+                    Member
+
+                </span>
+
+                {% endif %}
+
+
+                <!-- ADMIN PROMOTION AND DEMOTION -->
+
+                {% if is_owner %}
+
+                <form method="POST" action="{% url 'community:group_admin_action' group.pk membership.pk %}">
+
+                    {% csrf_token %}
+
+                    {% if membership.is_admin %}
+
+                    <button type="submit" name="action" value="demote" class="groups-btn groups-outline"
+                        onclick="return confirm('Remove admin permission from this member?');">
+
+                        <i class="bi bi-shield-minus"></i>
+
+                        Remove Admin
+
+                    </button>
+
+                    {% elif membership.member.user.is_active %}
+
+                    <button type="submit" name="action" value="promote" class="groups-btn groups-primary"
+                        onclick="return confirm('Make this member a group admin?');">
+
+                        <i class="bi bi-shield-plus"></i>
+
+                        Make Admin
+
+                    </button>
+
+                    {% endif %}
+
+                </form>
+
+                {% endif %}
+
+
+                <!-- REMOVE MEMBER -->
+
+                {% if is_owner or not membership.is_admin %}
+
+                <form method="POST" action="{% url 'community:remove_group_member' group.pk membership.pk %}"
+                    onsubmit="return confirm('Are you sure you want to remove this member from the group?');">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="groups-btn groups-decline">
+
+                        <i class="bi bi-person-dash"></i>
+
+                        Remove
+
+                    </button>
+
+                </form>
+
+                {% endif %}
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        {% empty %}
+
+        <div class="groups-empty">
+
+            <i class="bi bi-people"></i>
+
+            <h3>No Members Found</h3>
+
+            <p>Accepted group members will appear here.</p>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- GROUP PERMISSIONS -->
+
+    <div class="groups-card group-management-card">
+
+        <h3>
+
+            <i class="bi bi-shield-lock"></i>
+
+            Group Permissions
+
+        </h3>
+
+        <div class="table-responsive">
+
+            <table class="table align-middle">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Permission</th>
+
+                        <th>Creator</th>
+
+                        <th>Admin</th>
+
+                        <th>Member</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+
+                        <td>View Group Posts</td>
+
+                        <td class="text-success">Yes</td>
+
+                        <td class="text-success">Yes</td>
+
+                        <td class="text-success">Yes</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Publish Posts When Active</td>
+
+                        <td class="text-success">Yes</td>
+
+                        <td class="text-success">Yes</td>
+
+                        <td class="text-success">Yes</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Invite Members</td>
+
+                        <td class="text-success">Yes</td>
+
+                        <td class="text-success">Yes</td>
+
+                        <td class="text-muted">No</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Edit Group Information</td>
+
+                        <td class="text-success">Yes</td>
+
+                        <td class="text-success">Yes</td>
+
+                        <td class="text-muted">No</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Remove Regular Members</td>
+
+                        <td class="text-success">Yes</td>
+
+                        <td class="text-success">Yes</td>
+
+                        <td class="text-muted">No</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Appoint Admins</td>
+
+                        <td class="text-success">Yes</td>
+
+                        <td class="text-muted">No</td>
+
+                        <td class="text-muted">No</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Remove Admin Permissions</td>
+
+                        <td class="text-success">Yes</td>
+
+                        <td class="text-muted">No</td>
+
+                        <td class="text-muted">No</td>
+
+                    </tr>
+
+                    <tr>
+
+                        <td>Remove Other Admins</td>
+
+                        <td class="text-success">Yes</td>
+
+                        <td class="text-muted">No</td>
+
+                        <td class="text-muted">No</td>
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

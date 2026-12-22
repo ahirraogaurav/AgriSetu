@@ -1,0 +1,137 @@
+{% extends "layouts/seller_base.html" %}
+{% load static l10n %}
+
+{% block title %}
+Adjust Stock | AgriSetu
+{% endblock %}
+
+{% block content %}
+
+<div class="seller-page">
+
+    <div class="seller-header">
+
+        <div>
+
+            <h1>Adjust Product Stock</h1>
+
+            <p>{{ product.product_name }} | {{ product.sku }}</p>
+
+        </div>
+
+        <a href="{{ return_to }}" data-partial-link="true" class="btn btn-outline-success">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Back
+
+        </a>
+
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-6">
+
+            <div class="seller-card">
+
+                <p class="text-muted">Current Stock</p>
+
+                <h2 class="text-success">
+
+                    {{ product.stock_quantity }}
+
+                </h2>
+
+                <span>Packages</span>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-6">
+
+            <div class="seller-card">
+
+                <p class="text-muted">Expected Stock After Adjustment</p>
+
+                <h2 class="text-success" id="stockBalancePreview">
+
+                    {{ product.stock_quantity }}
+
+                </h2>
+
+                <span>Packages</span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="seller-card">
+
+        <form method="post" id="stockAdjustmentForm" data-current-stock="{{ product.stock_quantity|unlocalize }}">
+            <input type="hidden" name="return_to" value="{{ return_to }}">
+            {% csrf_token %}
+
+            <div class="text-danger">
+
+                {{ form.non_field_errors }}
+
+            </div>
+
+            <div class="seller-form-grid">
+
+                {% for field in form %}
+
+                <div class="seller-form-field">
+
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+
+                    <p class="text-danger">
+
+                        {{ error }}
+
+                    </p>
+
+                    {% endfor %}
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <p id="stockValidationMessage" class="text-danger mt-3" aria-live="polite">
+            </p>
+
+            <div class="seller-form-actions">
+
+                <a href="{{ return_to }}" data-partial-link="true" class="btn btn-outline-success">
+
+                    Cancel
+
+                </a>
+
+                <button type="submit" id="stockSaveButton" class="btn btn-success seller-button">
+
+                    <i class="bi bi-check-circle"></i>
+
+                    Save Stock Adjustment
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

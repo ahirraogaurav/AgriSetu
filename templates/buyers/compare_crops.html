@@ -1,0 +1,293 @@
+{% extends "layouts/buyer_base.html" %}
+{% load static %}
+
+{% block title %}
+Compare Crops | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/marketplace.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="market-page">
+
+    <div class="market-header">
+
+        <div>
+
+            <h1>
+                <i class="bi bi-columns-gap"></i>
+                Compare Crops
+            </h1>
+
+            <p>
+                Compare crop listings before placing a purchase request.
+            </p>
+
+        </div>
+
+        <a href="{% url 'marketplace:catalogue' %}"
+           data-partial-link="true"
+           class="market-btn market-outline">
+
+            <i class="bi bi-plus-circle"></i>
+            Browse More Crops
+
+        </a>
+
+    </div>
+
+
+    <div class="market-card">
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-3 mb-3">
+
+            <h5 class="mb-0">
+
+                {{ comparison_count }} of {{ max_items }} crops selected
+
+            </h5>
+
+            {% if listings %}
+
+            <form method="post"
+                  action="{% url 'buyers:clear_comparison' %}">
+
+                {% csrf_token %}
+
+                <button type="submit" class="btn btn-outline-danger">
+
+                    <i class="bi bi-trash"></i>
+                    Clear Comparison
+
+                </button>
+
+            </form>
+
+            {% endif %}
+
+        </div>
+
+
+        {% if listings %}
+
+        <div class="crop-comparison-wrapper">
+
+            <table class="crop-comparison-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th scope="col">Crop Details</th>
+
+                        {% for listing in listings %}
+
+                        <th scope="col">
+
+                            {% if listing.image %}
+
+                            <img src="{{ listing.image.url }}"
+                                 alt="{{ listing.crop_name }}"
+                                 class="comparison-image"
+                                 loading="lazy">
+
+                            {% endif %}
+
+                            <h5>{{ listing.crop_name }}</h5>
+
+                            <form method="post"
+                                  action="{% url 'buyers:remove_comparison' listing.pk %}">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger">
+
+                                    Remove
+
+                                </button>
+
+                            </form>
+
+                        </th>
+
+                        {% endfor %}
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    <tr>
+
+                        <th scope="row">Category</th>
+
+                        {% for listing in listings %}
+
+                        <td>{{ listing.get_category_display }}</td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                    <tr>
+
+                        <th scope="row">Variety</th>
+
+                        {% for listing in listings %}
+
+                        <td>{{ listing.variety|default:"Not specified" }}</td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                    <tr>
+
+                        <th scope="row">Price per kg</th>
+
+                        {% for listing in listings %}
+
+                        <td class="comparison-price">
+
+                            &#8377;{{ listing.price_per_kg|floatformat:2 }}
+
+                        </td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                    <tr>
+
+                        <th scope="row">Available Quantity</th>
+
+                        {% for listing in listings %}
+
+                        <td>{{ listing.quantity_kg }} kg</td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                    <tr>
+
+                        <th scope="row">State</th>
+
+                        {% for listing in listings %}
+
+                        <td>{{ listing.state }}</td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                    <tr>
+
+                        <th scope="row">District</th>
+
+                        {% for listing in listings %}
+
+                        <td>{{ listing.district }}</td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                    <tr>
+
+                        <th scope="row">Village</th>
+
+                        {% for listing in listings %}
+
+                        <td>{{ listing.village }}</td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                    <tr>
+
+                        <th scope="row">Harvest Date</th>
+
+                        {% for listing in listings %}
+
+                        <td>
+
+                            {{ listing.harvest_date|date:"d M Y"|default:"Not specified" }}
+
+                        </td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                    <tr>
+
+                        <th scope="row">Actions</th>
+
+                        {% for listing in listings %}
+
+                        <td>
+
+                            <a href="{% url 'marketplace:crop_detail' listing.pk %}"
+                               data-partial-link="true"
+                               class="market-btn market-primary">
+
+                                View Crop
+
+                            </a>
+
+                        </td>
+
+                        {% endfor %}
+
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="market-empty text-center py-5">
+
+            <i class="bi bi-columns-gap fs-1 text-success"></i>
+
+            <h3 class="mt-3">No crops selected</h3>
+
+            <p>Choose crops from the marketplace to compare them here.</p>
+
+            <a href="{% url 'marketplace:catalogue' %}"
+               data-partial-link="true"
+               class="market-btn market-primary">
+
+                Explore Marketplace
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+        <p class="small text-muted mt-3 mb-0">
+
+            Prices and available quantities may change. Check the listing
+            details before submitting a purchase request.
+
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

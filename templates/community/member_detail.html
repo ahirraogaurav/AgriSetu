@@ -1,0 +1,220 @@
+{% extends layout_template %}
+{% load static %}
+
+{% block title %}
+{{ member.display_name }} | AgriSetu Community
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/community.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="community-page">
+
+    <div class="community-header">
+
+        <h2>Community Member</h2>
+
+        <a href="{% url 'community:members' %}" class="btn btn-outline-success">
+
+            <i class="bi bi-arrow-left"></i>
+
+            Discover Members
+
+        </a>
+
+    </div>
+
+    <div class="community-card">
+
+        <div class="public-member-cover"></div>
+
+        <div class="public-member-header">
+
+            <div class="member-role-icon">
+
+                <i class="bi {{ member.icon }}"></i>
+
+            </div>
+
+            <h2>{{ member.display_name }}</h2>
+
+            <span class="community-role">
+
+                {{ member.role_label }}
+
+            </span>
+
+            {% if member.public_location %}
+
+            <p class="member-location-text">
+
+                <i class="bi bi-geo-alt"></i>
+
+                {{ member.public_location }}
+
+            </p>
+
+            {% endif %}
+
+            {% if member.allow_connection_requests %}
+
+            <p class="community-note">
+
+                <i class="bi bi-person-plus"></i>
+
+                Accepts connection requests
+
+            </p>
+
+            {% endif %}
+            <div class="member-connection-controls">
+
+                {% if connection_controls.can_send %}
+
+                <form method="POST" action="{% url 'community:connect' member.profile_id %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="community-primary">
+
+                        <i class="bi bi-person-plus"></i>
+
+                        Connect
+
+                    </button>
+
+                </form>
+
+                {% endif %}
+                {% if connection_controls.can_message %}
+
+                <form method="POST" action="{% url 'community:start_message_conversation' member.profile_id %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="community-primary">
+
+                        <i class="bi bi-chat-dots"></i>
+
+                        Message
+
+                    </button>
+
+                </form>
+
+                {% endif %}
+                <!-- BLOCK AND UNBLOCK MEMBER -->
+
+                {% if can_block_member %}
+
+                <div class="community-block-actions">
+
+                    <form method="POST" action="{% url 'community:member_block_action' block_profile_id %}">
+
+                        {% csrf_token %}
+
+                        {% if is_blocked_by_me %}
+
+                        <button type="submit" name="action" value="unblock" class="community-unblock-btn">
+
+                            <i class="bi bi-person-check"></i>
+
+                            Unblock Member
+
+                        </button>
+
+                        {% else %}
+
+                        <button type="submit" name="action" value="block" class="community-block-btn"
+                            onclick="return confirm('Block this community member? Existing connections and pending requests will be removed or cancelled.');">
+
+                            <i class="bi bi-person-slash"></i>
+
+                            Block Member
+
+                        </button>
+
+                        {% endif %}
+
+                    </form>
+
+                </div>
+
+                {% endif %}
+
+                {% if connection_controls.message %}
+
+                <p class="community-connection-message">
+
+                    {{ connection_controls.message }}
+
+                </p>
+
+                {% endif %}
+
+                {% if connection_controls.needs_profile %}
+
+                <a href="{% url 'community:edit_profile' %}" class="btn btn-outline-success">
+
+                    Create Community Profile
+
+                </a>
+
+                {% endif %}
+
+                {% for action in connection_controls.actions %}
+
+                <form method="POST" action="{% url 'community:connection_action' connection_controls.connection_id %}">
+
+                    {% csrf_token %}
+
+                    <input type="hidden" name="action" value="{{ action.value }}">
+
+                    <button type="submit" class="btn {{ action.css }}">
+
+                        {{ action.label }}
+
+                    </button>
+
+                </form>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="community-card community-padding">
+
+        <h4>About</h4>
+
+        <p>
+
+            {{ member.bio|default:"No introduction provided."|linebreaksbr }}
+
+        </p>
+
+    </div>
+
+    <div class="community-card community-padding">
+
+        <h4>Agricultural Interests</h4>
+
+        <p>
+
+            {{ member.interests|default:"No interests specified." }}
+
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

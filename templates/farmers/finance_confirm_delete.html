@@ -1,0 +1,72 @@
+{% extends 'layouts/farmer_base.html' %}
+{% load static humanize %}
+
+{% block title %}Delete Financial Record | AgriSetu{% endblock %}
+
+{% block extra_css %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/farm_diary.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="diary-delete-card">
+
+    <div class="diary-delete-icon">
+        <i class="bi bi-trash"></i>
+    </div>
+
+    <h3>Delete Financial Record?</h3>
+
+    <p>
+
+        Are you sure you want to delete
+
+        <strong>{{ record.title }}</strong>?
+
+    </p>
+
+    <p>
+
+        {{ record.get_transaction_type_display }}:
+
+        <strong>
+            ₹{{ record.amount|floatformat:2|intcomma }}
+        </strong>
+
+    </p>
+
+    <div class="alert alert-warning">
+
+        This action cannot be undone.
+        Your financial totals will be recalculated.
+
+    </div>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <div class="diary-delete-actions">
+
+            <a href="{% url 'farmers:finance_home' %}"
+               class="btn btn-outline-secondary">
+
+                Cancel
+
+            </a>
+
+            <button type="submit" class="btn btn-danger">
+
+                <i class="bi bi-trash"></i>
+                Delete Record
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

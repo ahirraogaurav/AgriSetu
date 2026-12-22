@@ -1,0 +1,171 @@
+{% extends "layouts/seller_base.html" %}
+
+{% block title %}
+Business Profile | AgriSetu
+{% endblock %}
+
+{% block content %}
+
+<div class="seller-page">
+
+    <div class="seller-header">
+
+        <div>
+
+            <h1>Business Profile</h1>
+
+            <p>Manage your agricultural business information.</p>
+
+        </div>
+
+        <a href="{% url 'sellers:edit_profile' %}"
+           class="btn btn-success seller-button">
+
+            <i class="bi bi-pencil-square"></i>
+
+            Edit Profile
+
+        </a>
+
+    </div>
+
+    {% if seller_profile %}
+
+        <div class="seller-card">
+
+            <div class="seller-profile-header">
+
+                <div class="seller-profile-icon">
+
+                    <i class="bi bi-shop"></i>
+
+                </div>
+
+                <div>
+
+                    <h2>{{ seller_profile.business_name }}</h2>
+
+                    <p>
+
+                        {{ seller_profile.get_business_type_display }}
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="seller-profile-grid">
+
+                <div class="seller-profile-field">
+
+                    <span>Account Username</span>
+
+                    <strong>{{ request.user.username }}</strong>
+
+                </div>
+
+                <div class="seller-profile-field">
+
+                    <span>Contact Number</span>
+
+                    <strong>
+
+                        {{ seller_profile.contact_phone|default:"Not provided" }}
+
+                    </strong>
+
+                </div>
+
+                <div class="seller-profile-field">
+
+                    <span>Business Type</span>
+
+                    <strong>
+
+                        {{ seller_profile.get_business_type_display }}
+
+                    </strong>
+
+                </div>
+
+                <div class="seller-profile-field">
+
+                    <span>State</span>
+
+                    <strong>{{ seller_profile.state }}</strong>
+
+                </div>
+
+                <div class="seller-profile-field">
+
+                    <span>District</span>
+
+                    <strong>{{ seller_profile.district }}</strong>
+
+                </div>
+
+                <div class="seller-profile-field">
+
+                    <span>Village / Town</span>
+
+                    <strong>{{ seller_profile.village }}</strong>
+
+                </div>
+
+                <div class="seller-profile-field seller-wide">
+
+                    <span>Business Address</span>
+
+                    <strong>
+
+                        {{ seller_profile.business_address|default:"Not provided"|linebreaksbr }}
+
+                    </strong>
+
+                </div>
+
+                <div class="seller-profile-field seller-wide">
+
+                    <span>About Business</span>
+
+                    <p>
+
+                        {{ seller_profile.description|default:"No description provided."|linebreaksbr }}
+
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    {% else %}
+
+        <div class="seller-card seller-empty">
+
+            <i class="bi bi-shop"></i>
+
+            <h2>Set Up Your Business Profile</h2>
+
+            <p>
+
+                Add your shop name, business type and address.
+
+            </p>
+
+            <a href="{% url 'sellers:edit_profile' %}"
+               class="btn btn-success seller-button">
+
+                Create Business Profile
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

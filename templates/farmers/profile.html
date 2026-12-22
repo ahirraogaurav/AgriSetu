@@ -1,0 +1,337 @@
+<div class="c{% extends 'layouts/farmer_base.html' %}
+{% load static %}
+
+{% block title %}
+My Profile | AgriSetu
+{% endblock %}
+
+{% block extra_css %}
+
+<link rel="stylesheet" href="{% static 'css/profile.css' %}">
+
+{% endblock %}
+
+{% block content %}
+
+<div class="profile-banner">
+
+    <h2 class="fw-bold">
+
+        <i class="bi bi-person-circle me-2"></i>
+
+        My Profile
+
+    </h2>
+
+    <p class="mb-0">
+
+        View your personal information and farm details.
+
+    </p>
+
+</div>
+
+<div class="row g-4 align-items-start">
+
+
+    <!-- PROFILE SUMMARY -->
+
+    <div class="col-lg-4">
+
+        <div class="profile-card text-center profile-summary-card">
+
+            {% if request.user.profile_image %}
+
+            <img src="{{ request.user.profile_image.url }}" class="profile-avatar" alt="Profile image">
+
+            {% else %}
+
+            <div class="profile-avatar-placeholder">
+
+                <i class="bi bi-person"></i>
+
+            </div>
+
+            {% endif %}
+
+            <h4 class="text-primary mt-3">
+
+                {{ request.user.get_full_name|default:request.user.username }}
+
+            </h4>
+
+            <p class="text-muted">
+
+                {{ request.user.email }}
+
+            </p>
+
+            <span class="badge bg-success-subtle text-success">
+
+                Farmer
+
+            </span>
+
+            <hr>
+
+
+            <div class="profile-action-buttons">
+
+                <a href="{% url 'farmers:edit_profile' %}" class="btn btn-primary w-100">
+
+                    <i class="bi bi-pencil-square me-2"></i>
+
+                    Edit Profile
+
+                </a>
+
+                <a href="{% url 'accounts:change_password' %}" class="btn btn-outline-success">
+
+                    <i class="bi bi-shield-lock"></i>
+
+                    Change Password
+
+                </a>
+
+                <a href="{% url 'accounts:verified_email_change' %}" class="btn btn-outline-success">
+
+                    <i class="bi bi-envelope-at"></i>
+
+                    Change Email
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- PROFILE DETAILS -->
+
+    <div class="col-lg-8">
+
+        <div class="profile-card">
+
+            <h5 class="text-primary">
+
+                <i class="bi bi-person me-2"></i>
+
+                Personal Information
+
+            </h5>
+
+            <div class="row">
+
+                <div class="col-md-6">
+
+                    <div class="profile-detail">
+
+                        <span class="profile-detail-label">
+                            First Name
+                        </span>
+
+                        <span class="profile-detail-value">
+
+                            {{ request.user.first_name|default:"Not provided" }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="profile-detail">
+
+                        <span class="profile-detail-label">
+                            Last Name
+                        </span>
+
+                        <span class="profile-detail-value">
+
+                            {{ request.user.last_name|default:"Not provided" }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="profile-detail">
+
+                        <span class="profile-detail-label">
+                            Email
+                        </span>
+
+                        <span class="profile-detail-value">
+
+                            {{ request.user.email|default:"Not provided" }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="profile-detail">
+
+                        <span class="profile-detail-label">
+                            Phone
+                        </span>
+
+                        <span class="profile-detail-value">
+
+                            {{ request.user.phone|default:"Not provided" }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <hr class="my-4">
+
+            <h5 class="text-primary">
+
+                <i class="bi bi-flower1 me-2"></i>
+
+                Farm Information
+
+            </h5>
+
+            <div class="row">
+
+                <div class="col-md-6">
+
+                    <div class="profile-detail">
+
+                        <span class="profile-detail-label">
+                            State
+                        </span>
+
+                        <span class="profile-detail-value">
+
+                            {{ profile.state|default:"Not provided" }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="profile-detail">
+
+                        <span class="profile-detail-label">
+                            District
+                        </span>
+
+                        <span class="profile-detail-value">
+
+                            {{ profile.district|default:"Not provided" }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="profile-detail">
+
+                        <span class="profile-detail-label">
+                            Village
+                        </span>
+
+                        <span class="profile-detail-value">
+
+                            {{ profile.village|default:"Not provided" }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="profile-detail">
+
+                        <span class="profile-detail-label">
+                            Farm Size
+                        </span>
+
+                        <span class="profile-detail-value">
+
+                            {% if profile.farm_size_acres %}
+
+                            {{ profile.farm_size_acres }} acres
+
+                            {% else %}
+
+                            Not provided
+
+                            {% endif %}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="profile-detail">
+
+                        <span class="profile-detail-label">
+                            Crops Grown
+                        </span>
+
+                        <span class="profile-detail-value">
+
+                            {{ profile.crops_grown|default:"Not provided" }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                    <div class="profile-detail">
+
+                        <span class="profile-detail-label">
+                            Irrigation Method
+                        </span>
+
+                        <span class="profile-detail-value">
+
+                            {{ profile.get_irrigation_method_display|default:"Not provided" }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

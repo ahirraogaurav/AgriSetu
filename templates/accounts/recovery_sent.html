@@ -1,0 +1,48 @@
+{% extends 'layouts/base.html' %}
+{% load static %}
+
+{% block title %}Recovery Requested | AgriSetu{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/auth.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<section class="auth-section">
+
+    <div class="auth-card text-center">
+
+        <i class="bi bi-envelope-check auth-logo"></i>
+
+        <h2 class="auth-heading mt-3">
+            Check Your Email
+        </h2>
+
+        <p class="auth-description">
+            If your details match an eligible account and your
+            request can be processed, you will receive an email
+            with recovery instructions.
+        </p>
+
+        <div class="auth-recovery-notice">
+
+            <i class="bi bi-info-circle"></i>
+
+            Check your inbox and spam folder.
+            Please wait before submitting another request.
+
+        </div>
+
+        <a href="{% url 'accounts:login' %}"
+           class="btn btn-primary w-100 mt-4">
+
+            Back to Login
+
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

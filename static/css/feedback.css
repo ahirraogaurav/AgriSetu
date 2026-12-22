@@ -1,0 +1,154 @@
+.feedback-rating-panel {
+
+    border: 1px solid #dbe5dc;
+    background: #f4f8f2;
+    border-radius: 14px;
+    padding: 20px;
+    min-width: 0;
+
+}
+
+.feedback-rating-panel legend {
+
+    float: none;
+    width: auto;
+    font-size: 15px;
+    font-weight: 600;
+    color: #123d29;
+
+}
+
+.feedback-rating-options {
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0;
+
+}
+
+.feedback-rating-option {
+
+    position: relative;
+    cursor: pointer;
+
+}
+
+.feedback-rating-option input {
+
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+
+}
+
+.feedback-star {
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #d6a12e;
+    font-size: 30px;
+    padding: 4px;
+    border-radius: 8px;
+    transition: transform 0.15s ease;
+
+}
+
+.feedback-rating-option:hover .feedback-star {
+
+    transform: scale(1.12);
+
+}
+
+.feedback-rating-option input:focus-visible + .feedback-star {
+
+    outline: 2px solid #267647;
+    outline-offset: 3px;
+
+}
+
+.feedback-rating-option input:checked + .feedback-star {
+
+    background: #fff0c8;
+
+}
+
+.feedback-rating-option.is-selected .feedback-star {
+
+    color: #e9ae32;
+
+}
+
+.feedback-no-rating {
+
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #6b746f;
+
+}
+
+.feedback-rating-description {
+
+    color: #267647;
+    font-weight: 600;
+    text-align: center;
+    margin-bottom: 8px;
+
+}
+
+.feedback-history-item {
+
+    border: 1px solid #dce4dd;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 15px;
+
+}
+
+.feedback-history-stars {
+
+    color: #e9ae32;
+    font-size: 17px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+
+}
+
+.feedback-history-item summary {
+
+    cursor: pointer;
+    font-weight: 500;
+
+}
+
+@media (max-width: 576px) {
+
+    .feedback-rating-panel {
+
+        padding: 15px;
+
+    }
+
+    .feedback-star {
+
+        font-size: 25px;
+        padding: 2px;
+
+    }
+
+    .feedback-rating-options {
+
+        gap: 4px;
+
+    }
+
+}

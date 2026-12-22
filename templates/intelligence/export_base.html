@@ -1,0 +1,12 @@
+{% extends "layouts/farmer_base.html" %}
+{% load static %}
+
+{% block extra_css %}
+
+{{ block.super }}
+
+<link rel="stylesheet" href="{% static 'css/price.css' %}">
+
+<link rel="stylesheet" href="{% static 'css/export.css' %}">
+
+{% endblock %}

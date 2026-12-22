@@ -1,0 +1,75 @@
+{% if farm_profile.district and farm_profile.state %}
+
+<div class="farmer-overview-panel mb-4">
+
+    <h5>
+
+        <i class="bi bi-calendar-week"></i>
+
+        7-Day Weather Forecast
+
+    </h5>
+
+    <div id="forecastStatus" class="text-muted py-3" role="status">
+
+        Loading forecast...
+
+    </div>
+
+    <div id="weatherForecast" class="weather-forecast-grid" hidden>
+    </div>
+    <div id="weatherAdviceSection" class="weather-advice-section" hidden>
+
+        <h5>
+
+            <i class="bi bi-lightbulb"></i>
+
+            Farm Planning Suggestions
+
+        </h5>
+
+        <div id="weatherAdviceList"></div>
+
+        <p class="small text-muted mt-3 mb-2">
+
+            These are general planning notes based on forecast
+            conditions, not official weather warnings.
+
+        </p>
+
+        <a href="https://mausam.imd.gov.in/" target="_blank" rel="noopener noreferrer"
+            class="btn btn-sm btn-outline-success">
+
+            <i class="bi bi-box-arrow-up-right me-1"></i>
+
+            Official IMD Weather Advisories
+
+        </a>
+
+    </div>
+
+    <p class="small text-muted mt-3 mb-0">
+
+        Temperatures are daily high and low forecasts.
+        Precipitation chance is the maximum hourly
+        probability for the day.
+
+        Forecasts may change.
+
+    </p>
+
+    <div class="small mt-2">
+
+        Source:
+
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">
+
+            Open-Meteo
+
+        </a>
+
+    </div>
+
+</div>
+
+{% endif %}

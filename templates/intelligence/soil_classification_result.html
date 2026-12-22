@@ -1,0 +1,241 @@
+{% extends "intelligence/soil_base.html" %}
+
+{% block soil_content %}
+
+<div class="quality-header">
+    {% include "components/ai_disclaimer_notice.html" %}
+    <div>
+
+        <h1>Soil Classification Result</h1>
+
+        <p>Soil texture analysis based on your measured composition.</p>
+
+    </div>
+
+    <a href="{% url 'intelligence:soil_classification' %}" class="quality-btn quality-btn-primary">
+
+        <i class="bi bi-plus-circle"></i>
+
+        New Classification
+
+    </a>
+
+</div>
+
+
+<div class="quality-layout">
+
+    <section class="quality-card">
+
+        <div class="soil-result-heading">
+
+            <div class="soil-result-icon">
+
+                <i class="bi bi-layers"></i>
+
+            </div>
+
+            <span class="quality-badge">
+
+                {{ result.status }}
+
+            </span>
+
+            <p>Soil Texture</p>
+
+            <h1>{{ result.soil_texture_name }}</h1>
+
+            <p>{{ result.message }}</p>
+
+        </div>
+
+
+        <div class="quality-detail">
+
+            <span>Sand</span>
+
+            <strong>
+
+                {{ result.sand_pct|floatformat:2 }}%
+
+            </strong>
+
+        </div>
+
+
+        <div class="quality-detail">
+
+            <span>Silt</span>
+
+            <strong>
+
+                {{ result.silt_pct|floatformat:2 }}%
+
+            </strong>
+
+        </div>
+
+
+        <div class="quality-detail">
+
+            <span>Clay</span>
+
+            <strong>
+
+                {{ result.clay_pct|floatformat:2 }}%
+
+            </strong>
+
+        </div>
+
+
+        <div class="quality-detail">
+
+            <span>Classification Method</span>
+
+            <strong>{{ result.method }}</strong>
+
+        </div>
+
+
+        <div class="quality-detail">
+
+            <span>Original Input Total</span>
+
+            <strong>
+
+                {{ result.original_total_pct|floatformat:2 }}%
+
+            </strong>
+
+        </div>
+
+
+        <div class="quality-detail">
+
+            <span>Classified On</span>
+
+            <strong>
+
+                {{ record.created_at|date:"d M Y, h:i A" }}
+
+            </strong>
+
+        </div>
+
+
+        {% if result.normalization_applied %}
+
+        <div class="quality-notice soil-normalization">
+
+            <i class="bi bi-info-circle"></i>
+
+            <div>
+
+                <strong>Rounding Adjustment Applied</strong>
+
+                <p>
+
+                    The original percentages were proportionally
+                    normalized to 100% before classification.
+
+                </p>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+
+        <div class="quality-actions soil-result-actions">
+
+            <a href="{% url 'intelligence:soil_classification' %}" class="quality-btn quality-btn-primary">
+
+                Classify Another Sample
+
+            </a>
+
+            <a href="{% url 'intelligence:soil_classification_history' %}" class="quality-btn quality-btn-outline">
+
+                View History
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <section class="quality-card">
+
+        <h2>Soil Composition</h2>
+
+        {% include "intelligence/soil_plot.html" %}
+
+    </section>
+
+</div>
+
+
+<section class="quality-card">
+
+    <h2>Original Soil Measurements</h2>
+
+    <div class="quality-detail">
+
+        <span>Original Sand</span>
+
+        <strong>
+
+            {{ result.original_sand_pct|floatformat:2 }}%
+
+        </strong>
+
+    </div>
+
+    <div class="quality-detail">
+
+        <span>Original Silt</span>
+
+        <strong>
+
+            {{ result.original_silt_pct|floatformat:2 }}%
+
+        </strong>
+
+    </div>
+
+    <div class="quality-detail">
+
+        <span>Original Clay</span>
+
+        <strong>
+
+            {{ result.original_clay_pct|floatformat:2 }}%
+
+        </strong>
+
+    </div>
+
+</section>
+
+
+<div class="quality-notice">
+
+    <i class="bi bi-info-circle"></i>
+
+    <div>
+
+        <strong>Classification Limitations</strong>
+
+        <p>{{ result.warning }}</p>
+
+    </div>
+
+</div>
+
+
+{{ composition|json_script:"soil-result-composition" }}
+
+{% endblock %}
